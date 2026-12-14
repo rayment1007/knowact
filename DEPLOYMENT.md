@@ -11,13 +11,10 @@ releasing this Workspace version:
 1. Run the frontend build and the affected backend/frontend tests. Review
    `git diff` and stage the application files deliberately; keep `.env`, local
    uploads, generated code dumps, and unrelated coursework out of the commit.
-2. Include migrations through `0013_sync_preferences` in the
-   release. Render's configured start command runs `alembic upgrade head`; do not
-   rerun the initial seed against an existing database. A local migration against
-   the same Neon database already changes that shared database, but does not
-   deploy any backend code.
-3. Decide how uploaded originals will persist before relying on the hosted app.
-   The checked-in Render configuration uses the free plan and local storage.
+2. This working tree expects `0025_source_removal_org_index`. Check the target revision, capture a restorable database backup and record the previous backend and frontend revisions before rollout. Rehearse the upgrade on a restored copy and compare legacy row counts and unresolved ownership. The inventory CLI in `backend/app/core/fact_inventory.py` requires a migrated schema and an explicitly selected read-only database URL. Render runs `alembic upgrade head` on startup, so verify the intended branch and target before triggering a deploy.
+3. For the FYP demonstration, keep the original sample files available locally.
+   Upload and index them during the demonstration session. The checked-in Render
+   configuration uses the free plan and local storage.
    [Render free services lose local files on restart, redeploy, and spin-down](https://render.com/docs/free).
    Neon retains extracted text and database records, not the uploaded binaries.
    Local uploads are not transferred by a Git push. Durable originals require
@@ -33,6 +30,12 @@ releasing this Workspace version:
 6. Check sync timestamps, open an original source, generate/edit/approve one
    source draft, follow its evidence link, and ask Copilot about today's tasks.
    A build or health check alone does not verify those authenticated workflows.
+
+### Rollback and conflict-memory enablement
+
+If application smoke checks fail, pause rollout and writes. Restore the previous application versions only after checking compatibility with the current schema. If data recovery is required, restore the verified pre-release backup into a separate database, reconcile writes made since the backup, verify source contents and ownership, then approve the cutover. Keep the previous database available until verification completes. The isolated 0025 downgrade removed only the organization index. Downgrading the full feature chain can remove tables containing newer user data.
+
+Keep `MODE=PRODUCTION` on Render. To include fact review in an approved release, set `PRODUCTION_FACT_MEMORY_ENABLED=true` for the candidate deployment. This opens the signed-in workspace fact workflow at `/api/fact-memory`, including selected-source extraction. The old `/api/dev/fact-memory` routes remain confined to Development. Verify a pending proposal, explicit approval, and current and historical evidence in the deployed workspace. The production owner allowlist, secure cookies, and AI failure handling stay in effect. [Local release evidence](docs/plans/PHASE8_LOCAL_RELEASE_CHECK.md)
 
 ### Sync and review release
 

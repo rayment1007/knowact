@@ -320,7 +320,8 @@ export function SourceItemCard({ item, onItemChanged, onDeleted, initiallyExpand
   }
 
   const classification = detail?.classification ?? null;
-  const isConfirmed = classification?.status === "CONFIRMED";
+  const classificationStale = !!classification && (classification.source_revision ?? 1) !== (detail?.source_item.revision ?? 1);
+  const isConfirmed = classification?.status === "CONFIRMED" && !classificationStale;
   const isSuggested = classification?.status === "SUGGESTED";
   const isHighlySensitive =
     classification?.sensitivity === "HIGHLY_SENSITIVE";
@@ -380,7 +381,7 @@ export function SourceItemCard({ item, onItemChanged, onDeleted, initiallyExpand
   async function handleDelete() {
     if (busy) return;
     const confirmed = window.confirm(
-      `Permanently delete "${item.title}"? This also deletes its classification and detaches any derived knowledge. This cannot be undone.`,
+      `Remove "${item.title}" from KnowAct? Approved knowledge, actions and supporting evidence are retained. To erase linked copies later, open Privacy & data control.`,
     );
     if (!confirmed) return;
     await runAction(async () => {
@@ -481,7 +482,7 @@ export function SourceItemCard({ item, onItemChanged, onDeleted, initiallyExpand
               </div>}
 
               {/* Classification */}
-              {classification ? (
+              {classification && !classificationStale ? (
                 <SuggestionCard
                   title={`${humanize(classification.business_category)} · ${humanize(classification.relevance)}`}
                   subtitle={`Sensitivity: ${humanize(classification.sensitivity)}`}
@@ -561,8 +562,7 @@ export function SourceItemCard({ item, onItemChanged, onDeleted, initiallyExpand
               ) : (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-3">
                   <p className="text-sm text-slate-600">
-                    No classification yet. Run AI classification to get a
-                    suggestion.
+                    {classificationStale ? "This classification used an older note revision. Classify the edited text to review it." : "No classification yet. Run AI classification to get a suggestion."}
                   </p>
                   <button
                     type="button"
@@ -677,7 +677,7 @@ export function SourceItemCard({ item, onItemChanged, onDeleted, initiallyExpand
                   disabled={busy}
                   className="text-xs font-medium text-red-500 underline-offset-2 transition hover:text-red-700 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Delete permanently
+                  Remove from KnowAct
                 </button>
               </div>
             </div>

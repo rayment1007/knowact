@@ -592,7 +592,7 @@ export default function ActionCenterPage() {
     async (action: ActionItem) => {
       if (busyId) return;
       const confirmed = window.confirm(
-        `Permanently delete the action "${action.title}"? Any Google Calendar event for it is also removed. This cannot be undone.`,
+        `Permanently delete the action "${action.title}"? This removes the local link to any Google Calendar event. This cannot be undone.`,
       );
       if (!confirmed) return;
       setBusyId(action.id);

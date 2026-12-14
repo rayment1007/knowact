@@ -12,8 +12,7 @@ point.
 
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi import Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -53,7 +52,13 @@ def register_routers(app: FastAPI) -> None:
     app.include_router(auth.router, prefix="/api")
     app.include_router(source_items.router, prefix="/api")
     app.include_router(knowledge.router, prefix="/api")
-    app.include_router(fact_memory.router, prefix="/api")
+    app.include_router(
+        fact_memory.workspace_router,
+        prefix="/api/fact-memory",
+        tags=["fact-memory"],
+        dependencies=[Depends(fact_memory.require_workspace_facts)],
+    )
+    app.include_router(fact_memory.router, prefix="/api", include_in_schema=False)
     app.include_router(actions.router, prefix="/api")
     app.include_router(decisions.router, prefix="/api")
     app.include_router(business_entities.router, prefix="/api")

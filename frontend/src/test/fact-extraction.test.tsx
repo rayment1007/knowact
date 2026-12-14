@@ -61,12 +61,12 @@ beforeEach(() => {
       else if (generationFailure === "stale") { generationFailure = null; status = 409; data = { detail: "The source changed since this request. Start a new extraction." }; }
       else if (sensitive && !body.acknowledge_sensitive) { status = 409; data = { detail: { code: "SENSITIVE_ACK_REQUIRED" } }; }
       else if (!body.extract_facts) { draft = { ...draft, fact_extraction: undefined }; data = draft; }
-    } else if (path === `/dev/fact-memory/proposals/${factId}` && method === "PATCH") {
+    } else if (path === `/fact-memory/proposals/${factId}` && method === "PATCH") {
       if (staleFact) { status = 409; data = { detail: "This proposal was edited. Reload before reviewing." }; }
       else {
         const candidate = draft.fact_extraction!.candidates[0];
         draft = { ...draft, fact_extraction: { ...draft.fact_extraction!, candidates: [{ ...candidate,
-          value_date: body.value_date, evidence_text: body.excerpt, proposal_revision: candidate.proposal_revision! + 1 }] } };
+          value_date: body.value_date as string | null, value_datetime: body.value_datetime as string | null, value_status: body.value_status as typeof candidate.value_status, value_choice: body.value_choice as typeof candidate.value_choice, value_people: body.value_people as typeof candidate.value_people, evidence_text: body.excerpt, proposal_revision: candidate.proposal_revision! + 1 }] } };
         data = { id: "edit-review", decision: "EDIT" };
       }
     } else if (path.endsWith("/approve")) {
@@ -86,6 +86,144 @@ function App() {
 }
 
 describe("selected-source fact extraction", () => {
+  it("shows and edits a timestamp with an explicit timezone and supporting evidence", async () => {
+    const passage = "UAT review was rescheduled from 2026-09-17T14:30:00+08:00 to 2026-09-18T15:30:00+08:00.";
+    Object.assign(draft.fact_extraction!.candidates[0], {
+      value_date: null, previous_value_date: null, value_datetime: "2026-09-18T06:30:00Z",
+      previous_value_datetime: "2026-09-17T06:30:00Z", evidence_text: passage,
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
+    const section = within(await screen.findByRole("region", { name: "Extracted project fact candidates" }));
+    expect(section.getByText("2026-09-18 06:30:00 UTC")).toBeInTheDocument();
+    expect(section.getByText("Earlier time mentioned: 2026-09-17 06:30:00 UTC")).toBeInTheDocument();
+    await user.click(section.getByRole("button", { name: "Edit candidate" }));
+    const timestamp = section.getByRole("textbox", { name: "Candidate time" });
+    const save = section.getByRole("button", { name: "Save candidate" });
+    expect(timestamp).toHaveValue("2026-09-18T06:30:00Z");
+    fireEvent.change(timestamp, { target: { value: "2026-09-18T15:30:00" } });
+    expect(save).toBeDisabled();
+    fireEvent.change(timestamp, { target: { value: "2026-09-18T15:30:00+08:00" } });
+    await user.click(save);
+    expect(await section.findByText("Candidate saved. It remains unconfirmed.")).toBeInTheDocument();
+    expect(calls.find(call => call.method === "PATCH")?.body).toEqual({
+      expected_revision: 1, value_datetime: "2026-09-18T15:30:00+08:00", excerpt: passage, request_key: expect.any(String),
+    });
+  });
+
+  it("edits multiple named assignees without coercing them to a date or a single value", async () => {
+    const passage = "Release testing is assigned to Alice Chen and Carol Leong.";
+    Object.assign(draft.fact_extraction!.candidates[0], {
+      fact_type: "RESPONSIBLE_PERSON", subject: "Release testing", value_date: null,
+      value_people: ["Alice Chen", "Bob Tan"], evidence_text: passage,
+      reason_codes: ["RESPONSIBLE_PERSON_VALUE_NOT_IN_EVIDENCE"],
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
+    const section = await screen.findByRole("region", { name: "Extracted project fact candidates" });
+    expect(within(section).getByText("Alice Chen, Bob Tan")).toBeInTheDocument();
+    expect(within(section).getByText("Use a passage that names everyone in this assignment.")).toBeInTheDocument();
+    await user.click(within(section).getByRole("button", { name: "Edit candidate" }));
+    const people = within(section).getByRole("textbox", { name: "Candidate assignees" });
+    const save = within(section).getByRole("button", { name: "Save candidate" });
+    expect(people).toHaveValue("Alice Chen\nBob Tan");
+    fireEvent.change(people, { target: { value: "  " } });
+    expect(save).toBeDisabled();
+    fireEvent.change(people, { target: { value: " Alice Chen \n\n Carol Leong " } });
+    await user.click(save);
+    expect(await within(section).findByText("Alice Chen, Carol Leong")).toBeInTheDocument();
+    expect(calls.find(call => call.method === "PATCH")?.body).toEqual({
+      expected_revision: 1, value_people: ["Alice Chen", "Carol Leong"], excerpt: passage, request_key: expect.any(String),
+    });
+    expect(calls.some(call => call.path.endsWith("/review"))).toBe(false);
+  });
+
+  it("edits a decision with only a choice and its exact evidence", async () => {
+    Object.assign(draft.fact_extraction!.candidates[0], {
+      fact_type: "DECISION", subject: "Database selection", occurrence: "old occurrence",
+      value_date: null, value_choice: "Use SQLite", previous_value_date: null,
+      evidence_text: "For database selection, we decided to use PostgreSQL.",
+      reason_codes: ["DECISION_CHOICE_NOT_IN_EVIDENCE"],
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
+    const section = await screen.findByRole("region", { name: "Extracted project fact candidates" });
+    expect(within(section).getByRole("heading", { name: "Database selection" })).toBeInTheDocument();
+    expect(within(section).getByText("Use SQLite")).toBeInTheDocument();
+    expect(within(section).getByText("Use a passage that states the selected choice.")).toBeInTheDocument();
+    expect(within(section).queryByText(/Suggested occurrence/)).not.toBeInTheDocument();
+    await user.click(within(section).getByRole("button", { name: "Edit candidate" }));
+    const choice = within(section).getByRole("textbox", { name: "Candidate choice" });
+    expect(choice.tagName).toBe("TEXTAREA");
+    expect(choice).toHaveAttribute("maxlength", "240");
+    const save = within(section).getByRole("button", { name: "Save candidate" });
+    fireEvent.change(choice, { target: { value: " " } });
+    expect(save).toBeDisabled();
+    fireEvent.change(choice, { target: { value: "x".repeat(241) } });
+    expect(save).toBeDisabled();
+    fireEvent.change(choice, { target: { value: "use PostgreSQL" } });
+    await user.click(save);
+    expect(await within(section).findByText("use PostgreSQL", { selector: "strong" })).toBeInTheDocument();
+    const edit = calls.find(call => call.path === `/fact-memory/proposals/${factId}` && call.method === "PATCH");
+    expect(edit?.body).toEqual({
+      expected_revision: 1, value_choice: "use PostgreSQL",
+      excerpt: "For database selection, we decided to use PostgreSQL.",
+      request_key: expect.any(String),
+    });
+    expect(calls.some(call => call.path.endsWith("/review"))).toBe(false);
+  });
+
+  it("edits the selected scoped status with a status value and exact evidence", async () => {
+    Object.assign(draft.fact_extraction!.candidates[0], {
+      fact_type: "PROJECT_STATUS", subject: "API integration", occurrence: null, value_date: null,
+      value_status: "IN_PROGRESS", previous_value_date: null, change_cue: null,
+      evidence_text: "API integration is in progress. API integration is complete.",
+    });
+    const user = userEvent.setup();
+    render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
+    const section = await screen.findByRole("region", { name: "Extracted project fact candidates" });
+    expect(within(section).getByRole("heading", { name: "API integration" })).toBeInTheDocument();
+    expect(within(section).getByText("In progress")).toBeInTheDocument();
+    await user.click(within(section).getByRole("button", { name: "Edit candidate" }));
+    await user.selectOptions(within(section).getByLabelText("Candidate status"), "COMPLETED");
+    fireEvent.change(within(section).getByLabelText("Exact supporting passage"), {
+      target: { value: "API integration is complete." },
+    });
+    await user.click(within(section).getByRole("button", { name: "Save candidate" }));
+    expect(await within(section).findByText("Completed")).toBeInTheDocument();
+    const edit = calls.find(call => call.path === `/fact-memory/proposals/${factId}` && call.method === "PATCH");
+    expect(edit?.body).toMatchObject({ expected_revision: 1, value_status: "COMPLETED", excerpt: "API integration is complete." });
+    expect(edit?.body).not.toHaveProperty("value_date");
+    expect(calls.some(call => call.path.endsWith("/review"))).toBe(false);
+  });
+
+  it("shows deadline evidence and explains when it does not support the deliverable", async () => {
+    Object.assign(draft.fact_extraction!.candidates[0], {
+      fact_type: "DEADLINE", subject: "API handoff", occurrence: null,
+      evidence_text: "Documentation is due on 18 September 2026.",
+      outcome: "NEEDS_CLARIFICATION", reason_codes: ["DEADLINE_SUBJECT_NOT_SUPPORTED"],
+      proposal_id: null, proposal_status: null, proposal_revision: null,
+    });
+    render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
+    const section = await screen.findByRole("region", { name: "Extracted project fact candidates" });
+    expect(within(section).getByText(/Proposed deadline/)).toBeInTheDocument();
+    expect(within(section).getByText("Documentation is due on 18 September 2026.")).toBeInTheDocument();
+    expect(within(section).getByText(/states this deadline for the named deliverable/)).toBeInTheDocument();
+    expect(within(section).queryByRole("button", { name: "Review fact" })).not.toBeInTheDocument();
+  });
+
+  it("explains how to clarify a recurring meeting when its session is missing", async () => {
+    Object.assign(draft.fact_extraction!.candidates[0], {
+      occurrence: null, outcome: "NEEDS_CLARIFICATION", reason_codes: ["OCCURRENCE_REQUIRED"],
+      proposal_id: null, proposal_status: null, proposal_revision: null,
+    });
+    render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
+    expect(await screen.findByText(/which session of this recurring meeting/i)).toBeInTheDocument();
+    expect(screen.queryByText(/suggested occurrence:/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Review fact" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve summary" })).toBeEnabled();
+  });
+
   it("shows the resolved approval without offering edits to the original candidate", async () => {
     Object.assign(draft.fact_extraction!.candidates[0], {
       active_resolution_id: "resolved-id", resolved_status: "APPROVED", value_date: "2026-09-19",
@@ -179,7 +317,7 @@ describe("selected-source fact extraction", () => {
   it("allows a summary without project facts and handles a valid zero-fact result", async () => {
     draft.fact_extraction!.candidates = [];
     const user = userEvent.setup(); render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
-    expect(await screen.findByText(/No supported meeting-date facts/)).toBeInTheDocument();
+    expect(await screen.findByText(/No supported project facts/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Approve summary" })).toBeEnabled();
     cleanup(); clearApiCache(); render(<App />);
     await user.click(screen.getByRole("button", { name: "Add to Knowledge" }));
@@ -237,7 +375,7 @@ describe("selected-source fact extraction", () => {
   it("renders a redacted extraction without stale candidate text or missing-coverage errors", async () => {
     Object.assign(draft.fact_extraction!, { redacted_at: "2026-11-03T10:00:00Z", coverage: {} });
     render(<MemoryRouter><ProposalDetail id={draftId} onClosed={() => {}} /></MemoryRouter>);
-    const section = await screen.findByRole("region", { name: "Extracted meeting-date candidates" });
+    const section = await screen.findByRole("region", { name: "Extracted project fact candidates" });
     expect(within(section).getByText(/Evidence removed/)).toBeInTheDocument();
     expect(within(section).queryByText(/Proposed date/)).not.toBeInTheDocument();
     expect(within(section).queryByRole("button", { name: "Edit candidate" })).not.toBeInTheDocument();

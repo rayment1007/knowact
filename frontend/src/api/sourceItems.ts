@@ -39,7 +39,15 @@ function buildInboxQuery(filters: InboxFilters = {}): string {
   return query ? `?${query}` : "";
 }
 
+export interface NoteEdition { revision: number; title: string; content: string; created_at: string }
+
 export const sourceItemsApi = {
+  edit: (id: string, expected_revision: number, title: string, content: string) =>
+    api.patch<SourceItem>(`/source-items/${id}`, { expected_revision, title, content }),
+  history: (id: string, offset: number) =>
+    api.get<{ items: Omit<NoteEdition, "content">[]; total: number }>(`/source-items/${id}/revisions?offset=${offset}&limit=10`),
+  edition: (id: string, revision: number) =>
+    api.get<NoteEdition>(`/source-items/${id}/revisions/${revision}`),
   /** List the organization's inbox, filterable by status/category (Req 3.2). */
   list: (filters: InboxFilters = {}) =>
     api.get<SourceItem[]>(`/source-items${buildInboxQuery(filters)}`),

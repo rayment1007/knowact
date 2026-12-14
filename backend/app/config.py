@@ -39,9 +39,15 @@ class Settings(BaseSettings):
     #   DEVELOPMENT -> LLM failures may fall back to the deterministic mock.
     #   PRODUCTION  -> LLM failures surface as a retriable 503 (no silent fallback).
     mode: Literal["DEVELOPMENT", "PRODUCTION"] = "DEVELOPMENT"
-    # Phase 2 storage/review foundation is intentionally not a production UI.
-    # Even when enabled, its development router remains unavailable in PRODUCTION.
+    # The workspace workflow is opt-in separately for each runtime mode.
     fact_memory_enabled: bool = False
+    production_fact_memory_enabled: bool = False
+
+    @property
+    def fact_memory_available(self) -> bool:
+        if self.mode == "PRODUCTION":
+            return self.production_fact_memory_enabled
+        return self.fact_memory_enabled
 
     # --- Database ------------------------------------------------------------
     # SQLAlchemy / psycopg connection URL. The real password is supplied only

@@ -1,0 +1,6 @@
+# The v1 corpus, evaluators and locks use byte-level SHA-256.
+* text eol=lf
+rules-*.json text eol=crlf
+mock-advice-*.json text eol=crlf
+# Keep the exact byte checksum recorded by the hosted runs.
+run_local_v1.py -text !eol

@@ -2,17 +2,18 @@ from uuid import UUID
 
 from app.modules.cwi.models import CalendarEventLink, CalendarSource
 from sqlalchemy import select
-from tests.test_cwi_calendar_routes import cwi_client, fake_calendar, _login, _connect_calendar, _make_action
+from tests.test_cwi_calendar_routes import cwi_client, fake_calendar, _login, _connect_calendar, _make_action, reviewed
 
 
 def test_delete_action_preserves_independent_calendar_control(cwi_client, db_session, seeded_user, fake_calendar):
     _login(cwi_client, seeded_user)
     connection_id = _connect_calendar(cwi_client)
     action = _make_action(db_session, seeded_user['user'].organization_id, seeded_user['user'].id)
-    result = cwi_client.post(f'/api/actions/{action.id}/add-to-calendar', json={
+    payload = {
         'connection_id': connection_id, 'google_calendar_id': 'primary',
         'all_day': True, 'all_day_date': '2026-10-03',
-    })
+    }
+    result = cwi_client.post(f'/api/actions/{action.id}/add-to-calendar', json=reviewed(cwi_client, f'/api/actions/{action.id}/calendar-preview', payload))
     assert result.status_code == 200, result.text
     link_id = result.json()['id']
     assert cwi_client.delete(f'/api/actions/{action.id}').status_code == 204
@@ -24,7 +25,7 @@ def test_delete_action_preserves_independent_calendar_control(cwi_client, db_ses
     deletion = next(item for item in activity if item['label'] == 'Action deleted')
     assert deletion['title'] == 'Item deleted. Activity record only.'
     assert deletion['path'] is None
-    cancel = cwi_client.post(f'/api/calendar/links/{link_id}/cancel')
+    cancel = cwi_client.post(f'/api/calendar/links/{link_id}/cancel', json=reviewed(cwi_client, f'/api/calendar/links/{link_id}/preview-delete'))
     assert cancel.json()['sync_status'] == 'CANCELLED'
     assert fake_calendar.delete_calls == 1
 

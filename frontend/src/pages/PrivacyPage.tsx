@@ -31,6 +31,7 @@ import type {
   SyncStatus,
 } from "@/api";
 import { EmptyState, ErrorState, LoadingState } from "@/components/feedback";
+import { RemovedSources } from "@/components/workspace/SourcePrivacy";
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return "—";
@@ -220,6 +221,7 @@ export default function PrivacyPage({ embedded = false }: { embedded?: boolean }
           ) : null}
 
           {/* Connections & last-sync status ------------------------------- */}
+          <RemovedSources />
           {!embedded && <>
           <section>
             <h2 className="mb-3 text-sm font-semibold text-slate-900">

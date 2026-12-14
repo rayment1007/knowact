@@ -12,7 +12,7 @@ export const cacheKey = (path: string) => {
   params.sort();
   return base + (params.size ? `?${params}` : "");
 };
-export const canCache = (path: string) => /^\/(dev\/fact-memory|workspace|source-items|knowledge|actions|documents|gmail|email-drafts|business-entities|integrations|privacy|calendar)(\/|\?|$)/.test(path)
+export const canCache = (path: string) => /^\/(fact-memory|workspace|source-items|knowledge|actions|documents|gmail|email-drafts|business-entities|integrations|privacy|calendar)(\/|\?|$)/.test(path)
   && !/\/(callback|connect|authorize|calendars)(\?|$)/.test(path);
 
 export function peekCache<T>(path: string): T | undefined {
@@ -27,6 +27,28 @@ export function subscribeCacheInvalidation(listener: (paths: string[]) => void) 
 export function clearApiCache() {
   sessionGeneration++;
   entries.clear();
+}
+
+const privacyChannel = typeof window !== "undefined" && typeof window.BroadcastChannel === "function"
+  ? new window.BroadcastChannel("knowact-local-source-removal") : null;
+
+function clearSourceViews(path: string) {
+  if (path.startsWith("/privacy/sources/")) {
+    clearApiCache();
+    invalidateApiCache(["*"], false);
+  } else {
+    invalidateApiCache([...mutationDependencies(path, "DELETE"), "/privacy/source-removals"], false);
+  }
+  window.dispatchEvent(new Event("knowact-source-removed"));
+}
+
+if (privacyChannel) privacyChannel.onmessage = event => {
+  if (typeof event.data === "string" && event.data.startsWith("/")) clearSourceViews(event.data);
+};
+
+export function sourceRemoved(path: string) {
+  clearSourceViews(path);
+  privacyChannel?.postMessage(path);
 }
 
 // A caller's cancellation must not cancel a shared request used by another page.
@@ -98,11 +120,15 @@ export function invalidateApiCache(prefixes: string[], revalidate = true) {
 }
 
 export function mutationDependencies(path: string, method = "POST"): string[] {
+  if (method === "POST" && /^\/fact-memory\/proposals\/[^/]+\/advice$/.test(path)) return [];
+  if (method === "POST" && /\/(calendar-preview|preview-update|preview-delete)$/.test(path)) return [];
+  if (method === "POST" && path === "/workspace/search-index/refresh") return ["/workspace/search/related"];
   const root = path.split("/")[1];
   const workspace = ["/workspace/summary", "/workspace/search", "/workspace/activity", "/workspace/items", "/workspace/counts", "/workspace/source", "/workspace/proposals", "/workspace/knowledge"];
-  if (path.startsWith("/dev/fact-memory/")) return ["/dev/fact-memory", ...workspace];
+  const derived = ["/actions", "/workspace/actions", "/email-drafts", "/calendar/links"];
+  if (root === "fact-memory") return ["/fact-memory", ...workspace, ...derived];
   const dependencies: Record<string, string[]> = {
-    workspace: ["/workspace/sync-preferences", "/workspace/sync-exclusions", "/workspace/proposals", "/workspace/knowledge", "/workspace/actions", "/knowledge", "/actions", "/dev/fact-memory"],
+    workspace: ["/workspace/sync-preferences", "/workspace/sync-exclusions", "/workspace/proposals", "/workspace/knowledge", "/workspace/actions", "/knowledge", "/actions", "/fact-memory"],
     actions: ["/actions", "/knowledge", "/workspace/actions", ...(path.endsWith("/add-to-calendar") ? ["/workspace/calendar", "/calendar"] : method === "DELETE" ? ["/calendar"] : [])],
     knowledge: ["/knowledge", "/source-items", ...(method === "DELETE" ? ["/actions"] : [])],
     "source-items": ["/source-items", ...(method === "DELETE" ? ["/knowledge", "/gmail", "/email-drafts", "/workspace/actions"] : path.endsWith("/extract") ? ["/knowledge"] : [])],
@@ -113,10 +139,12 @@ export function mutationDependencies(path: string, method = "POST"): string[] {
     "email-drafts": ["/email-drafts", "/gmail", "/source-items"],
     privacy: ["/privacy", "/integrations", "/gmail", "/documents", "/source-items", "/knowledge", "/email-drafts", "/workspace/files", "/workspace/suggestions", "/workspace/actions"],
     copilot: ["/source-items", "/knowledge", "/actions", "/email-drafts"],
-    "business-entities": ["/business-entities", "/actions", "/knowledge", "/dev/fact-memory"],
+    "business-entities": ["/business-entities", "/actions", "/knowledge", "/fact-memory"],
   };
   if (root === "integrations") return dependencies[root];
   if (root === "copilot" && !path.endsWith("/confirm")) return [];
-  const sourceDependencies = ["source-items", "documents", "gmail", "calendar", "privacy"].includes(root) ? ["/dev/fact-memory"] : [];
+  // A newly captured note cannot be a dependency of any previously reviewed work.
+  const createdSource = method === "POST" && path === "/source-items";
+  const sourceDependencies = !createdSource && ["source-items", "documents", "gmail", "calendar", "privacy", "workspace", "knowledge", "actions"].includes(root) ? ["/fact-memory", ...derived] : [];
   return dependencies[root] ? [...dependencies[root], ...workspace, ...sourceDependencies] : [];
 }

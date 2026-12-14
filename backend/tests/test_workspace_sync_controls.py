@@ -99,23 +99,26 @@ def test_all_day_real_http_retry_keeps_dates_and_sync_links_action(cwi_client, d
     action = _make_action(db_session, user.organization_id, user.id)
     bodies = []
     def transport(request):
+        if request.method == "GET" and request.url.path.endswith("/" + bodies[-1]["id"]):
+            return httpx.Response(200, json={**bodies[-1], "etag": '"1"'})
         if request.method == "GET":
             assert request.url.params["singleEvents"] == "true"
             assert request.url.params["timeMin"] and request.url.params["timeMax"]
-            return httpx.Response(200, json={"items": [{**bodies[-1], "id": "event-confirmed"}]})
+            return httpx.Response(200, json={"items": [bodies[-1]]})
         bodies.append(json.loads(request.content))
         return httpx.Response(503 if len(bodies) == 1 else 200, json={"id": "event-confirmed"})
     real = HttpCalendarClient(Settings(), transport=httpx.MockTransport(transport))
     cwi_client.app.dependency_overrides[calendar_client] = lambda: real
     payload = {"connection_id": conn_id, "google_calendar_id": "primary", "summary": "My approved title", "all_day": True, "all_day_date": "2026-12-31"}
-    result = cwi_client.post(f"/api/actions/{action.id}/add-to-calendar", json=payload)
+    from tests.test_cwi_calendar_routes import reviewed
+    result = cwi_client.post(f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload))
     assert result.status_code == 200, result.text
-    assert result.json()["sync_status"] == "FAILED"
+    assert result.json()["sync_status"] == "PENDING"
     retry = cwi_client.post(f"/api/calendar/links/{result.json()['id']}/retry")
     assert retry.status_code == 200, retry.text
-    assert bodies[0] == bodies[1]
-    assert bodies[1]["start"] == {"date": "2026-12-31"}
-    assert bodies[1]["end"] == {"date": "2027-01-01"}
+    assert len(bodies) == 1 and retry.json()["sync_status"] == "SYNCED"
+    assert bodies[0]["start"] == {"date": "2026-12-31"}
+    assert bodies[0]["end"] == {"date": "2027-01-01"}
     snapshot = db_session.scalar(select(CalendarSource))
     snapshot_id = snapshot.id
     assert snapshot.title == "My approved title"

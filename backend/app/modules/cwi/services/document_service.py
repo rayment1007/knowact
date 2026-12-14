@@ -46,8 +46,8 @@ from app.modules.cwi.models import (
 )
 from app.modules.cwi.services.document_parsing import (
     DocumentParseError,
-    chunk_text,
-    parse_document,
+    chunk_document_sections,
+    parse_document_sections,
 )
 from app.modules.cwi.services.embedding import EmbeddingProvider
 from app.modules.cwi.services.storage import StorageBackend, StorageError
@@ -196,7 +196,7 @@ class DocumentService:
         self.db.flush()
         try:
             data = self.storage.get(org_id, asset.storage_key)
-            text = parse_document(data, asset.mime_type, asset.filename)
+            sections = parse_document_sections(data, asset.mime_type)
         except Exception as exc:  # noqa: BLE001 - normalize safe failure reason
             if isinstance(exc, StorageError):
                 reason = "The original file is unavailable."
@@ -214,7 +214,7 @@ class DocumentService:
         asset.processing_status = DocumentProcessingStatus.CHUNKING
         self.db.add(asset)
         self.db.flush()
-        parsed_chunks = chunk_text(text)
+        parsed_chunks = chunk_document_sections(sections)
         if not parsed_chunks:
             reason = "The document does not contain readable text."
             asset.processing_status = DocumentProcessingStatus.FAILED
@@ -310,6 +310,30 @@ class DocumentService:
         transaction. Org-scoped: a cross-org id yields ``404``.
         """
 
+        from fastapi import HTTPException
+        from app.modules.cwi.models import SourceRemoval
+        from app.modules.cwi.services.source_removal import receipt_query
+
+        receipt_stmt = receipt_query(org_id, user_id).where(SourceRemoval.source_kind == "file",
+            SourceRemoval.source_id == document_asset_id).with_for_update().execution_options(populate_existing=True)
+
+        def finish_binary_removal():
+            receipt = self.db.scalar(receipt_stmt)
+            if receipt.pending_storage_key is None:
+                return
+            try:
+                self.storage.delete(org_id, receipt.pending_storage_key)
+            except (OSError, StorageError) as exc:
+                raise HTTPException(503, {"code": "DOCUMENT_REMOVAL_PENDING",
+                    "message": "Local document records were removed. Retry file removal in Privacy & data control."}) from exc
+            receipt.pending_storage_key = None
+            receipt.status = "REMOVED"
+            self.db.flush()
+
+        prior = self.db.scalar(receipt_stmt)
+        if prior is not None and prior.status == "REMOVE_STORAGE_PENDING":
+            finish_binary_removal()
+            return
         asset = self._get_asset(org_id, user_id, document_asset_id, for_update=True)
 
         from app.core.services.fact_lifecycle import mark_fact_sources_removed
@@ -326,8 +350,9 @@ class DocumentService:
             .where(DocumentChunk.document_asset_id == asset.id)
         )
 
-        # Remove the binary from storage (idempotent).
-        self.storage.delete(org_id, asset.storage_key)
+        receipt = self.db.scalar(receipt_stmt)
+        receipt.pending_storage_key = asset.storage_key
+        receipt.status = "REMOVE_STORAGE_PENDING"
 
         asset_id = asset.id
         filename = asset.filename
@@ -342,7 +367,10 @@ class DocumentService:
             target_id=asset_id,
             detail={"filename": filename},
         )
-        self.db.flush()
+        # The storage key survives a crash between committing the database
+        # changes and deleting the binary.
+        self.db.commit()
+        finish_binary_removal()
 
     # -- Reads --------------------------------------------------------------
 

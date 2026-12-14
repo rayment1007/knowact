@@ -39,7 +39,7 @@ deterministic fake and no real Calendar call ever occurs (Requirement 34).
 from __future__ import annotations
 
 import hashlib
-from dataclasses import asdict
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
@@ -51,6 +51,8 @@ from app.config import Settings, get_settings
 from app.core.models import ActionItem, ActionStatus
 from app.core.ownership import scope_owned_select
 from app.core.services.audit_service import AuditService
+from app.core.services.memory_retrieval import digest
+from app.core.services.work_dependencies import WorkDependencies
 from app.dependencies import not_found, scope_select
 from app.modules.cwi.models import (
     CalendarSource,
@@ -64,6 +66,9 @@ from app.modules.cwi.models import (
 from app.modules.cwi.schemas import (
     CalendarAddRequest,
     CalendarDailyBriefBlockRequest,
+    CalendarEventLinkView,
+    CalendarEventPreview,
+    CalendarPreviewView,
     CalendarUpdateRequest,
 )
 from app.modules.cwi.services.calendar_client import (
@@ -71,6 +76,7 @@ from app.modules.cwi.services.calendar_client import (
     CalendarClientError,
     CalendarEventInput,
     CalendarInfo,
+    _approval, _approval_marker, _event_body, _event_id_for_idempotency_key,
 )
 from app.modules.cwi.services.google_oauth import (
     CALENDAR_CALENDARLIST_READONLY_SCOPE,
@@ -78,6 +84,7 @@ from app.modules.cwi.services.google_oauth import (
     GoogleOAuthError,
 )
 from app.modules.cwi.services.integration_service import IntegrationService
+from app.modules.cwi.services.external_operations import ExternalOperations
 
 # Audit action types recorded per calendar mutation (Requirement 28.8 / P20).
 ADD_CALENDAR_EVENT = "ADD_CALENDAR_EVENT"
@@ -119,6 +126,58 @@ def _brief_idempotency_key(user_id: UUID, google_calendar_id: str) -> str:
 
     basis = f"daily-brief|{user_id}|{google_calendar_id}"
     return hashlib.sha256(basis.encode("utf-8")).hexdigest()
+
+
+def _link_token(link: CalendarEventLink) -> str:
+    synced = link.last_synced_at
+    if synced is not None:
+        if synced.tzinfo is not None:
+            synced = synced.astimezone(timezone.utc).replace(tzinfo=None)
+        synced = synced.isoformat()
+    return digest([link.id, link.integration_connection_id, link.google_calendar_id,
+                   link.google_event_id, link.action_item_id, link.sync_status.value,
+                   synced, link.pending_event_json, link.dependency_manifest])
+
+
+def calendar_link_view(db: Session, link: CalendarEventLink) -> CalendarEventLinkView:
+    view = CalendarEventLinkView.model_validate(link)
+    if link.dependency_manifest is not None:
+        work = WorkDependencies(db, link.organization_id, link.user_id)
+        view.dependency_stale = work.is_stale(link.dependency_manifest)
+        view.review_token = _link_token(link)
+    return view
+
+
+def _snapshot(raw: dict) -> dict:
+    return {key: raw[key] for key in ("summary", "description", "start", "end", "recurrence", "reminders") if key in raw}
+
+
+def _preview_event(raw: dict) -> CalendarEventPreview:
+    start, end = raw.get("start") or {}, raw.get("end") or {}
+    reminders = raw.get("reminders") or {"useDefault": True}
+    overrides = reminders.get("overrides") or []
+    return CalendarEventPreview(
+        summary=raw.get("summary") or "(Untitled)", description=raw.get("description") or "",
+        start=start.get("dateTime"), end=end.get("dateTime"), start_zone=start.get("timeZone"),
+        end_zone=end.get("timeZone"), all_day=bool(start.get("date")),
+        all_day_date=start.get("date"), all_day_end=end.get("date"),
+        recurrence=" · ".join(raw.get("recurrence") or []) or None,
+        reminder_minutes=[item["minutes"] for item in overrides],
+        reminder_detail=(["Calendar default"] if reminders.get("useDefault") else
+                         [f"{item['method']} {item['minutes']} min before" for item in overrides]),
+    )
+
+
+@dataclass
+class CalendarChange:
+    preview: CalendarPreviewView
+    payload: dict
+    manifest: dict | None
+    connection: IntegrationConnection
+    link: CalendarEventLink | None
+    action: ActionItem | None
+    event: CalendarEventInput | None
+    identity: str
 
 
 class CalendarService:
@@ -185,17 +244,19 @@ class CalendarService:
             )
         return connection
 
-    def _get_action(self, org_id: UUID, user_id: UUID, action_id: UUID) -> ActionItem:
+    def _get_action(self, org_id: UUID, user_id: UUID, action_id: UUID, *, lock: bool = False) -> ActionItem:
         stmt = scope_owned_select(select(ActionItem), ActionItem, org_id, user_id).where(
             ActionItem.id == action_id
         )
+        if lock:
+            stmt = stmt.with_for_update().execution_options(populate_existing=True)
         action = self.db.execute(stmt).scalar_one_or_none()
         if action is None:
             raise not_found("Action item not found.")
         return action
 
     def _get_link(
-        self, org_id: UUID, user_id: UUID, link_id: UUID
+        self, org_id: UUID, user_id: UUID, link_id: UUID, *, lock: bool = False
     ) -> CalendarEventLink:
         """Return an org-and-user-scoped link or ``404``."""
 
@@ -205,6 +266,11 @@ class CalendarService:
             CalendarEventLink.id == link_id,
             CalendarEventLink.user_id == user_id,
         )
+        if lock:
+            item_id = self.db.scalar(stmt.with_only_columns(CalendarEventLink.action_item_id))
+            if item_id:
+                self._get_action(org_id, user_id, item_id, lock=True)
+            stmt = stmt.with_for_update().execution_options(populate_existing=True)
         link = self.db.execute(stmt).scalar_one_or_none()
         if link is None:
             raise not_found("Calendar event link not found.")
@@ -216,6 +282,7 @@ class CalendarService:
         action_item_id: UUID | None,
         connection_id: UUID,
         google_calendar_id: str,
+        *, brief_key: str | None = None,
     ) -> CalendarEventLink | None:
         stmt = scope_select(
             select(CalendarEventLink), CalendarEventLink, org_id
@@ -224,7 +291,8 @@ class CalendarService:
             CalendarEventLink.google_calendar_id == google_calendar_id,
         )
         if action_item_id is None:
-            stmt = stmt.where(CalendarEventLink.action_item_id.is_(None))
+            stmt = stmt.where(CalendarEventLink.action_item_id.is_(None),
+                              CalendarEventLink.idempotency_key == brief_key)
         else:
             stmt = stmt.where(
                 CalendarEventLink.action_item_id == action_item_id
@@ -299,6 +367,7 @@ class CalendarService:
                 existing[event_id] = row
                 self.db.add(row)
             values = {
+                "is_recurring_instance": bool(event.get("recurringEventId")),
                 "title": str(event.get("summary") or "Untitled event"),
                 "description": str(event.get("description") or ""),
                 "location": str(event.get("location") or ""),
@@ -334,10 +403,8 @@ class CalendarService:
         except ValueError:
             return False
 
-    def _save_created_source(self, link, event):
+    def _save_created_source(self, link, body):
         """Reflect an explicitly approved Calendar write immediately, by provider ID."""
-        from app.modules.cwi.services.calendar_client import _event_body
-        body = _event_body(event)
         row = self.db.scalar(select(CalendarSource).where(
             CalendarSource.organization_id == link.organization_id,
             CalendarSource.integration_connection_id == link.integration_connection_id,
@@ -348,7 +415,7 @@ class CalendarService:
                 google_event_id=link.google_event_id)
             self.db.add(row)
         row.google_calendar_id = link.google_calendar_id
-        row.title, row.description = event.summary, event.description
+        row.title, row.description = body.get("summary") or "Untitled event", body.get("description") or ""
         row.location = row.location or ""
         row.starts_at = body["start"].get("date") or body["start"].get("dateTime", "")
         row.ends_at = body["end"].get("date") or body["end"].get("dateTime", "")
@@ -399,44 +466,6 @@ class CalendarService:
             reminder_minutes=list(req.reminder_minutes or []),
         )
 
-    def _event_from_update(
-        self, link: CalendarEventLink, action: ActionItem | None, req: CalendarUpdateRequest
-    ) -> CalendarEventInput:
-        # PATCH without dates preserves the last acknowledged schedule.
-        if not {"start", "end", "all_day", "all_day_date"}.intersection(req.model_fields_set):
-            saved = self.db.scalar(select(CalendarSource).where(
-                CalendarSource.organization_id == link.organization_id,
-                CalendarSource.integration_connection_id == link.integration_connection_id,
-                CalendarSource.google_event_id == link.google_event_id))
-            if saved and saved.starts_at and saved.ends_at:
-                if len(saved.starts_at) == 10:
-                    from datetime import date
-                    req = req.model_copy(update={"all_day": True, "all_day_date": date.fromisoformat(saved.starts_at)})
-                else:
-                    req = req.model_copy(update={"start": datetime.fromisoformat(saved.starts_at), "end": datetime.fromisoformat(saved.ends_at)})
-        summary = (req.summary or (action.title if action else None) or "Action").strip()
-        description = req.description if req.description is not None else (
-            action.description if action and action.description else ""
-        )
-        all_day_date = req.all_day_date.isoformat() if req.all_day_date else None
-        if (
-            req.all_day
-            and all_day_date is None
-            and action is not None
-            and action.due_date is not None
-        ):
-            all_day_date = action.due_date.isoformat()
-        self._validate_event_times(req, all_day_date)
-        return CalendarEventInput(
-            summary=summary or "Action",
-            description=description or "",
-            start=req.start,
-            end=req.end,
-            all_day=bool(req.all_day),
-            all_day_date=all_day_date,
-            reminder_minutes=list(req.reminder_minutes or []),
-        )
-
     # -- Public API ---------------------------------------------------------
 
     def list_writable_calendars(
@@ -464,396 +493,253 @@ class CalendarService:
         )
         return self.calendar.list_calendars(access_token=token)
 
-    def add_action_to_calendar(
-        self,
-        org_id: UUID,
-        user_id: UUID,
-        action_item_id: UUID,
-        req: CalendarAddRequest,
-    ) -> CalendarEventLink:
-        """Add a confirmed action to Google Calendar (Requirements 28.1-28.8).
-
-        Rejects a non-confirmed (withdrawn) action with ``409`` (Requirement
-        28.2). Idempotent: a stable ``idempotency_key`` from
-        ``(action_item_id, google_calendar_id)`` plus the unique constraint mean
-        repeated calls return the same link and create at most one Google event
-        (Requirement 28.7 / Property 16). On the first successful create it sets
-        ``google_event_id``, marks the link ``SYNCED``, and writes exactly one
-        ``ADD_CALENDAR_EVENT`` audit row in the same transaction (Requirement
-        28.8).
-        """
-
-        action = self._get_action(org_id, user_id, action_item_id)
-        if action.status not in _ADDABLE_ACTION_STATUSES:
-            raise _conflict(
-                "Cannot add an action that is not confirmed to a calendar."
-            )
-
-        connection = self._get_connection(org_id, req.connection_id, user_id)
-        idempotency_key = derive_idempotency_key(
-            action_item_id, req.google_calendar_id
-        )
-
-        # Idempotency guard: an existing link for this identity is reused. A
-        # link already SYNCED short-circuits — no second event, no second audit.
-        link = self._find_link_identity(
-            org_id, action_item_id, connection.id, req.google_calendar_id
-        )
-        if link is not None and link.sync_status == CalendarSyncStatus.SYNCED:
-            return link
-        if link is None:
-            link = CalendarEventLink(
-                organization_id=org_id,
-                user_id=user_id,
-                action_item_id=action_item_id,
-                integration_connection_id=connection.id,
-                google_calendar_id=req.google_calendar_id,
-                google_event_id=None,
-                idempotency_key=idempotency_key,
-                sync_status=CalendarSyncStatus.PENDING,
-            )
-            self.db.add(link)
-            self.db.flush()
-
-        event = self._event_from_action(action, req)
-        return self._perform_create(org_id, user_id, link, connection.id, event)
-
-    def _perform_create(
-        self,
-        org_id: UUID,
-        user_id: UUID,
-        link: CalendarEventLink,
-        connection_id: UUID,
-        event: CalendarEventInput,
-    ) -> CalendarEventLink:
-        """Call the transport to create the event and record the outcome.
-
-        On success sets ``google_event_id`` + ``SYNCED`` and writes exactly one
-        ``ADD_CALENDAR_EVENT`` audit row. On a transport error marks the link
-        ``FAILED`` with a secret-free ``last_error`` and writes no audit (no
-        external event was created), leaving it retriable.
-        """
-
-        link.pending_event_json = {key: value.isoformat() if isinstance(value, datetime) else value for key, value in asdict(event).items()}
-        self.db.flush()
+    def _read_event(self, org_id, user_id, link, event_id):
         try:
-            token = self._access_token(org_id, user_id, connection_id)
-            event_id = self.calendar.create_event(
-                access_token=token,
-                calendar_id=link.google_calendar_id,
-                event=event,
-                idempotency_key=link.idempotency_key,
-            )
-        except (CalendarClientError, GoogleOAuthError):
-            link.sync_status = CalendarSyncStatus.FAILED
-            link.last_error = "Calendar sync failed. Please retry or reconnect."
-            self.db.add(link)
-            self.db.flush()
-            return link
+            token = self._access_token(org_id, user_id, link.integration_connection_id)
+            return self.calendar.get_event(access_token=token, calendar_id=link.google_calendar_id, event_id=event_id)
+        except (GoogleOAuthError, CalendarClientError) as exc:
+            raise HTTPException(502, "Unable to verify the Google event. Retry or reconnect Calendar.") from exc
 
-        link.google_event_id = event_id
-        link.sync_status = CalendarSyncStatus.SYNCED
-        link.last_synced_at = datetime.now(timezone.utc)
-        link.last_error = None
-        self.db.add(link)
-        self.db.flush()
+    def _change(self, org_id, user_id, operation, action, link, connection, calendar_id, identity,
+                *, event=None, before=None, patch=None):
+        if action is not None and action.status not in _ADDABLE_ACTION_STATUSES:
+            raise _conflict("Review the status of this action before changing Calendar.")
+        manifest = None
+        if action is not None and (action.dependency_manifest is not None or
+                                   (link and link.dependency_manifest is not None) or
+                                   self.settings.fact_memory_available):
+            work = WorkDependencies(self.db, org_id, user_id)
+            if action.dependency_manifest is not None:
+                work.require_fresh(action.dependency_manifest)
+            manifest = work.capture(records=[("action", action.id)])
+            work.require_fresh(manifest)
+        elif link and link.dependency_manifest is not None:
+            raise _conflict("The original action is unavailable for review.")
+        old = _snapshot(before) if before is not None else None
+        new = _event_body(event) if event is not None else ({**old, **(patch or {})} if operation == "UPDATE" else None)
+        event_id = _event_id_for_idempotency_key(identity) if operation == "CREATE" else link.google_event_id
+        payload = {"operation": operation, "calendar_id": calendar_id, "event_id": event_id,
+                   "account_email": connection.account_email, "before": old, "after": new,
+                   "etag": before["etag"] if before else None, "patch": patch or {}}
+        token = digest([org_id, user_id, connection.id, action.id if action else None,
+                        _link_token(link) if link else None, manifest, payload])
+        preview = CalendarPreviewView(operation=operation, review_token=token, google_calendar_id=calendar_id,
+                                      account_email=connection.account_email, google_event_id=event_id,
+                                      before=_preview_event(old) if old is not None else None,
+                                      event=_preview_event(new if new is not None else old))
+        return CalendarChange(preview, payload, manifest, connection, link, action, event, identity)
 
-        self._save_created_source(link, event)
-        self.audit.record(
-            org_id=org_id,
-            actor_id=user_id,
-            action_type=ADD_CALENDAR_EVENT,
-            target_type=_TARGET_TYPE,
-            target_id=link.id,
-            detail={
-                "google_calendar_id": link.google_calendar_id,
-                "google_event_id": event_id,
-                "action_item_id": (
-                    str(link.action_item_id)
-                    if link.action_item_id is not None
-                    else None
-                ),
-            },
-        )
-        self.db.flush()
-        return link
+    def _create(self, org_id, user_id, action_id, req):
+        action = self._get_action(org_id, user_id, action_id, lock=True) if action_id else None
+        conn = self._get_connection(org_id, req.connection_id, user_id)
+        # Serialize first-time creates, including recurring blocks without an action.
+        self.db.refresh(conn, with_for_update=True)
+        if action is not None and action.status not in _ADDABLE_ACTION_STATUSES:
+            raise _conflict("Cannot add an action that is not confirmed to a calendar.")
+        cal = req.google_calendar_id
+        identity = derive_idempotency_key(action.id, cal) if action else _brief_idempotency_key(user_id, cal)
+        link = self._find_link_identity(org_id, action_id, conn.id, cal, brief_key=identity)
+        if link and link.sync_status == CalendarSyncStatus.CANCELLED:
+            # Google retains tombstones. A newly approved creation gets a new provider ID.
+            identity = digest([link.id, link.last_synced_at, identity])
+        elif link:
+            identity = link.idempotency_key
+        if action:
+            event = self._event_from_action(action, req)
+        else:
+            self._validate_event_times(req, req.all_day_date)
+            label = req.label.strip() or "Daily Brief"
+            event = CalendarEventInput(summary=label, description=f"{label} — {req.deep_link}",
+                start=req.start, end=req.end, all_day=req.all_day,
+                all_day_date=req.all_day_date.isoformat() if req.all_day_date else None,
+                recurrence=req.recurrence, time_zone=req.time_zone)
+        return self._change(org_id, user_id, "CREATE", action, link, conn, cal, identity, event=event)
 
-    def update_event(
-        self,
-        org_id: UUID,
-        user_id: UUID,
-        link_id: UUID,
-        req: CalendarUpdateRequest,
-    ) -> CalendarEventLink:
-        """Update an existing calendar event in place (Requirement 28.6).
+    def preview_add(self, org_id, user_id, action_item_id, req):
+        return self._create(org_id, user_id, action_item_id, req).preview
 
-        Requires a created event (``google_event_id`` set); otherwise ``409``.
-        On success marks the link ``SYNCED`` and writes exactly one
-        ``UPDATE_CALENDAR_EVENT`` audit row in the same transaction. A transport
-        failure marks the link ``FAILED`` (retriable) with a secret-free error.
-        """
+    def preview_brief(self, org_id, user_id, req):
+        return self._create(org_id, user_id, None, req).preview
 
-        link = self._get_link(org_id, user_id, link_id)
-        if link.google_event_id is None:
-            raise _conflict("Cannot update an event that has not been created.")
+    def _existing(self, org_id, user_id, link_id, req=None):
+        link = self._get_link(org_id, user_id, link_id, lock=True)
+        if not link.google_event_id or link.sync_status == CalendarSyncStatus.CANCELLED:
+            raise _conflict("This event is unavailable. Check the Calendar operation status.")
+        conn = self._get_connection(org_id, link.integration_connection_id, user_id)
+        action = self._get_action(org_id, user_id, link.action_item_id) if link.action_item_id else None
+        before = self._read_event(org_id, user_id, link, link.google_event_id)
+        if before is None:
+            raise _conflict("The Google event no longer exists.")
+        patch = {}
+        if req is not None:
+            # Omitted fields preserve the latest Google values, including multi-day dates,
+            # default/email reminders and recurring time zones.
+            for field in ("summary", "description"):
+                if getattr(req, field) is not None:
+                    patch[field] = getattr(req, field)
+            if {"all_day", "all_day_date", "start", "end"}.intersection(req.model_fields_set):
+                day = req.all_day_date or (action.due_date if req.all_day and action else None)
+                self._validate_event_times(req, day)
+                schedule = _event_body(CalendarEventInput(summary="", start=req.start, end=req.end,
+                    all_day=req.all_day, all_day_date=day.isoformat() if day else None))
+                for field in ("start", "end"):
+                    patch[field] = schedule[field]
+                    if not req.all_day and before.get(field, {}).get("timeZone"):
+                        patch[field]["timeZone"] = before[field]["timeZone"]
+            if "reminder_minutes" in req.model_fields_set:
+                patch["reminders"] = _event_body(CalendarEventInput(summary="", reminder_minutes=req.reminder_minutes))["reminders"]
+        return self._change(org_id, user_id, "UPDATE" if req is not None else "DELETE",
+                            action, link, conn, link.google_calendar_id, link.idempotency_key, before=before, patch=patch)
 
-        action = (
-            self._get_action(org_id, user_id, link.action_item_id)
-            if link.action_item_id is not None
-            else None
-        )
-        event = self._event_from_update(link, action, req)
-        link.pending_event_json = {key: value.isoformat() if isinstance(value, datetime) else value for key, value in asdict(event).items()}
+    def preview_update(self, org_id, user_id, link_id, req):
+        return self._existing(org_id, user_id, link_id, req).preview
 
-        link.sync_status = CalendarSyncStatus.UPDATE_PENDING
-        self.db.add(link)
-        self.db.flush()
+    def preview_delete(self, org_id, user_id, link_id):
+        return self._existing(org_id, user_id, link_id).preview
 
-        try:
-            token = self._access_token(
-                org_id, user_id, link.integration_connection_id
-            )
-            self.calendar.update_event(
-                access_token=token,
-                calendar_id=link.google_calendar_id,
-                event_id=link.google_event_id,
-                event=event,
-            )
-        except (CalendarClientError, GoogleOAuthError):
-            link.sync_status = CalendarSyncStatus.FAILED
-            link.last_error = "Calendar sync failed. Please retry or reconnect."
-            self.db.add(link)
-            self.db.flush()
-            return link
+    def add_action_to_calendar(self, org_id, user_id, action_item_id, req):
+        return self._confirm(org_id, user_id, self._create(org_id, user_id, action_item_id, req), req.expected_review_token)
 
-        link.sync_status = CalendarSyncStatus.SYNCED
-        link.last_synced_at = datetime.now(timezone.utc)
-        link.last_error = None
-        self.db.add(link)
-        self.db.flush()
+    def create_daily_brief_block(self, org_id, user_id, req):
+        return self._confirm(org_id, user_id, self._create(org_id, user_id, None, req), req.expected_review_token)
 
-        self._save_created_source(link, event)
-        self.audit.record(
-            org_id=org_id,
-            actor_id=user_id,
-            action_type=UPDATE_CALENDAR_EVENT,
-            target_type=_TARGET_TYPE,
-            target_id=link.id,
-            detail={
-                "google_calendar_id": link.google_calendar_id,
-                "google_event_id": link.google_event_id,
-            },
-        )
-        self.db.flush()
-        return link
+    def update_event(self, org_id, user_id, link_id, req):
+        return self._confirm(org_id, user_id, self._existing(org_id, user_id, link_id, req), req.expected_review_token)
 
-    def cancel_event(
-        self, org_id: UUID, user_id: UUID, link_id: UUID
-    ) -> CalendarEventLink:
-        """Cancel/delete a calendar event on Google (Requirement 28.6).
-
-        Deletes the event (when one was created) and marks the link
-        ``CANCELLED``, writing exactly one ``CANCEL_CALENDAR_EVENT`` audit row in
-        the same transaction. If Google does not confirm the deletion, the link
-        remains ``CANCEL_PENDING`` with a secret-free error. This preserves the
-        operation being retried: a retry must delete again, never update the
-        event merely because a ``google_event_id`` is present.
-        """
-
-        link = self._get_link(org_id, user_id, link_id)
-
-        # A completed cancellation is locally idempotent. Do not issue a
-        # second external delete or write a duplicate audit row.
+    def cancel_event(self, org_id, user_id, link_id, *, expected_review_token=None):
+        link = self._get_link(org_id, user_id, link_id, lock=True)
         if link.sync_status == CalendarSyncStatus.CANCELLED:
             return link
+        return self._confirm(org_id, user_id, self._existing(org_id, user_id, link_id), expected_review_token)
 
-        link.sync_status = CalendarSyncStatus.CANCEL_PENDING
-        self.db.add(link)
-        self.db.flush()
-
-        try:
-            token = self._access_token(
-                org_id, user_id, link.integration_connection_id
-            )
-            if link.google_event_id is not None:
-                self.calendar.delete_event(
-                    access_token=token,
-                    calendar_id=link.google_calendar_id,
-                    event_id=link.google_event_id,
-                )
-        except (CalendarClientError, GoogleOAuthError):
-            # Keep the intended operation explicit. A generic FAILED state plus
-            # an existing event id is indistinguishable from a failed update and
-            # previously caused retry() to call update_event instead of delete.
-            link.sync_status = CalendarSyncStatus.CANCEL_PENDING
-            link.last_error = (
-                "Calendar cancellation was not confirmed. "
-                "Please retry or reconnect."
-            )
-            self.db.add(link)
-            self.db.flush()
+    def _confirm(self, org_id, user_id, change, expected):
+        link, payload = change.link, change.payload
+        operation = payload["operation"]
+        if operation == "CREATE" and link and link.sync_status == CalendarSyncStatus.SYNCED:
             return link
+        if expected != change.preview.review_token:
+            raise _conflict("The Calendar review changed. Preview this operation and confirm again.")
+        ledger = ExternalOperations(self.db, org_id, user_id)
+        if link and ledger.pending("CALENDAR", link.id):
+            raise _conflict("Check the previous Calendar operation before making another change.")
+        try:
+            token = self._access_token(org_id, user_id, change.connection.id)
+        except GoogleOAuthError as exc:
+            raise HTTPException(502, "Reconnect Calendar before confirming this operation.") from exc
+        if link is None:
+            link = CalendarEventLink(organization_id=org_id, user_id=user_id,
+                action_item_id=change.action.id if change.action else None, integration_connection_id=change.connection.id,
+                google_calendar_id=payload["calendar_id"], idempotency_key=change.identity)
+            self.db.add(link)
+        if operation == "CREATE":
+            if link.google_event_id and link.sync_status != CalendarSyncStatus.CANCELLED:
+                raise _conflict("An event already exists. Review the existing event.")
+            link.idempotency_key, link.google_event_id = change.identity, None
+        link.dependency_manifest = change.manifest
+        link.pending_event_json = None
+        link.sync_status = {"CREATE": CalendarSyncStatus.PENDING, "UPDATE": CalendarSyncStatus.UPDATE_PENDING,
+                            "DELETE": CalendarSyncStatus.CANCEL_PENDING}[operation]
+        self.db.flush()
+        action_fields = (change.action.title, change.action.description, change.action.due_date,
+                         change.action.status) if change.action else None
+        op = ledger.begin(channel="CALENDAR", operation=operation, target_id=link.id,
+            connection_id=link.integration_connection_id, key=expected, reviewed_payload=payload,
+            provider_ref=payload["event_id"], dependencies=change.manifest)
+        # begin() committed the crash-recovery receipt and released the previous locks.
+        try:
+            if change.action:
+                current = self._get_action(org_id, user_id, change.action.id, lock=True)
+                if (current.title, current.description, current.due_date, current.status) != action_fields:
+                    raise _conflict("The action changed. Preview Calendar again.")
+            link = self._get_link(org_id, user_id, link.id, lock=True)
+            if ledger.pending("CALENDAR", link.id, lock=True) != op or op.reviewed_payload is None:
+                raise _conflict("The recorded approval changed. Preview Calendar again.")
+            conn = self._get_connection(org_id, link.integration_connection_id, user_id)
+            self.db.refresh(conn, with_for_update=True)
+            self._get_connection(org_id, conn.id, user_id)
+            if conn.account_email != payload["account_email"]:
+                raise _conflict("The connected account changed. Preview Calendar again.")
+            if change.manifest:
+                WorkDependencies(self.db, org_id, user_id).require_fresh(change.manifest)
+        except HTTPException:
+            link.sync_status = CalendarSyncStatus.FAILED
+            link.last_error = "The approval is out of date. Review Calendar again."
+            ledger.fail(op, "STALE_APPROVAL", uncertain=False)
+            raise
+        args = {"access_token": token, "calendar_id": payload["calendar_id"]}
+        event_id = payload["event_id"]
+        try:
+            if operation == "CREATE":
+                event_id = self.calendar.create_event(**args, event=change.event,
+                    idempotency_key=change.identity, approval_key=expected)
+            elif operation == "UPDATE":
+                patch = {**payload["patch"], **_approval_marker(expected)}
+                self.calendar.update_event(**args, event_id=event_id, patch=patch, etag=payload["etag"])
+            else:
+                self.calendar.delete_event(**args, event_id=event_id, etag=payload["etag"])
+        except CalendarClientError as exc:
+            if not exc.uncertain:
+                link.sync_status = CalendarSyncStatus.FAILED
+            link.last_error = ("Outcome unknown. Check Google Calendar status." if exc.uncertain else
+                               "Google declined the change. Review the current event or reconnect.")
+            ledger.fail(op, exc.code, uncertain=exc.uncertain)
+            if exc.code == "REMOTE_CONFLICT":
+                raise _conflict("The Google event changed during confirmation. Preview the current event again.") from exc
+            return link
+        return self._finish(link, ledger, op, event_id, payload["after"])
 
-        link.sync_status = CalendarSyncStatus.CANCELLED
-        snapshot = self.db.scalar(select(CalendarSource).where(
-            CalendarSource.organization_id == org_id,
-            CalendarSource.integration_connection_id == link.integration_connection_id,
-            CalendarSource.google_event_id == link.google_event_id))
-        if snapshot is not None:
-            self.db.refresh(snapshot, with_for_update=True)
-            from app.core.services.fact_lifecycle import mark_fact_sources_removed
-            from app.modules.cwi.services.source_proposal_service import discard_unapproved
-            mark_fact_sources_removed(self.db, org_id=org_id, owner_id=user_id,
-                source_kind="calendar", source_ids=[snapshot.id])
-            discard_unapproved(self.db, org_id, "calendar", [snapshot.id])
-            self.db.delete(snapshot)
-        link.last_synced_at = datetime.now(timezone.utc)
+    def _finish(self, link, ledger, op, event_id, after):
+        if op.operation == "DELETE":
+            self._remove_snapshot(link)
+            link.sync_status = CalendarSyncStatus.CANCELLED
+        else:
+            link.google_event_id = event_id
+            link.sync_status = CalendarSyncStatus.SYNCED
+            self._save_created_source(link, after)
         link.last_error = None
-        self.db.add(link)
-        self.db.flush()
-
-        self.audit.record(
-            org_id=org_id,
-            actor_id=user_id,
-            action_type=CANCEL_CALENDAR_EVENT,
-            target_type=_TARGET_TYPE,
-            target_id=link.id,
-            detail={
-                "google_calendar_id": link.google_calendar_id,
-                "google_event_id": link.google_event_id,
-            },
-        )
-        self.db.flush()
+        link.last_synced_at = datetime.now(timezone.utc)
+        self.audit.record(org_id=link.organization_id, actor_id=link.user_id,
+            action_type={"CREATE": ADD_CALENDAR_EVENT, "UPDATE": UPDATE_CALENDAR_EVENT,
+                         "DELETE": CANCEL_CALENDAR_EVENT}[op.operation],
+            target_type=_TARGET_TYPE, target_id=link.id,
+            detail={"google_calendar_id": link.google_calendar_id, "google_event_id": event_id,
+                    "operation_id": str(op.id)})
+        ledger.succeed(op, event_id)
         return link
 
-    def retry(
-        self, org_id: UUID, user_id: UUID, link_id: UUID
-    ) -> CalendarEventLink:
-        """Retry a failed sync (Requirement 28.6).
+    def _remove_snapshot(self, link):
+        snapshot = self.db.scalar(select(CalendarSource).where(
+            CalendarSource.organization_id == link.organization_id,
+            CalendarSource.integration_connection_id == link.integration_connection_id,
+            CalendarSource.google_calendar_id == link.google_calendar_id,
+            CalendarSource.google_event_id == link.google_event_id).with_for_update())
+        if snapshot is not None:
+            from app.core.services.fact_lifecycle import mark_fact_sources_removed
+            from app.modules.cwi.services.source_proposal_service import discard_unapproved
+            mark_fact_sources_removed(self.db, org_id=link.organization_id, owner_id=link.user_id,
+                source_kind="calendar", source_ids=[snapshot.id])
+            discard_unapproved(self.db, link.organization_id, "calendar", [snapshot.id])
+            self.db.delete(snapshot)
 
-        Re-attempts the operation that failed: a pending cancellation is always
-        retried as a delete; otherwise a ``FAILED`` link is retried as a create
-        when no ``google_event_id`` exists yet, or an update when one exists. A
-        link in any other state is returned unchanged. A successful retry writes
-        exactly one audit row matching the operation performed.
-        """
-
-        link = self._get_link(org_id, user_id, link_id)
-
-        # Preserve cancellation intent across an ambiguous transport failure.
-        # HttpCalendarClient treats 404/410 as a successful delete, making this
-        # retry safe when Google deleted the event but the first response was
-        # lost.
-        if link.sync_status == CalendarSyncStatus.CANCEL_PENDING:
-            return self.cancel_event(org_id, user_id, link_id)
-
-        if link.sync_status != CalendarSyncStatus.FAILED:
-            return link
-
-        if link.google_event_id is None:
-            if not link.pending_event_json:
-                raise _conflict("Please reopen Add to Calendar and choose the event date again.")
-            values = dict(link.pending_event_json)
-            for key in ("start", "end"):
-                if values.get(key):
-                    values[key] = datetime.fromisoformat(values[key])
-            event = CalendarEventInput(**values)
-            link.sync_status = CalendarSyncStatus.PENDING
-            self.db.add(link)
-            self.db.flush()
-            return self._perform_create(
-                org_id, user_id, link, link.integration_connection_id, event
-            )
-
-        values = {key: value for key, value in (link.pending_event_json or {}).items() if key in CalendarUpdateRequest.model_fields}
-        return self.update_event(
-            org_id, user_id, link_id, CalendarUpdateRequest(**values)
-        )
-
-    def create_daily_brief_block(
-        self,
-        org_id: UUID,
-        user_id: UUID,
-        req: CalendarDailyBriefBlockRequest,
-    ) -> CalendarEventLink:
-        """Create the optional single recurring Daily Brief block (Req 28.9).
-
-        The event's description carries **only** a deep link and a minimal label
-        — never large or sensitive brief content. Idempotent per
-        ``(user, calendar)``: an existing block is returned rather than
-        duplicated. On create it writes exactly one ``ADD_CALENDAR_EVENT`` audit
-        row in the same transaction.
-        """
-
-        connection = self._get_connection(org_id, req.connection_id, user_id)
-
-        existing = self._find_link_identity(
-            org_id, None, connection.id, req.google_calendar_id
-        )
-        if existing is not None and existing.sync_status == CalendarSyncStatus.SYNCED:
-            return existing
-
-        idempotency_key = _brief_idempotency_key(user_id, req.google_calendar_id)
-        link = existing
-        if link is None:
-            link = CalendarEventLink(
-                organization_id=org_id,
-                user_id=user_id,
-                action_item_id=None,
-                integration_connection_id=connection.id,
-                google_calendar_id=req.google_calendar_id,
-                google_event_id=None,
-                idempotency_key=idempotency_key,
-                sync_status=CalendarSyncStatus.PENDING,
-            )
-            self.db.add(link)
-            self.db.flush()
-
-        # Description carries ONLY a deep link + minimal label (Requirement 28.9).
-        label = (req.label or "Daily Brief").strip() or "Daily Brief"
-        description = f"{label} — {req.deep_link}"
-        event = CalendarEventInput(
-            summary=label,
-            description=description,
-            start=req.start,
-            recurrence=req.recurrence or "RRULE:FREQ=DAILY",
-        )
-
-        try:
-            token = self._access_token(org_id, user_id, connection.id)
-            event_id = self.calendar.create_event(
-                access_token=token,
-                calendar_id=link.google_calendar_id,
-                event=event,
-                idempotency_key=link.idempotency_key,
-            )
-        except (CalendarClientError, GoogleOAuthError):
-            link.sync_status = CalendarSyncStatus.FAILED
-            link.last_error = "Calendar sync failed. Please retry or reconnect."
-            self.db.add(link)
-            self.db.flush()
-            return link
-
-        link.google_event_id = event_id
-        link.sync_status = CalendarSyncStatus.SYNCED
-        link.last_synced_at = datetime.now(timezone.utc)
-        link.last_error = None
-        self.db.add(link)
-        self.db.flush()
-
-        self.audit.record(
-            org_id=org_id,
-            actor_id=user_id,
-            action_type=ADD_CALENDAR_EVENT,
-            target_type=_TARGET_TYPE,
-            target_id=link.id,
-            detail={
-                "google_calendar_id": link.google_calendar_id,
-                "google_event_id": event_id,
-                "daily_brief_block": True,
-            },
-        )
-        self.db.flush()
+    def retry(self, org_id, user_id, link_id, *, expected_review_token=None):
+        """Reconcile a recorded operation by reading Google. Never dispatch a mutation here."""
+        link = self._get_link(org_id, user_id, link_id, lock=True)
+        ledger = ExternalOperations(self.db, org_id, user_id)
+        op = ledger.pending("CALENDAR", link.id, lock=True)
+        if op is None:
+            if link.sync_status in (CalendarSyncStatus.SYNCED, CalendarSyncStatus.CANCELLED):
+                return link
+            raise _conflict("Preview and confirm a new Calendar change before trying again.")
+        self._get_connection(org_id, link.integration_connection_id, user_id)
+        if not op.reviewed_payload or not op.provider_ref:
+            raise _conflict("The recorded approval is unavailable for reconciliation.")
+        remote = self._read_event(org_id, user_id, link, op.provider_ref)
+        if (op.operation == "DELETE" and remote is None) or (
+            op.operation != "DELETE" and remote and _approval(remote) == op.request_key
+        ):
+            return self._finish(link, ledger, op, op.provider_ref, _snapshot(remote) if remote else None)
+        link.last_error = "Google has not confirmed this operation. Check its status again."
+        ledger.fail(op, "OUTCOME_UNKNOWN", uncertain=True)
         return link
 
     # -- Reads --------------------------------------------------------------

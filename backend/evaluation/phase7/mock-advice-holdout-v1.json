@@ -1,0 +1,868 @@
+{
+  "corpus": "holdout-v1.jsonl",
+  "corpus_sha256": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be",
+  "code_lock_sha256": "41d44cf39f3354bca4b4ed7bade84dd9bb2a529641bf7e56565456492e70d3cc",
+  "rule_version": "project-fact-comparison-v11",
+  "provider": "built-in MockAIProvider",
+  "paid_requests": 0,
+  "provider_cost_usd": 0,
+  "retries": 0,
+  "case_kinds": {
+    "comparison": 50,
+    "no_fact": 2,
+    "invalid": 2,
+    "failure": 1
+  },
+  "received_http_status": {
+    "200": 45,
+    "409": 5
+  },
+  "case_count": 50,
+  "successful_mock_advice": 45,
+  "rule_advice_disagreements": 0,
+  "two_passage_responses": 35,
+  "measured_wall_ms": 1721.103,
+  "http_timing_ms": {
+    "sample_count": 50,
+    "p50": 18.6545,
+    "p95": 32.5059
+  },
+  "advice_metrics": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 5,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 5,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 6,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 4,
+        "ABSTAIN": 0
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 10,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 1,
+        "UNCLEAR": 9,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 5,
+        "ABSTAIN": 5
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0.0
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1": 0.181818
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 33,
+        "tp": 5,
+        "fp": 28,
+        "fn": 5,
+        "precision": 0.151515,
+        "recall": 0.5,
+        "f1": 0.232558
+      }
+    },
+    "macro_f1": 0.366209,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 5,
+    "predicted_unclear": 33,
+    "gold_unclear": 10,
+    "prediction_coverage": 0.9,
+    "decisive_coverage": 0.24,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 19
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 10
+    }
+  },
+  "matched_source_rule_metrics": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 5,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 5,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 6,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 4,
+        "ABSTAIN": 0
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 10,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 1,
+        "UNCLEAR": 9,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 10,
+        "ABSTAIN": 0
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0.0
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1": 0.181818
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 38,
+        "tp": 10,
+        "fp": 28,
+        "fn": 0,
+        "precision": 0.263158,
+        "recall": 1.0,
+        "f1": 0.416667
+      }
+    },
+    "macro_f1": 0.40303,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 0,
+    "predicted_unclear": 38,
+    "gold_unclear": 10,
+    "prediction_coverage": 1.0,
+    "decisive_coverage": 0.24,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 19
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 10
+    }
+  },
+  "assumptions": "Actual advice route, provider and validation. Injected authenticated fixture and isolated SQL DB. Current input text verified byte-for-byte after production source reconstruction. Prior accepted passage is synthesized from the supplied value and timestamp. Actual reader discards manual, file and calendar authored time. Advice is optional; an unavailable response is scored as ABSTAIN. No reviewer decision or source lookup outside this fixture.",
+  "cases": [
+    {
+      "id": "hold-kestrel-bench-1",
+      "status": 200,
+      "rule": "NEW",
+      "prediction": "NEW",
+      "elapsed_ms": 14.0562,
+      "reason": "The selected identity has no accepted current value.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-kestrel-bench-2",
+      "status": 200,
+      "rule": "SAME",
+      "prediction": "SAME",
+      "elapsed_ms": 19.9953,
+      "reason": "The passages support the same value.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-kestrel-bench-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 15.9189,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-kestrel-bench-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 19.4302,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-kestrel-bench-5",
+      "status": 409,
+      "rule": "UNCLEAR",
+      "prediction": "ABSTAIN",
+      "elapsed_ms": 3.8598,
+      "reason": "Refresh and compare the matched proposal before requesting advice.",
+      "source_time_available": false,
+      "had_head": false,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-linen-night-shift-1",
+      "status": 200,
+      "rule": "NEW",
+      "prediction": "NEW",
+      "elapsed_ms": 20.8147,
+      "reason": "The selected identity has no accepted current value.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-linen-night-shift-2",
+      "status": 200,
+      "rule": "SAME",
+      "prediction": "SAME",
+      "elapsed_ms": 23.3918,
+      "reason": "The passages support the same value.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-linen-night-shift-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 38.5255,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-linen-night-shift-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 18.6545,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-linen-night-shift-5",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 16.3964,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-moss-ferry-1",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 10.0899,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-moss-ferry-2",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 14.726,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-moss-ferry-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 22.4995,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-moss-ferry-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 17.3845,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-moss-ferry-5",
+      "status": 409,
+      "rule": "UNCLEAR",
+      "prediction": "ABSTAIN",
+      "elapsed_ms": 5.8087,
+      "reason": "Refresh and compare the matched proposal before requesting advice.",
+      "source_time_available": true,
+      "had_head": true,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-navy-audio-1",
+      "status": 200,
+      "rule": "NEW",
+      "prediction": "NEW",
+      "elapsed_ms": 12.6329,
+      "reason": "The selected identity has no accepted current value.",
+      "source_time_available": true,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-navy-audio-2",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 18.9381,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-navy-audio-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 22.5755,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-navy-audio-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 25.9718,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-navy-audio-5",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 32.5059,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-opal-stair-survey-1",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 10.6163,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-opal-stair-survey-2",
+      "status": 200,
+      "rule": "SAME",
+      "prediction": "SAME",
+      "elapsed_ms": 18.8066,
+      "reason": "The passages support the same value.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-opal-stair-survey-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 16.4853,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-opal-stair-survey-4",
+      "status": 200,
+      "rule": "CONFLICT",
+      "prediction": "CONFLICT",
+      "elapsed_ms": 18.9338,
+      "reason": "The passages appear to give incompatible values for the selected identity.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-opal-stair-survey-5",
+      "status": 409,
+      "rule": "UNCLEAR",
+      "prediction": "ABSTAIN",
+      "elapsed_ms": 3.8249,
+      "reason": "Refresh and compare the matched proposal before requesting advice.",
+      "source_time_available": false,
+      "had_head": true,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-pine-booklet-1",
+      "status": 200,
+      "rule": "NEW",
+      "prediction": "NEW",
+      "elapsed_ms": 15.3491,
+      "reason": "The selected identity has no accepted current value.",
+      "source_time_available": true,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-pine-booklet-2",
+      "status": 200,
+      "rule": "SAME",
+      "prediction": "SAME",
+      "elapsed_ms": 18.2139,
+      "reason": "The passages support the same value.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-pine-booklet-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 18.2048,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-pine-booklet-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 18.2694,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-pine-booklet-5",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 20.8649,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-quill-proofing-1",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 9.9283,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-quill-proofing-2",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 23.1987,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-quill-proofing-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 20.5242,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-quill-proofing-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 19.1659,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-quill-proofing-5",
+      "status": 409,
+      "rule": "UNCLEAR",
+      "prediction": "ABSTAIN",
+      "elapsed_ms": 4.6075,
+      "reason": "Refresh and compare the matched proposal before requesting advice.",
+      "source_time_available": false,
+      "had_head": true,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-reed-locker-1",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 15.2711,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-reed-locker-2",
+      "status": 200,
+      "rule": "SAME",
+      "prediction": "SAME",
+      "elapsed_ms": 21.2707,
+      "reason": "The passages support the same value.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-reed-locker-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 22.9674,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-reed-locker-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 33.4137,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-reed-locker-5",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 19.7813,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-sable-rig-1",
+      "status": 200,
+      "rule": "NEW",
+      "prediction": "NEW",
+      "elapsed_ms": 14.3859,
+      "reason": "The selected identity has no accepted current value.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-sable-rig-2",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 23.3906,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-sable-rig-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 23.0897,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-sable-rig-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 20.1402,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-sable-rig-5",
+      "status": 409,
+      "rule": "UNCLEAR",
+      "prediction": "ABSTAIN",
+      "elapsed_ms": 5.1546,
+      "reason": "Refresh and compare the matched proposal before requesting advice.",
+      "source_time_available": false,
+      "had_head": true,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-teal-catalogue-1",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 13.2661,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": false,
+      "citations": 1,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-teal-catalogue-2",
+      "status": 200,
+      "rule": "SAME",
+      "prediction": "SAME",
+      "elapsed_ms": 21.6576,
+      "reason": "The passages support the same value.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-teal-catalogue-3",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 20.4994,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-teal-catalogue-4",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 17.6999,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": false,
+      "had_head": true,
+      "citations": 2,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-teal-catalogue-5",
+      "status": 200,
+      "rule": "UNCLEAR",
+      "prediction": "UNCLEAR",
+      "elapsed_ms": 15.8513,
+      "reason": "The available evidence leaves the relationship uncertain.",
+      "source_time_available": true,
+      "had_head": true,
+      "citations": 2,
+      "gold": "UNCLEAR"
+    }
+  ]
+}

@@ -122,6 +122,7 @@ export interface EvidenceSpan {
 
 /** A collected unit of raw organizational content (Requirement 3.1). */
 export interface SourceItem {
+  revision?: number;
   id: string;
   organization_id: string;
   created_by: string;
@@ -138,6 +139,7 @@ export interface SourceItem {
  * with status SUGGESTED and only mutated by explicit human confirm/reject.
  */
 export interface ClassificationResult {
+  source_revision?: number;
   id: string;
   source_item_id: string;
   relevance: Relevance;
@@ -529,6 +531,7 @@ export interface CalendarView {
 
 /** The explicit "Add to Google Calendar" request for a confirmed action. */
 export interface CalendarAddRequest {
+  expected_review_token?: string;
   connection_id: string;
   google_calendar_id: string;
   summary?: string | null;
@@ -541,7 +544,22 @@ export interface CalendarAddRequest {
 }
 
 /** Editable fields applied when updating an existing calendar event (28.6). */
+export interface CalendarPreview {
+  operation?: "CREATE" | "UPDATE" | "DELETE";
+  google_calendar_id?: string;
+  google_event_id?: string;
+  account_email?: string;
+  before?: CalendarPreview["event"] | null;
+  review_token: string | null;
+  event: {
+    summary: string; description: string; start: string | null; end: string | null;
+    all_day: boolean; all_day_date: string | null; reminder_minutes: number[]; recurrence: string | null;
+    all_day_end?: string | null; start_zone?: string | null; end_zone?: string | null; reminder_detail?: string[];
+  };
+}
+
 export interface CalendarUpdateRequest {
+  expected_review_token?: string;
   summary?: string | null;
   description?: string | null;
   start?: string | null;
@@ -553,6 +571,11 @@ export interface CalendarUpdateRequest {
 
 /** Request to create the optional recurring Daily Brief block (Req 28.9). */
 export interface CalendarDailyBriefBlockRequest {
+  expected_review_token?: string;
+  end?: string;
+  time_zone?: string;
+  all_day?: boolean;
+  all_day_date?: string;
   connection_id: string;
   google_calendar_id: string;
   deep_link: string;
@@ -567,6 +590,8 @@ export interface CalendarDailyBriefBlockRequest {
  * externally-created Google event and how the sync is progressing.
  */
 export interface CalendarEventLink {
+  dependency_stale?: boolean | null;
+  review_token?: string | null;
   id: string;
   organization_id: string;
   user_id: string;
@@ -647,6 +672,13 @@ export interface Citation {
   evidence_excerpt: string;
   timestamp: string | null;
   deep_link: string;
+  memory_state?: string | null;
+  fact_identity_id?: string | null;
+  fact_version_id?: string | null;
+  fact_proposal_id?: string | null;
+  evidence_id?: string | null;
+  source_snapshot_id?: string | null;
+  source_fingerprint?: string | null;
 }
 
 /**
@@ -661,6 +693,8 @@ export interface SuggestedArtifact {
   title: string | null;
   body: string | null;
   details: Record<string, unknown>;
+  artifact_id?: string | null;
+  revision?: number;
 }
 
 /**
@@ -676,6 +710,8 @@ export interface CopilotResponse {
   intent: string;
   /** Id of the persisted answer log; used to fetch "what data was used". */
   answer_id: string | null;
+  memory_mode?: string | null;
+  memory_warnings?: { message: string; identity_id: string; proposal_id: string; deep_link: string }[];
 }
 
 /**
@@ -689,17 +725,12 @@ export interface SuggestedQuestionsResponse {
 }
 
 /**
- * Request body of `POST /api/copilot/confirm` (confirm-before-mutate). Echoes
- * the previously-SUGGESTED artifact the user approved. Only after this explicit
- * step does any mutation occur, writing exactly one audit row (Req 31.3, 31.4).
+ * Confirm the exact server-stored suggestion/revision. The server loads its
+ * reviewed payload and checks freshness before applying it once.
  */
 export interface CopilotConfirmRequest {
-  kind: string;
-  title?: string;
-  body?: string;
-  business_entity_id?: string;
-  due_date?: string;
-  evidence_text?: string;
+  artifact_id: string;
+  expected_revision: number;
 }
 
 /** Response body of `POST /api/copilot/confirm`. */
@@ -742,6 +773,10 @@ export interface ReferencedFact {
  * contributes an address. No token or secret is ever present.
  */
 export interface EmailDraft {
+  pending_operation?: string | null;
+  approval_required?: boolean;
+  dependency_stale?: boolean | null;
+  review_token?: string | null;
   id: string;
   organization_id: string;
   user_id: string;
@@ -775,6 +810,7 @@ export interface EmailDraftRequest {
 
 /** Editable fields applied when a user edits a draft (Requirement 32.5). */
 export interface EmailDraftEdit {
+  expected_review_token?: string;
   subject?: string;
   body_text?: string;
   tone?: string;

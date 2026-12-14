@@ -1,0 +1,37 @@
+{
+  "harness_sha256": "54141c824a70b9800e6b6de7bf2da2759670da673f76a2093ee19156e4bb0708",
+  "rule_dependencies": {
+    "harness_sha256": "1c71a754c09b2b4f6fbf60bbe3ded882f9d0b67604c779d5fb3e19e0e32dc713",
+    "production_and_fixture_sha256": {
+      "app/core/fact_models.py": "8e70e59652d9bc80bc9119e650c1b8825353ba45678c9be8b717abd912b3aa51",
+      "tests/conftest.py": "8fcd153d4ca9e454af3d2032cbcf69680747a75fb919daf53c2b5535474dc963",
+      "app/core/services/fact_comparison_advice.py": "766a18712255b19d448a11211b245149144ab07924e69efe0ed88f373b2250f0",
+      "app/core/services/fact_comparison_contract.py": "585f2db23fb5c5af11b7334986fe48eae20fe2e034d92c1d2918c4bfc2c38e60",
+      "app/core/services/fact_deadline.py": "3baf10c0574a264bf8474118a671657263ee8af3c4fae661ceb68c173453cf44",
+      "app/core/services/fact_decision.py": "5e0794deadcb0ae95df48f4f8ea180749e4d0cd18e7e54ba13d03ff504717801",
+      "app/core/services/fact_effective_period.py": "a44d426c8603cc5b7eb62471fcf68a5148736257f9a131e0270346a0811599dc",
+      "app/core/services/fact_evidence_attribution.py": "1f16d89d8fa3d61c44daabb7d1475a57bf336523c9f28d62386b3767b9c2fd92",
+      "app/core/services/fact_extraction_contract.py": "69f64a236be73bb38e42210b9ee8d5a4e145de9df4cc01d0b1ac531756699726",
+      "app/core/services/fact_extraction_service.py": "17355e5e8523d06ba5c60d0cb7b3714817728e83916dcf2bf2af9e36954cc365",
+      "app/core/services/fact_identity_matching.py": "a031dcc855fe656d06c95c9c8ef07d3a11d7aea2dc3e49cd148b945fc00fc291",
+      "app/core/services/fact_lifecycle.py": "4d34e8e0b7478dfdaec349bad696b5f0fa557bf89801b5dc3da9abd527096ad9",
+      "app/core/services/fact_memory_service.py": "973e96149d538c5c3d4b4f03943d2497399b347bd6605896701e4f22d3c04e4d",
+      "app/core/services/fact_memory_views.py": "0197d14d0d2a7cac34075adc329a752b72f76e629eefabaf74a7f04c5477fc0e",
+      "app/core/services/fact_modality.py": "eb4935d25188d1cb036f6f0953eac7770562106bfedf2a15bbc57fa9a5da347a",
+      "app/core/services/fact_occurrence.py": "99aa57322bf6f1d7577d1e89a0a819c3501e2ef09891b80ff18c487b853e3a57",
+      "app/core/services/fact_project_status.py": "30c68016de1ee0064d20bf3e500ed5d669c64578db0151cfa90f6099033fe8fa",
+      "app/core/services/fact_resolution_service.py": "3f7fdb29f4f9b63845201bd8976f79ca8094c4a4d6f4540b322afa75f51559da",
+      "app/core/services/fact_responsible_person.py": "3d3327c461859dac315f59b6e633daf4b21e0d6ef99bb7b0a85cde4a6c8f782a",
+      "app/core/services/fact_source_context.py": "c29163833699c14025dd723cadb1b1855fc8786c305d6d6890a50726d9f6ea01",
+      "app/core/services/fact_sources.py": "b56178b439b0c3a80ecb6b14f3a0e758c9554ead3bbb352fe0f047d6e15a774a",
+      "app/core/services/fact_timestamps.py": "14ef72e3e0b8d553cbf28c2970f69e8a72458cb6a3a3d9b024d7dd72f8c7fb6f"
+    }
+  },
+  "advice_dependencies": {
+    "app/core/routers/fact_memory.py": "ca72938af5233925afaade42c8f1a38cd40a363854a342b25359fbd74cc3e1a3",
+    "app/core/services/ai_provider.py": "9abf4bf4e224c0f60f3997b1808ef786e66cda866781fcdc92bd8fb6a671be42",
+    "app/dependencies.py": "0216f5b8c857784f51c89351cc0936e7de82fa7bf45871fe69db950c80723a91",
+    "app/modules/cwi/models.py": "605179e7a6ba6e6ed891ccddb43da1e8164553a8e2930c692f3628f1d1d54cc0",
+    "app/modules/cwi/services/workspace_sources.py": "6d7d4d4eb1b33af204e4b4f31b55d598428495296f3544440b1d7c3658c8c0de"
+  }
+}

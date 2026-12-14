@@ -13,6 +13,7 @@ from app.core.fact_models import (
     FactReview, FactSourceSnapshot, FactVersion,
 )
 from app.core.models import BusinessEntity, User
+from app.core.services.fact_effective_period import display_status, version_status_sql, window_problem
 
 
 def scope(model, user):
@@ -32,12 +33,20 @@ def fields(row, names):
 
 
 def proposal(row):
-    return fields(row, "id identity_id evidence_id revision value_json extraction_context comparison_json relationship comparison_ready expected_head_id status result_version_id redacted_at created_at updated_at")
+    result = fields(row, "id identity_id evidence_id revision value_json extraction_context comparison_json relationship comparison_ready expected_head_id status result_version_id redacted_at created_at updated_at")
+    context = dict(row.extraction_context or {})
+    grounded = context.pop("occurrence_grounded", False)
+    if context.get("occurrence") and (grounded is not True or context.get("requires_revalidation")):
+        # Hints from older extractors or an earlier evidence revision must not
+        # prefill a new meeting identity. Preserve the stored review history.
+        context["occurrence"] = None
+    result["extraction_context"] = context
+    return result
 
 
 def version(row, approved_by_name=None):
     return {**fields(row, "id identity_id version_number value_json normalization_version status predecessor_id approved_by approved_at redacted_at"),
-            "approved_by_name": approved_by_name}
+            "status": display_status(row), "approved_by_name": approved_by_name}
 
 
 def identity(row):
@@ -126,9 +135,13 @@ def counts(db, user, project_id=None):
         FactProposal.comparison_ready.is_(True),
         FactProposal.relationship.in_(["CONFLICT", "UNCLEAR"]),
         ~FactIdentity.canonical_key.startswith("candidate:")))
+    end = FactVersion.value_json["effective_until"].as_string()
+    current = versions.where(version_status_sql() == "CURRENT")
+    total_current, next_expiry = db.execute(current.with_only_columns(
+        func.count(FactVersion.id), func.min(end), maintain_column_froms=True)).one()
     return {"needs_review": count(pending),
             "unresolved": count(pending.where(unresolved)),
-            "current": count(versions.where(FactVersion.status == "CURRENT")),
+            "current": total_current, **({"next_expiry": next_expiry} if next_expiry else {}),
             "history": count(versions)}
 
 
@@ -150,13 +163,17 @@ def memory_page(db, user, *, view, relationship=None, project_id=None, q=None, l
             title = (item.extraction_context or {}).get("subject") if provisional else fact.canonical_key
             items.append({"id": item.id, "record_type": "proposal", "identity": identity(fact),
                 "project_name": project_name, "proposal": proposal(item), "version": None,
-                "title": title or source_title or "Meeting date candidate",
-                "value_date": (item.value_json or {}).get("date"), "relationship": item.relationship,
+                "title": title or source_title or "Date candidate",
+                "value_date": (item.value_json or {}).get("date"),
+                "value_datetime": (item.value_json or {}).get("datetime"),
+                "value_status": (item.value_json or {}).get("status"),
+                "value_choice": (item.value_json or {}).get("choice"),
+                "value_people": (item.value_json or {}).get("people"), "relationship": item.relationship,
                 "status": item.status, "created_at": item.created_at})
     else:
         query = _version_query(user)
         if view == "current":
-            query = query.where(FactVersion.status == "CURRENT")
+            query = query.where(version_status_sql() == "CURRENT")
         if relationship:
             query = query.where(exists(select(FactProposal.id).where(*scope(FactProposal, user),
                 FactProposal.result_version_id == FactVersion.id, FactProposal.relationship == relationship,
@@ -168,12 +185,16 @@ def memory_page(db, user, *, view, relationship=None, project_id=None, q=None, l
         items = [{"id": item.id, "record_type": "version", "identity": identity(fact),
             "project_name": project_name, "proposal": None, "version": version(item, user.full_name),
             "title": fact.canonical_key, "value_date": (item.value_json or {}).get("date"),
-            "relationship": None, "status": item.status, "created_at": item.approved_at}
+            "value_datetime": (item.value_json or {}).get("datetime"),
+            "value_status": (item.value_json or {}).get("status"),
+            "value_choice": (item.value_json or {}).get("choice"),
+            "value_people": (item.value_json or {}).get("people"),
+            "relationship": None, "status": display_status(item), "created_at": item.approved_at}
             for item, fact, project_name in rows]
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
-def identity_page(db, user, *, project_id, q=None, limit=25, offset=0):
+def identity_page(db, user, *, project_id, q=None, fact_type=None, limit=25, offset=0):
     _project(db, user, project_id)
     query = (select(FactIdentity, BusinessEntity.name, FactVersion)
         .join(BusinessEntity, and_(BusinessEntity.id == FactIdentity.project_id, *scope(BusinessEntity, user)))
@@ -181,6 +202,8 @@ def identity_page(db, user, *, project_id, q=None, limit=25, offset=0):
             FactVersion.status == "CURRENT", *scope(FactVersion, user)))
         .where(*scope(FactIdentity, user), FactIdentity.project_id == project_id,
             ~FactIdentity.canonical_key.startswith("candidate:")))
+    if fact_type is not None:
+        query = query.where(FactIdentity.fact_type == fact_type)
     rows, total = _page(db, _search(query, q).order_by(FactIdentity.canonical_key, FactIdentity.occurrence_key, FactIdentity.id), limit, offset)
     return {"items": [{**identity(fact), "project_name": project_name,
         "current": version(head, user.full_name) if head else None} for fact, project_name, head in rows],
@@ -229,12 +252,18 @@ def proposal_detail(db, user, proposal_id):
     source = own_evidence["source"]
     context = item.extraction_context or {}
     fresh = (head.id if head else None) == item.expected_head_id
-    ready = bool(item.comparison_ready and item.redacted_at is None and
+    serialized = proposal(item)
+    if item.comparison_ready and item.status in {"PENDING", "UNRESOLVED"}:
+        seen = set(comparison.get("reason_codes", [])) & {"NOT_YET_EFFECTIVE", "EFFECTIVE_PERIOD_EXPIRED"}
+        problem = window_problem(item.value_json or {})
+        if seen != ({problem} if problem else set()):
+            serialized["comparison_ready"] = False
+    ready = bool(serialized["comparison_ready"] and item.redacted_at is None and
         item.status in {"PENDING", "UNRESOLVED"} and not active_child and lineage_valid and fresh and
         source["available"] and not source["purged_at"] and not own_evidence["redacted_at"] and
         not (head and head.redacted_at) and not context.get("identity_unverified") and
         not context.get("requires_revalidation"))
-    return {"proposal": proposal(item), "identity": identity(fact), "project_name": project.name,
+    return {"proposal": serialized, "identity": identity(fact), "project_name": project.name,
         "current": version(head, user.full_name) if head else None, "evidence": own_evidence,
         "current_evidence": current_evidence["items"], "current_evidence_total": current_evidence["total"],
         "lineage": lineage, "active_resolution_id": active_child,

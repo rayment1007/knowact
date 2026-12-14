@@ -10,7 +10,7 @@ from app.modules.cwi.models import EmailDraft, EmailDraftStatus
 from app.modules.cwi.services.email_draft_service import EmailDraftService
 from app.modules.cwi.services.gmail_client import GmailClientError
 from tests.test_cwi_email_draft_routes import (
-    cwi_client, fake_gmail, _connect_gmail, _login, _request_draft,
+    cwi_client, fake_gmail, _approve, _connect_gmail, _login, _request_draft,
 )
 
 
@@ -18,7 +18,7 @@ def _materialize(client, seeded_user):
     _login(client, seeded_user)
     connection_id = _connect_gmail(client)
     draft_id = _request_draft(client, connection_id)["id"]
-    assert client.post(f"/api/email-drafts/{draft_id}/approve").status_code == 200
+    assert _approve(client, draft_id).status_code == 200
     response = client.post(f"/api/email-drafts/{draft_id}/create-gmail-draft")
     assert response.status_code == 200
     return draft_id, response.json()
@@ -53,7 +53,7 @@ def test_materialized_edit_updates_provider_and_requires_fresh_approval(
     assert provider_messages[original["gmail_draft_id"]].body_text == "Reviewed new body"
     assert cwi_client.post(f"/api/email-drafts/{draft_id}/send", json={"confirm": True}).status_code == 409
     assert fake_gmail.send_calls == 0
-    assert cwi_client.post(f"/api/email-drafts/{draft_id}/approve").status_code == 200
+    assert _approve(cwi_client, draft_id).status_code == 200
     # Re-materializing a newly approved revision must not create a duplicate.
     assert cwi_client.post(f"/api/email-drafts/{draft_id}/create-gmail-draft").status_code == 200
     assert fake_gmail.create_draft_calls == 1
@@ -102,7 +102,7 @@ def test_pre_send_sync_failure_never_sends_and_allows_safe_retry(
     assert fake_gmail.send_calls == 1
 
 
-def test_send_resynchronizes_legacy_local_only_edits(
+def test_send_requires_fresh_approval_for_legacy_local_only_edits(
     cwi_client, seeded_user, fake_gmail, db_session, monkeypatch,
 ):
     draft_id, _ = _materialize(cwi_client, seeded_user)
@@ -121,6 +121,9 @@ def test_send_resynchronizes_legacy_local_only_edits(
 
     monkeypatch.setattr(fake_gmail, "update_draft", update)
     monkeypatch.setattr(fake_gmail, "send_draft", send)
+    assert cwi_client.post(f"/api/email-drafts/{draft_id}/send", json={"confirm": True}).status_code == 409
+    assert order == []
+    assert _approve(cwi_client, draft_id).status_code == 200
     assert cwi_client.post(f"/api/email-drafts/{draft_id}/send", json={"confirm": True}).status_code == 200
     assert order == [("update", draft.body_text), ("send", draft.body_text)]
 

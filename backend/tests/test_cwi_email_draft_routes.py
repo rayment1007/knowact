@@ -89,6 +89,12 @@ def _connect_gmail(client: TestClient) -> str:
     return listed[0]["id"]
 
 
+def _approve(client: TestClient, draft_id: str):
+    review = client.get(f"/api/email-drafts/{draft_id}").json()
+    return client.post(f"/api/email-drafts/{draft_id}/approve",
+                       json={"expected_review_token": review["review_token"]})
+
+
 def _request_draft(
     client: TestClient, connection_id: str, **extra: Any
 ) -> dict[str, Any]:
@@ -255,7 +261,7 @@ def test_edit_then_approve(
     assert edited.status_code == 200
     assert edited.json()["subject"] == "Re: Proposal"
 
-    approved = cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    approved = _approve(cwi_client, draft_id)
     assert approved.status_code == 200
     assert approved.json()["status"] == "USER_APPROVED"
 
@@ -281,7 +287,7 @@ def test_create_gmail_draft_records_audit(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
 
     created = cwi_client.post(f"/api/email-drafts/{draft_id}/create-gmail-draft")
     assert created.status_code == 200
@@ -317,7 +323,7 @@ def test_ambiguous_gmail_draft_creation_is_terminal_and_persists(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
     create_attempts = 0
 
     def ambiguous_create_failure(**_kwargs: Any) -> str:
@@ -355,7 +361,7 @@ def test_send_requires_explicit_confirmation(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
 
     # Without an explicit confirm the send is rejected and nothing is sent.
     unconfirmed = cwi_client.post(
@@ -387,7 +393,7 @@ def test_send_is_idempotent(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
 
     first = cwi_client.post(
         f"/api/email-drafts/{draft_id}/send", json={"confirm": True}
@@ -420,7 +426,7 @@ def test_confirmed_send_is_not_undone_by_local_snapshot_error(cwi_client, seeded
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
     def failed_snapshot(*args, **kwargs):
         raise SQLAlchemyError("snapshot failed")
     monkeypatch.setattr(GmailSyncService, "_ingest_message_race_safe", failed_snapshot)
@@ -440,7 +446,7 @@ def test_send_failure_persists_failed_status(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
     send_attempts = 0
 
     def ambiguous_send_failure(**_kwargs: Any) -> str:
@@ -481,7 +487,7 @@ def test_oauth_failure_before_send_restores_sendable_status(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
 
     # Force token acquisition to fail before GmailClient.send_draft is reached.
     connection = db_session.get(IntegrationConnection, UUID(connection_id))
@@ -515,7 +521,7 @@ def test_send_from_gmail_draft_created(
     _login(cwi_client, seeded_user)
     connection_id = _connect_gmail(cwi_client)
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
     cwi_client.post(f"/api/email-drafts/{draft_id}/create-gmail-draft")
 
     sent = cwi_client.post(
@@ -546,7 +552,7 @@ def test_compose_scope_required_for_gmail_draft(
     connection.granted_scopes_json = [GMAIL_READONLY_SCOPE]
     db_session.flush()
     draft_id = _request_draft(cwi_client, connection_id)["id"]
-    cwi_client.post(f"/api/email-drafts/{draft_id}/approve")
+    _approve(cwi_client, draft_id)
 
     # Creating a Gmail draft / sending is gated behind gmail.compose.
     created = cwi_client.post(f"/api/email-drafts/{draft_id}/create-gmail-draft")

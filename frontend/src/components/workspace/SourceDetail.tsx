@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { ManualNoteControls, SavedEdition } from "./ManualNote";
 import { documentsApi, gmailApi, calendarApi, sourceItemsApi, getErrorMessage } from "@/api";
 import { browserApi, itemLink, type SourceKind, type SourceDetail as SourceDetailData } from "@/api/workspaceBrowser";
 import { invalidateApiCache } from "@/api/cache";
@@ -10,6 +11,7 @@ import { formatDay, formatTimestamp } from "@/utils/workspaceDates";
 import { Pagination, primaryClass, StateBadge } from "./WorkspacePrimitives";
 
 import { SourceAddButtons } from "./SourceProposal";
+import { PurgeButton } from "./SourcePrivacy";
 
 function RelatedItems({ kind, id }: { kind: SourceKind; id: string }) {
   const [page, setPage] = useState(1);
@@ -46,6 +48,7 @@ function SourceContents({ detail, onDeleted }: { detail: SourceDetailData; onDel
   const [tab, setTab] = useState("overview");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [params, setParams] = useSearchParams();
   const unchanged = useCallback(() => {}, []);
   const { kind, id, source, document, metadata } = detail;
   async function processFile() {
@@ -59,12 +62,13 @@ function SourceContents({ detail, onDeleted }: { detail: SourceDetailData; onDel
     } finally { setBusy(false); }
   }
   async function remove() {
-    const message = kind === "file" ? `Permanently delete "${detail.title}"? This removes the file, its extracted chunks, and embeddings. This cannot be undone.` : kind === "source" ? `Permanently delete note "${detail.title}"? Approved knowledge and actions will be kept. This cannot be undone.` : `Remove "${detail.title}" from KnowAct? The original stays in ${kind === "calendar" ? "Google Calendar" : "Gmail"}. A later sync can import it again within your sync range. Approved knowledge and actions are kept.`;
+    const message = `Remove "${detail.title}" from KnowAct? Saved knowledge, actions and their approved evidence stay available. ${kind === "email" || kind === "calendar" ? "The Google original can be imported again." : "The local original will be removed."} You can erase linked local copies later in Privacy & data control.`;
     if (busy || !window.confirm(message)) return;
     setBusy(true); setError("");
     try { if (kind === "file") await documentsApi.remove(id); else if (kind === "source") await sourceItemsApi.remove(id); else if (kind === "calendar") await calendarApi.removeSource(id); else await gmailApi.removeMessage(id); onDeleted(); }
     catch (err) { setError(getErrorMessage(err)); } finally { setBusy(false); }
   }
+  if (metadata.editable_note && params.has("revision")) return <SavedEdition id={id} revision={Number(params.get("revision"))} close={() => setParams(prev => { const next = new URLSearchParams(prev); next.delete("revision"); return next; })} />;
   const external = kind === "email" && metadata.gmail_message_id
     ? `https://mail.google.com/mail/u/0/#all/${encodeURIComponent(metadata.gmail_message_id)}`
     : metadata.html_link && /^https:\/\/(calendar\.google\.com|www\.google\.com)\//.test(metadata.html_link) ? metadata.html_link : null;
@@ -80,6 +84,7 @@ function SourceContents({ detail, onDeleted }: { detail: SourceDetailData; onDel
       {[['overview', 'Overview'], ['analysis', 'AI review'], ['raw', 'Raw content']].map(([value, label]) => <button key={value} aria-pressed={tab === value} onClick={() => setTab(value)} className={`whitespace-nowrap border-b-2 py-3 text-xs font-medium ${tab === value ? "border-blue-600 text-blue-700" : "border-transparent text-slate-500"}`}>{label}</button>)}
     </div>
     <div className="space-y-5 p-5">
+      {metadata.editable_note && source && <ManualNoteControls source={source} />}
       <SourceAddButtons kind={kind} id={id} />
       {error && <ErrorState message={error} variant="alert" />}
       {tab === "overview" && <>
@@ -93,7 +98,8 @@ function SourceContents({ detail, onDeleted }: { detail: SourceDetailData; onDel
         {detail.raw_content && <section><h3 className="mb-2 text-sm font-semibold text-slate-900">Original preview</h3><p className="line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">{detail.raw_content}</p><button onClick={() => setTab("raw")} className="mt-2 text-xs font-medium text-blue-700">Read raw content →</button></section>}
         {detail.created_from && <Link to={detail.created_from.path} className="block rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">{detail.created_from.label} →</Link>}
         <RelatedItems kind={kind} id={id} />
-        {(kind === "file" || kind === "email" || kind === "source" || kind === "calendar") && <button disabled={busy} onClick={() => void remove()} className="text-xs text-rose-600 hover:underline">{kind === "email" || kind === "calendar" ? "Remove from KnowAct" : "Delete permanently"}</button>}
+        <div className="space-y-2"><button disabled={busy} onClick={() => void remove()} className="text-xs text-rose-600 hover:underline">Remove from KnowAct</button>
+          <PurgeButton kind={kind} id={id} onComplete={onDeleted} /></div>
       </>}
       {tab === "analysis" && (source ? <><p className="text-xs leading-relaxed text-slate-500">These are the existing AI classification and extraction tools. You can also use Add to Knowledge or Add to Actions above to choose a destination yourself.</p><ul><SourceItemCard key={source.id} item={source} onItemChanged={unchanged} onDeleted={onDeleted} initiallyExpanded panel /></ul></> : <div className="rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-500">No AI summary or classification is stored for this source. {kind === "file" ? "File processing makes its text searchable; it does not create a reviewed knowledge record." : kind === "calendar" ? "Use Add to Knowledge or Add to Actions to prepare a draft from this captured event." : "The original email text is not stored here."}</div>)}
       {tab === "raw" && (kind === "file" ? <FileText id={id} /> : <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{detail.raw_content || "No raw text is stored for this source."}</p>)}

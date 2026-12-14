@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import EnterpriseDashboardPage from "@/pages/EnterpriseDashboardPage";
 import { api } from "@/api/client";
+import type { WorkspaceResult } from "@/api/workspace";
 
 const workspace = vi.hoisted(() => ({
   summary: { documents: 2, notes: 1, open_actions: 1, knowledge: 3, source_reviews: 2, knowledge_reviews: 1, fact_reviews: 0, fact_unresolved: 0 },
@@ -15,12 +16,14 @@ vi.mock("@/components/WorkspaceProvider", () => ({ useWorkspace: () => workspace
 let actions: { id: string; title: string; due_date: string | null; status: string; created_at: string }[];
 let calls: string[];
 let failActions = false;
+let recentItems: WorkspaceResult[];
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 8, 28, 13, 21, 34));
   calls = []; failActions = false;
+  recentItems = [];
   workspace.error = null; workspace.failures = {}; workspace.summary.source_reviews = 2; workspace.summary.knowledge_reviews = 1;
   workspace.summary.fact_reviews = 0; workspace.summary.fact_unresolved = 0;
   actions = [{ id: "one", title: "Finish checklist", due_date: "2026-09-28", status: "OPEN", created_at: "2026-09-01T00:00:00Z" }];
@@ -30,13 +33,22 @@ beforeEach(() => {
     if (url === "/api/actions") return json(actions, failActions ? 503 : 200);
     if (url === "/api/workspace/calendar") return json([]);
     if (url.includes("/workspace/activity")) return json({ items: [], has_more: false });
-    if (url.includes("/workspace/search")) return json({ items: [], total: 0, has_more: false });
+    if (url.includes("/workspace/search")) return json({ items: recentItems, total: recentItems.length, has_more: false });
     throw new Error(`Unexpected request ${url}`);
   }));
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("dashboard brief and review entry points", () => {
+  it("labels the state and project of a historical fact in Recent information", async () => {
+    const path = "/workspace/knowledge?memory=history&fact=version:11111111-1111-4111-8111-111111111111";
+    recentItems = [{ id: "11111111-1111-4111-8111-111111111111", kind: "fact", title: "UAT review",
+      status: "SUPERSEDED", project_name: "Project A", excerpt: "2026-09-17", updated_at: "2026-09-01T00:00:00Z", path }];
+    render(<MemoryRouter><EnterpriseDashboardPage /></MemoryRouter>);
+    expect(await screen.findByText("SUPERSEDED · Project A")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /UAT review/ })).toHaveAttribute("href", path);
+  });
+
   it("counts project facts once and links unresolved reviews to the fact workspace", async () => {
     actions = []; workspace.summary.fact_reviews = 2; workspace.summary.fact_unresolved = 1;
     render(<MemoryRouter><EnterpriseDashboardPage /></MemoryRouter>);

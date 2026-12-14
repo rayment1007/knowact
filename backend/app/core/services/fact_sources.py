@@ -41,6 +41,10 @@ def _hash(value: object) -> str:
     ).encode("utf-8")).hexdigest()
 
 
+def note_origin(org_id, user_id, source_id):
+    return [str(org_id), str(user_id), "source_item", str(source_id)]
+
+
 def _time(value: datetime | None) -> datetime | None:
     # SQLite loses offsets on DateTime(timezone=True); persisted timestamp
     # columns are UTC, so restoring UTC here preserves cross-dialect hashes.
@@ -49,6 +53,23 @@ def _time(value: datetime | None) -> datetime | None:
     if value.tzinfo is None:
         value = value.replace(tzinfo=timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+def _note_metadata(source):
+    metadata = {"source_type": source.source_type,
+                "received_at": _time(source.received_at).isoformat() if source.received_at else None}
+    if source.source_type == "MANUAL" and source.revision > 1:
+        metadata["manual_revision"] = source.revision
+    return metadata
+
+
+def content_fingerprint(kind, title, text, metadata):
+    return _hash({"format": "knowact_fact_source_v1", "kind": kind,
+                  "title": title, "text": text, "metadata": metadata})
+
+
+def note_fingerprint(source):
+    return content_fingerprint("source", source.title, source.content, _note_metadata(source))
 
 
 def read_fact_source(
@@ -135,6 +156,10 @@ def read_fact_source(
             origin = [*scope, "google_calendar", account, calendar_id, row.google_event_id]
             metadata = {"starts_at": row.starts_at, "ends_at": row.ends_at}
             locator.update({"google_calendar_id": calendar_id, "google_event_id": row.google_event_id})
+            if row.is_recurring_instance:
+                # The provider event ID identifies the expanded instance across reschedules.
+                locator["calendar_occurrence"] = "calendar instance " + _hash(origin)[:32]
+                metadata["is_recurring_instance"] = True
             # Event start is the asserted value, not when its source was authored.
             # updated_at is a local ORM timestamp, not Google's revision time.
     elif kind == "file":
@@ -163,14 +188,14 @@ def read_fact_source(
         # establish when the underlying statement was authored or revised.
         # Keep it in the revision metadata, never use it to order replacements.
         source_time = None
-        origin = [*scope, "source_item", str(source.id)]
-        metadata = {"source_type": source.source_type,
-            "received_at": _time(source.received_at).isoformat() if source.received_at else None}
+        origin = note_origin(user.organization_id, user.id, source.id)
+        metadata = _note_metadata(source)
+        if source.source_type == "MANUAL":
+            locator["manual_revision"] = source.revision
 
     if not text.strip():
         raise HTTPException(409, "This source has no readable text to analyse.")
-    fingerprint = _hash({"format": "knowact_fact_source_v1", "kind": kind,
-        "title": title, "text": text, "metadata": metadata})
+    fingerprint = content_fingerprint(kind, title, text, metadata)
     return FactSourceRead(kind=kind, source_id=row.id, origin_key=_hash(origin),
         fingerprint=fingerprint, title=title, text=text, source_time=source_time,
         locator=locator, source=source)

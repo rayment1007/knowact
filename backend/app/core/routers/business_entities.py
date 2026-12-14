@@ -177,7 +177,7 @@ def get_entity_brief(
             lambda p: p.generate_entity_brief(context),
         )
 
-    brief = BriefService(db, owner_id=user.id).entity_brief(
+    brief = BriefService(db, owner_id=user.id, settings=settings).entity_brief(
         organization_id, entity_id, user.id, generator=generator
     )
     return BriefResponse.model_validate(brief)

@@ -56,6 +56,7 @@ from app.core.models import (
 from app.core.schemas import ClassificationOverride
 from app.core.services.ai_provider import ClassificationOutput, MockAIProvider
 from app.core.services.audit_service import AuditService
+from fastapi import HTTPException
 from app.dependencies import not_found
 from app.core.ownership import PersonalScope
 
@@ -96,7 +97,7 @@ class ClassificationService(PersonalScope):
 
         stmt = self._scope(select(SourceItem), SourceItem, org_id).where(
             SourceItem.id == item_id
-        )
+        ).with_for_update().execution_options(populate_existing=True)
         item = self.db.execute(stmt).scalar_one_or_none()
         if item is None:
             raise not_found("Source item not found.")
@@ -167,6 +168,7 @@ class ClassificationService(PersonalScope):
 
         result = ClassificationResult(
             source_item_id=item.id,
+            source_revision=item.revision,
             relevance=output.relevance,
             business_category=output.business_category,
             sensitivity=output.sensitivity,
@@ -220,6 +222,8 @@ class ClassificationService(PersonalScope):
         result = self._active_result(item.id)
         if result is None:
             raise not_found("No classification to confirm.")
+        if result.source_revision != item.revision:
+            raise HTTPException(409, "This classification used an older note revision. Classify the current text first.")
 
         # Requirement 5.2: apply the human override per axis; None keeps the AI
         # value. Record which axes the human changed for the audit detail.

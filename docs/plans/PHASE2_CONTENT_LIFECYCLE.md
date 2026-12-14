@@ -42,10 +42,11 @@ not evidence of the contents of Neon, Render disks, provider logs or backups.
 | `ActionItem` | Title, description, evidence and due date; `workspace_owner_id`, optional knowledge/entity link | Actions can derive directly from SourceProposal or indirectly from knowledge; both routes must be traced. A nullable knowledge link alone is incomplete lineage. |
 | `DecisionRecord` | Decision, title, rationale and evidence; `decided_by`, entity link | Existing record has no complete source manifest. Future purge must conservatively handle content derived from removed sources; do not infer an independent source from human approval. |
 | `BusinessEntity` | Name, description, attributes; `workspace_owner_id` | Project identity must remain stable while referenced by facts. Treat user-authored project labels separately from source-derived descriptions/attributes; UUID is not the human-readable name. |
-| `Brief` | Aggregated `content` JSON; `generated_for`, scope/scope reference | A brief may repeat facts from many origins without a full source manifest. Invalidate/regenerate or redact affected content on purge; leaving cached text violates purge. |
+| `Brief` | Aggregated `content` JSON; `generated_for`, scope/scope reference; Phase 5 adds `memory_context` manifest/hash and `fact_citations` metadata | Generated prose, risk/warning text and evidence snippets remain content copies even when the input manifest is content-free. Phase 5 saved-read staleness does not erase them. Purge must redact affected content/references and invalidate cached reads; older briefs may lack complete lineage and need conservative treatment. Never silently overwrite historical output merely to hide staleness. |
 | `EmailDraft` | Subject/body, recipients, purpose, referenced-facts JSON, warnings; `user_id`, source/entity/connection links | Raw-source deletion detaches FK but keeps draft content. Purge requires source manifests for referenced facts and local draft snapshots. External Gmail draft/sent-message removal needs separate explicit authorization. |
 | `CalendarEventLink` | Last-synced/pending payload snapshots, operation IDs; `user_id`, action and provider links | Contains repeated event/action content even if CalendarSource is deleted. Purge must handle snapshots without interpreting local erasure as cancellation of a Google event. |
 | `CopilotAnswerLog` | Question, answer, citations JSON and serialized evidence JSON; `user_id`, `organization_id` | Stores content-bearing context and excerpts. Purge must redact/delete affected entries or reconstruct safe portions, not just hide citations. Future fact citations need version/evidence IDs in the manifest. |
+| `CopilotArtifact` (Phase 5) | Proposed title/body/details in `payload_json`, source/fact dependencies in `manifest_json`, revision/status/result id; `organization_id`, `user_id` | New server-stored confirmation receipts are additional content copies. Rejecting a stale confirmation only prevents a new write; it does not erase saved payloads. Source purge must reach payload text, content-bearing details and related answer/citation copies, preserve only permitted content-free audit/result lineage, and invalidate open suggestion cards. An accepted downstream Action/Gmail draft/Calendar snapshot needs its own lineage treatment. |
 | `AuditLog` | Action/type/target/time plus flexible detail JSON; `actor_id` | Some existing entries contain filenames, sender patterns or other human-readable content. New fact audit events use IDs/revision/count/status only; purge must inspect older content-bearing details too. |
 | `IntegrationConnection`, sender signals, retention/sync preferences | Account identity, scopes, encrypted credentials; owner `user_id`; sender rules may contain addresses | Connection credentials are not evidence and must never enter fingerprints, snapshots or logs. Source purge does not revoke the account. A full account deletion policy is broader than source purge. |
 | Browser API cache and component state | `frontend/src/api/cache.ts` uses an in-memory Map; source content is not intentionally persisted there to browser storage | Remove/purge must invalidate matching queries, open detail views and Copilot messages. Session-generation protection exists for sign-out; a successful server purge must also remove stale content still visible in the current session. |
@@ -148,7 +149,18 @@ complete D3 minimization. Do not silently re-enable an old proposal after sync.
 ## Permanent-purge implementation boundary
 
 Phase 2 may provide a tested, internal fact-layer redaction helper. It is not a
-whole-workspace purge route. Before the Phase 6 UI can claim permanent erasure:
+whole-workspace purge route.
+
+Phase 5 inventory addendum (2026-11-05): Brief manifests/hashes and exact fact
+references improve lineage, and new Copilot artifacts bind confirmation to stored
+payloads. Neither staleness detection nor refusal to use an unavailable source in
+AI context implements permanent deletion. The generated brief text, deterministic
+conflict warnings (including project/identity labels), artifact payloads, answer
+logs and browser-visible copies must all be included in the Phase 6 purge engine.
+Ordinary removal may retain minimum approved evidence for human history/search;
+the AI consumer policy excludes unavailable source context.
+
+Before the Phase 6 UI can claim permanent erasure:
 
 - Persist explicit origin/version/evidence manifests for each new derived
   content copy. Polymorphic local UUIDs and nullable source FKs alone are

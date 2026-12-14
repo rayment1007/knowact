@@ -39,15 +39,43 @@ def mark_fact_sources_removed(
     db: Session, *, org_id: UUID, owner_id: UUID,
     source_kind: str, source_ids: list[UUID],
 ) -> int:
-    """Mark all captured revisions unavailable in the raw-delete transaction.
-
-    No identity/proposal locks are acquired here: legacy deletion can already
-    hold raw-source locks, while review locks identity before raw source. Draft
-    minimization is deliberately deferred to the coordinated Phase 6 lifecycle.
-    Retained excerpts must never be presented as an available original.
-    """
+    """Preserve approved evidence, clear draft-only copies and record detached lineage."""
     if not source_ids:
         return 0
+    from app.modules.cwi.services.source_removal import capture_removals, vector_cleanup
+    capture_removals(db, org_id, owner_id, source_kind, source_ids)
+    def scoped(model):
+        return (model.organization_id == org_id, model.workspace_owner_id == owner_id)
+
+    snapshot_ids = list(db.scalars(select(FactSourceSnapshot.id).where(*scoped(FactSourceSnapshot),
+        FactSourceSnapshot.source_kind == source_kind, FactSourceSnapshot.source_id.in_(source_ids))))
+    all_evidence = select(FactEvidence.id).where(*scoped(FactEvidence), FactEvidence.snapshot_id.in_(snapshot_ids))
+    linked = select(FactEvidenceLink.evidence_id).where(*scoped(FactEvidenceLink))
+    now = datetime.now(timezone.utc)
+    candidates = list(db.scalars(select(FactProposal.id).where(*scoped(FactProposal),
+        FactProposal.evidence_id.in_(all_evidence), FactProposal.status != "APPROVED")))
+    linked_versions = list(db.scalars(select(FactEvidenceLink.version_id).where(*scoped(FactEvidenceLink),
+        FactEvidenceLink.evidence_id.in_(all_evidence))))
+    vector_cleanup(db, org_id, owner_id, candidates + linked_versions)
+    db.execute(update(FactProposal).where(*scoped(FactProposal), FactProposal.id.in_(candidates),
+        FactProposal.redacted_at.is_(None)).values(value_json=None, redacted_at=now,
+        extraction_context={}, comparison_json={}, comparison_ready=False))
+    if candidates:
+        if db.get_bind().dialect.name == "postgresql":
+            db.execute(text("SET LOCAL knowact.allow_fact_redaction = 'on'"))
+        db.execute(update(FactReview).where(*scoped(FactReview), FactReview.proposal_id.in_(candidates),
+            FactReview.redacted_at.is_(None)).values(detail={}, redacted_at=now))
+        if db.get_bind().dialect.name == "postgresql":
+            db.execute(text("SET LOCAL knowact.allow_fact_redaction = 'off'"))
+    db.execute(update(FactEvidence).where(*scoped(FactEvidence), FactEvidence.snapshot_id.in_(snapshot_ids),
+        FactEvidence.id.not_in(linked), FactEvidence.redacted_at.is_(None)).values(
+            excerpt=None, locator_json={}, redacted_at=now))
+    approved_snapshots = select(FactEvidence.snapshot_id).where(*scoped(FactEvidence), FactEvidence.id.in_(linked))
+    db.execute(update(FactSourceSnapshot).where(*scoped(FactSourceSnapshot),
+        FactSourceSnapshot.id.in_(snapshot_ids), FactSourceSnapshot.id.not_in(approved_snapshots)).values(source_title=None))
+    db.execute(update(FactExtractionRun).where(*scoped(FactExtractionRun),
+        FactExtractionRun.source_kind == source_kind, FactExtractionRun.source_id.in_(source_ids),
+        FactExtractionRun.redacted_at.is_(None)).values(output_json=None, coverage_json={}, redacted_at=now))
     result = db.execute(update(FactSourceSnapshot).where(
         FactSourceSnapshot.organization_id == org_id,
         FactSourceSnapshot.workspace_owner_id == owner_id,

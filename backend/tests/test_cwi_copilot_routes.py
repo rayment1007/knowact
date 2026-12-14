@@ -181,14 +181,16 @@ def test_confirm_action_item_creates_action_and_one_audit(
     cwi_client: TestClient, seeded_user: dict[str, Any], db_session: Any
 ) -> None:
     _login(cwi_client, seeded_user)
+    _seed_confirmed_knowledge(db_session, seeded_user["organization"].id, seeded_user["user"].id)
+    prepared = cwi_client.post("/api/copilot/ask", json={"question": "Create a task to follow up with Acme", "intent": "ACT"})
+    assert prepared.status_code == 200, prepared.text
+    artifact = prepared.json()["suggested_artifact"]
 
     resp = cwi_client.post(
         "/api/copilot/confirm",
         json={
-            "kind": "ACTION_ITEM",
-            "title": "Follow up with Acme about the retainer",
-            "body": "Grounded in the confirmed retainer knowledge.",
-            "evidence_text": "Acme renewed the annual retainer.",
+            "artifact_id": artifact["artifact_id"],
+            "expected_revision": artifact["revision"],
         },
     )
     assert resp.status_code == 200
@@ -198,7 +200,7 @@ def test_confirm_action_item_creates_action_and_one_audit(
 
     actions = db_session.query(core_models.ActionItem).all()
     assert len(actions) == 1
-    assert actions[0].title == "Follow up with Acme about the retainer"
+    assert actions[0].title == artifact["title"]
 
     audits = (
         db_session.query(core_models.AuditLog)

@@ -13,14 +13,28 @@ from app.core.fact_extraction_models import FactExtractionRequest, FactExtractio
 from app.core.fact_models import FactEvidence, FactProposal, FactSourceSnapshot
 from app.core.models import BusinessEntity
 from app.core.services.ai_provider import AIProviderError
-from app.core.services.fact_extraction_contract import FactBundleOutput
+from app.core.services.fact_extraction_contract import AtomicTimedCandidate, FactBundleOutput
+from app.core.services.fact_decision import MAX_DECISION_CHARS, decision_attribution_reason, normalize_decision_choice
+from app.core.services.fact_evidence_attribution import date_fact_attribution_reason
+from app.core.services.fact_modality import evidence_modality
+from app.core.services.fact_occurrence import assess_occurrence
+from app.core.services.fact_project_status import status_attribution_reason, status_original_value_matches
+from app.core.services.fact_responsible_person import (
+    MAX_RESPONSIBLE_ORIGINAL_CHARS, normalize_responsible_people,
+    responsible_person_attribution_reason, responsible_person_original_value_matches,
+)
+from app.core.services.fact_source_context import evidence_source_context
 from app.core.services.fact_lifecycle import lock_fact_origin
-from app.core.services.fact_memory_service import FactMemoryService, _date_pattern, _date_value, _hash
+from app.core.services.fact_memory_service import DATE_FACT_TYPES, FactMemoryService, _date_pattern, _date_value, _hash
 from app.core.services.fact_sources import read_fact_source
+from app.core.services.fact_timestamps import (
+    canonical_datetime, date_has_clock, datetime_attribution_reason, datetime_change_matches,
+    datetime_occurrence_evidence, datetime_original_value_matches,
+)
 from app.dependencies import get_ai_provider
 from app.modules.cwi.models import SourceProposal
 
-EXTRACTOR_VERSION = "m1-meeting-date-v1"
+EXTRACTOR_VERSION = "project-fact-v14"
 MAX_CHARACTERS = 24000
 SEGMENT_CHARACTERS = 8000
 MAX_SEGMENTS = 3
@@ -34,7 +48,7 @@ class ExtractionOutputError(Exception):
 
 def enabled(settings=None):
     settings = settings or get_settings()
-    return settings.mode == "DEVELOPMENT" and settings.fact_memory_enabled
+    return settings.fact_memory_available
 
 
 def _scope(model, user):
@@ -56,70 +70,165 @@ def _segments(text):
     return ranges
 
 
-def _validate_output(output, segment, full_text, offset, kind):
+def _source_evidence(quote, segment):
+    """Recover a unique case-only mismatch while retaining source-exact text."""
+    if not 1 <= len(quote) <= 4000:
+        raise ExtractionOutputError()
+    if quote in segment:
+        return quote
+    # ASCII case matching avoids Unicode substitutions and preserves offsets.
+    # Lookahead also counts overlapping matches, which are ambiguous evidence.
+    matches = list(re.finditer("(?=(" + re.escape(quote) + "))", segment, re.I | re.ASCII))
+    if len(matches) != 1:
+        raise ExtractionOutputError()
+    return matches[0].group(1)
+
+
+def _validate_output(output, segment, full_text, offset, kind, calendar_occurrence=None):
     bundle = FactBundleOutput.model_validate(output.model_dump() if hasattr(output, "model_dump") else output)
     if not bundle.summary.strip() or len(bundle.summary) > 12000 or len(bundle.key_points) > 20:
         raise ExtractionOutputError()
     if any(not p.strip() or len(p) > 2000 for p in bundle.key_points):
         raise ExtractionOutputError()
-    if not 1 <= len(bundle.evidence_text) <= 4000 or bundle.evidence_text not in segment or len(bundle.facts) > MAX_FACTS:
+    bundle.evidence_text = _source_evidence(bundle.evidence_text, segment)
+    if len(bundle.facts) > MAX_FACTS:
         raise ExtractionOutputError()
     candidates = []
     for fact in bundle.facts:
         item = fact.model_dump()
-        if not fact.subject.strip() or len(fact.subject) > 160 or not fact.original_value.strip() or len(fact.original_value) > 160:
+        is_temporal = fact.fact_type in DATE_FACT_TYPES
+        is_timed = isinstance(fact, AtomicTimedCandidate)
+        is_date = is_temporal and not is_timed
+        original_limit = {"DECISION": MAX_DECISION_CHARS,
+            "RESPONSIBLE_PERSON": MAX_RESPONSIBLE_ORIGINAL_CHARS}.get(fact.fact_type, 160)
+        if (not fact.subject.strip() or len(fact.subject) > 160
+                or not fact.original_value.strip() or len(fact.original_value) > original_limit):
             raise ExtractionOutputError()
-        if fact.occurrence is not None and len(fact.occurrence) > 160:
+        if is_temporal and fact.occurrence is not None and len(fact.occurrence) > 160:
             raise ExtractionOutputError()
-        quote = fact.evidence_text
-        if not 1 <= len(quote) <= 4000 or quote not in segment or fact.original_value not in quote:
+        quote = _source_evidence(fact.evidence_text, segment)
+        item["evidence_text"] = quote
+        if fact.original_value not in quote:
             raise ExtractionOutputError()
         reasons = []
-        if fact.value_date is not None:
-            try:
-                value = _date_value(fact.value_date)
-            except HTTPException:
-                raise ExtractionOutputError() from None
-            if re.fullmatch(_date_pattern(value), fact.original_value, re.I) is None:
-                # A year elsewhere in the paragraph must not fill a missing
-                # year in the actual source value (e.g. 'next Friday').
-                raise ExtractionOutputError()
-        else:
-            reasons.append("COMPLETE_DATE_REQUIRED")
-        if fact.previous_value_date is not None:
-            try:
-                previous = _date_value(fact.previous_value_date)
-            except HTTPException:
-                raise ExtractionOutputError() from None
-            if re.search(_date_pattern(previous), quote, re.I) is None:
-                raise ExtractionOutputError()
-        if fact.change_cue is not None and (len(fact.change_cue) > 160 or fact.change_cue not in quote):
+        if not is_date:
+            item.update(value_date=None, previous_value_date=None)
+        if not is_temporal:
+            item["change_cue"] = None
+        if is_temporal and fact.change_cue is not None and (
+                len(fact.change_cue) > 160 or fact.change_cue not in quote):
             raise ExtractionOutputError()
+        if fact.fact_type == "DECISION":
+            if fact.value_choice is None or not normalize_decision_choice(fact.value_choice):
+                item["value_choice"] = None
+                reasons.append("DECISION_REQUIRED")
+            elif len(fact.value_choice) > MAX_DECISION_CHARS:
+                raise ExtractionOutputError()
+            else:
+                choice = normalize_decision_choice(fact.value_choice)
+                item["value_choice"] = choice
+                if normalize_decision_choice(fact.original_value) != choice:
+                    reasons.append("DECISION_CHOICE_NOT_IN_EVIDENCE")
+        elif fact.fact_type == "RESPONSIBLE_PERSON":
+            people = normalize_responsible_people(fact.value_people)
+            item["value_people"] = people
+            if people is None:
+                reasons.append("RESPONSIBLE_PERSON_REQUIRED")
+            elif not responsible_person_original_value_matches(fact.original_value, people):
+                reasons.append("RESPONSIBLE_PERSON_VALUE_NOT_IN_EVIDENCE")
+        elif fact.fact_type == "PROJECT_STATUS":
+            if fact.value_status is None:
+                reasons.append("STATUS_REQUIRED")
+            elif not status_original_value_matches(fact.original_value, fact.value_status):
+                reasons.append("STATUS_VALUE_NOT_IN_EVIDENCE")
+        elif is_timed:
+            timestamp = canonical_datetime(fact.value_datetime)
+            previous = canonical_datetime(fact.previous_value_datetime)
+            item.update(value_datetime=timestamp, previous_value_datetime=previous)
+            if timestamp is None:
+                reasons.append("TIMESTAMP_WITH_TIMEZONE_REQUIRED")
+            elif not datetime_original_value_matches(fact.original_value, timestamp):
+                reasons.append("TIMESTAMP_NOT_IN_EVIDENCE")
+            if fact.previous_value_datetime is not None and (
+                    previous is None or not datetime_change_matches(quote, previous, timestamp)):
+                reasons.append("TIMESTAMP_REPLACEMENT_NOT_SUPPORTED")
+        else:
+            if fact.value_date is not None:
+                try:
+                    value = _date_value(fact.value_date)
+                except HTTPException:
+                    raise ExtractionOutputError() from None
+                if re.fullmatch(_date_pattern(value), fact.original_value, re.I) is None:
+                    # A year elsewhere in the paragraph must not fill a missing
+                    # year in the actual source value (e.g. 'next Friday').
+                    raise ExtractionOutputError()
+            else:
+                reasons.append("COMPLETE_DATE_REQUIRED")
+            if fact.previous_value_date is not None:
+                try:
+                    previous = _date_value(fact.previous_value_date)
+                except HTTPException:
+                    raise ExtractionOutputError() from None
+                if re.search(_date_pattern(previous), quote, re.I) is None:
+                    raise ExtractionOutputError()
         position = offset + segment.index(quote)
-        prefix = full_text[:position]
-        if re.search(r"(?:forwarded message|begin forwarded|original message)", prefix + quote, re.I):
-            item["source_context"] = "FORWARDED"
-        elif quote.lstrip().startswith(">") or re.search(r"(?m)^On .+wrote:\s*$", prefix):
-            item["source_context"] = "QUOTED"
+        source_context = evidence_source_context(full_text, quote)
+        if source_context != "DIRECT":
+            item["source_context"] = source_context
         if item["source_context"] != "DIRECT":
             reasons.append("SOURCE_CONTEXT_REQUIRES_REVIEW")
-        if "?" in quote:
-            item["modality"] = "QUESTION"
-        elif re.search(r"\b(?:not|never|cancelled|canceled|unconfirmed|uncertain)\b|no longer", quote, re.I):
-            item["modality"] = "UNCERTAIN"
-            reasons.append("NEGATED_OR_UNCERTAIN_STATEMENT")
-        elif re.search(r"\b(?:might|could|should|would|propos\w*|suggest\w*|consider|pending)\b|\bmay\s+(?:be|move|change|reschedule)", quote, re.I):
-            item["modality"] = "PROPOSED_CHANGE"
+        if is_date:
+            local_modality = evidence_modality(
+                full_text, quote, fact.value_date, kind=kind, fact_type=fact.fact_type)
+            if local_modality == "UNCERTAIN":
+                reasons.append("NEGATED_OR_UNCERTAIN_STATEMENT")
+            if item["modality"] == "ASSERTION":
+                item["modality"] = local_modality
         if item["modality"] != "ASSERTION":
             reasons.append("ASSERTION_NOT_ESTABLISHED")
-        if re.search(r"\b(?:weekly|recurring|every\s+\w+)\b", segment, re.I) and not fact.occurrence:
-            reasons.append("OCCURRENCE_REQUIRED")
-        if fact.occurrence and fact.occurrence.casefold() not in segment.casefold():
-            reasons.append("OCCURRENCE_NOT_GROUNDED")
-        if fact.subject.casefold() not in segment.casefold():
-            reasons.append("SUBJECT_REQUIRES_CONFIRMATION")
-        if kind == "calendar" and re.search(r"(?m)^Starts: \d{4}-\d{2}-\d{2}T", full_text):
-            reasons.append("TIME_SPECIFIC_VALUE_NOT_SUPPORTED")
+        occurrence = None
+        if fact.fact_type == "MEETING_TIME":
+            occurrence_evidence = (datetime_occurrence_evidence(full_text, quote, item["value_datetime"])
+                if is_timed else (full_text, quote, fact.value_date))
+            occurrence, occurrence_reason = assess_occurrence(
+                *occurrence_evidence, fact.subject, fact.occurrence, kind=kind, calendar_occurrence=calendar_occurrence)
+            if occurrence_reason:
+                reasons.append(occurrence_reason)
+            if fact.subject.casefold() not in segment.casefold():
+                reasons.append("SUBJECT_REQUIRES_CONFIRMATION")
+        item.update(occurrence=occurrence, occurrence_grounded=occurrence is not None)
+        if fact.fact_type == "DECISION":
+            if item["value_choice"] is not None:
+                attribution = decision_attribution_reason(
+                    full_text, quote, item["value_choice"], fact.subject, kind=kind)
+                if attribution:
+                    reasons.append(attribution)
+        elif fact.fact_type == "RESPONSIBLE_PERSON":
+            if item["value_people"] is not None:
+                attribution = responsible_person_attribution_reason(
+                    full_text, quote, item["value_people"], fact.subject, kind=kind)
+                if attribution:
+                    reasons.append(attribution)
+        elif fact.fact_type == "PROJECT_STATUS":
+            if fact.value_status is not None:
+                attribution = status_attribution_reason(
+                    full_text, quote, fact.value_status, fact.subject, kind=kind)
+                if attribution:
+                    reasons.append(attribution)
+        elif is_timed:
+            if item["value_datetime"] is not None:
+                attribution = datetime_attribution_reason(
+                    full_text, quote, item["value_datetime"], fact.subject, kind=kind, fact_type=fact.fact_type)
+                if attribution:
+                    reasons.append(attribution)
+        elif fact.value_date is not None:
+            if date_has_clock(full_text, quote, fact.value_date, kind=kind):
+                reasons.append("TIME_SPECIFIC_VALUE_NOT_SUPPORTED" if kind == "calendar" else "TIME_PRECISION_UNSUPPORTED")
+            else:
+                attribution = date_fact_attribution_reason(
+                    full_text, quote, fact.value_date, fact.subject, kind=kind, fact_type=fact.fact_type)
+                if attribution:
+                    reasons.append(attribution)
         item.update(outcome="NEEDS_CLARIFICATION" if reasons else "PROPOSED",
             reason_codes=list(dict.fromkeys(reasons)), span={"start": position, "end": position + len(quote)},
             proposal_id=None)
@@ -279,15 +388,20 @@ def generate(db, user, kind, source_id, *, project_id, request_key, acknowledged
                     "project_name": project.name, "source_kind": source.kind,
                     "source_time": source.source_time.isoformat() if source.source_time else None,
                     "segment_index": index, "segment_start": span["start"],
-                    "supported_fact_types": ["MEETING_TIME"], "date_precision": "COMPLETE_DATE_ONLY"})
-                bundle, items = _validate_output(raw, segment, source.text, span["start"], source.kind)
+                    "supported_fact_types": ["MEETING_TIME"] if source.kind == "calendar"
+                    else ["MEETING_TIME", "DEADLINE", "PROJECT_STATUS", "DECISION", "RESPONSIBLE_PERSON"],
+                    "date_precision": "COMPLETE_DATE_OR_ZONED_TIMESTAMP"})
+                bundle, items = _validate_output(raw, segment, source.text, span["start"], source.kind,
+                    source.locator.get("calendar_occurrence"))
                 summaries.append(bundle.summary.strip())
                 points.extend(bundle.key_points)
                 candidates.extend(items)
                 quote = quote or bundle.evidence_text
             deduplicated = {}
             for item in candidates:
-                key = _hash([item["subject"].casefold(), item["occurrence"], item["value_date"],
+                key = _hash([item["fact_type"], item["subject"].casefold(), item["occurrence"],
+                    item["value_date"], item.get("value_datetime"),
+                    item.get("value_status"), item.get("value_choice"), item.get("value_people"),
                     item["original_value"], item["modality"], item["source_context"], item["evidence_text"]])
                 deduplicated.setdefault(key, item)
             if len(deduplicated) > MAX_FACTS or not summaries or quote is None:
@@ -311,8 +425,12 @@ def generate(db, user, kind, source_id, *, project_id, request_key, acknowledged
                     continue
                 fact = memory.propose(project_id=project_id,
                     canonical_key=f"candidate:{run.id.hex}:{index}", occurrence_key="",
+                    fact_type=candidate["fact_type"],
                     source_kind=source.kind, source_id=source.source_id,
-                    value_date=candidate["value_date"], excerpt=candidate["evidence_text"],
+                    value_date=candidate["value_date"], value_datetime=candidate.get("value_datetime"),
+                    value_status=candidate.get("value_status"),
+                    value_choice=candidate.get("value_choice"), value_people=candidate.get("value_people"),
+                    excerpt=candidate["evidence_text"],
                     acknowledge_sensitive=acknowledged)
                 # A generated subject is a suggested identity, never a match
                 # to an already accepted fact. Phase 4 must resolve it first.
@@ -320,12 +438,15 @@ def generate(db, user, kind, source_id, *, project_id, request_key, acknowledged
                     "identity_unverified": True, "requires_revalidation": False,
                     "modality": candidate["modality"], "source_context": candidate["source_context"],
                     "subject": candidate["subject"], "occurrence": candidate["occurrence"],
-                    "previous_value_date": candidate["previous_value_date"], "change_cue": candidate["change_cue"]}
+                    "occurrence_grounded": candidate["occurrence_grounded"],
+                    "previous_value_date": candidate["previous_value_date"],
+                    "previous_value_datetime": candidate.get("previous_value_datetime"),
+                    "change_cue": candidate["change_cue"]}
                 candidate["proposal_id"] = str(fact.id)
                 ids.append(str(fact.id))
             summary = SourceProposal(organization_id=user.organization_id, user_id=user.id,
                 source_kind=source.kind, source_id=source.source_id, source_title=source.title,
-                source_fingerprint=source.fingerprint, target="knowledge", status="SUGGESTED",
+                source_fingerprint=source.fingerprint, source_revision=source.locator.get("manual_revision"), target="knowledge", status="SUGGESTED",
                 payload={"summary": output["summary"], "key_points": output["key_points"]},
                 evidence_text=output["evidence_text"], analysis_truncated=coverage["partial"],
                 sensitivity_acknowledged=acknowledged, provider=provider_name, version=1,
@@ -361,12 +482,18 @@ def view(db, user, run):
     for candidate in output.get("candidates", []):
         item = dict(candidate, proposal_revision=None, proposal_status=None,
             active_resolution_id=None, resolved_status=None)
+        if item.pop("occurrence_grounded", False) is not True:
+            item["occurrence"] = None
         if item.get("proposal_id"):
             proposal = db.scalar(_scope(FactProposal, user).where(FactProposal.id == UUID(item["proposal_id"])))
             if proposal is not None:
                 display_proposal = proposal
                 evidence = db.scalar(_scope(FactEvidence, user).where(FactEvidence.id == proposal.evidence_id))
                 item.update(value_date=(proposal.value_json or {}).get("date"),
+                    value_datetime=(proposal.value_json or {}).get("datetime"),
+                    value_status=(proposal.value_json or {}).get("status"),
+                    value_choice=(proposal.value_json or {}).get("choice"),
+                    value_people=(proposal.value_json or {}).get("people"),
                     evidence_text=evidence.excerpt if evidence and not evidence.redacted_at else None,
                     proposal_revision=proposal.revision, proposal_status=proposal.status)
                 # Display the linked review outcome without rewriting the
@@ -385,8 +512,15 @@ def view(db, user, run):
                     display_proposal = reviewed
                     item.update(active_resolution_id=str(reviewed.id), resolved_status=reviewed.status,
                         value_date=(reviewed.value_json or {}).get("date"),
+                        value_datetime=(reviewed.value_json or {}).get("datetime"),
+                        value_status=(reviewed.value_json or {}).get("status"),
+                        value_choice=(reviewed.value_json or {}).get("choice"),
+                        value_people=(reviewed.value_json or {}).get("people"),
                         evidence_text=reviewed_evidence.excerpt if not reviewed_evidence.redacted_at else None)
-                if display_proposal.extraction_context.get("requires_revalidation"):
+                context = display_proposal.extraction_context or {}
+                if context.get("occurrence_grounded") is not True or context.get("requires_revalidation"):
+                    item["occurrence"] = None
+                if context.get("requires_revalidation"):
                     item["reason_codes"] = [*item.get("reason_codes", []), "EDIT_REQUIRES_REVALIDATION"]
         candidates.append(item)
     project_name = db.scalar(select(BusinessEntity.name).where(BusinessEntity.id == run.project_id,

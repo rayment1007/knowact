@@ -24,7 +24,7 @@ import { ApiError, googleAuthApi } from "@/api";
 import { useAuth } from "@/auth";
 
 interface FromLocationState {
-  from?: { pathname?: string };
+  from?: { pathname?: string; search?: string; hash?: string };
 }
 
 const DASHBOARD_ROUTE = "/";
@@ -53,7 +53,8 @@ export default function LoginPage() {
   // Where to send the user after a successful login: the page they originally
   // tried to reach, or the enterprise dashboard.
   const state = location.state as FromLocationState | null;
-  const redirectTo = state?.from?.pathname ?? DASHBOARD_ROUTE;
+  const from = state?.from;
+  const redirectTo = from?.pathname ? { pathname: from.pathname, search: from.search, hash: from.hash } : DASHBOARD_ROUTE;
 
   // Already signed in (e.g. navigated to /login directly): bounce to the app.
   if (!isLoading && isAuthenticated) {

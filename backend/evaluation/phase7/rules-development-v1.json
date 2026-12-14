@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "rule_version": "project-fact-comparison-v11",
+  "corpus": "development-v1.jsonl",
+  "corpus_sha256": "cb234f92d2d65f5304afe14ea08c9a508eafdcba49181c6d170f4d3c5625e96d",
+  "code_lock_sha256": "f5b02de3aeb5082d7d73fc031835f81899e6d25f34426ecc5557ed6bf253237c",
+  "case_kinds": {
+    "comparison": 50,
+    "no_fact": 2,
+    "invalid": 2,
+    "failure": 1
+  },
+  "rule_path": "FactResolutionService.assess",
+  "environment": {
+    "python": "3.13.7",
+    "os": "Windows-11-10.0.26200-SP0",
+    "sqlalchemy": "2.0.36",
+    "sqlite": "3.50.4"
+  },
+  "provider_requests": 0,
+  "provider_cost_usd": 0,
+  "retries": 0,
+  "measured_wall_ms": 274.258,
+  "timing_scope": "One independent warmup. Nearest-rank quantiles of assess only, including SQL reads. Excludes fixture construction and review.",
+  "assumptions": "Resolved candidate and evidence are supplied. Verified distinct identity or project has no accepted head. One accepted evidence timestamp per existing head. No other pending candidate or prior alias. Each case rolls back.",
+  "case_count": 50,
+  "confusion_gold_rows_prediction_columns": {
+    "NEW": {
+      "NEW": 8,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 2,
+      "ABSTAIN": 0
+    },
+    "SAME": {
+      "NEW": 0,
+      "SAME": 3,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 7,
+      "ABSTAIN": 0
+    },
+    "REVISION": {
+      "NEW": 0,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 10,
+      "ABSTAIN": 0
+    },
+    "CONFLICT": {
+      "NEW": 0,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 6,
+      "UNCLEAR": 4,
+      "ABSTAIN": 0
+    },
+    "UNCLEAR": {
+      "NEW": 0,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 10,
+      "ABSTAIN": 0
+    }
+  },
+  "per_class": {
+    "NEW": {
+      "support": 10,
+      "predicted": 8,
+      "tp": 8,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888889
+    },
+    "SAME": {
+      "support": 10,
+      "predicted": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 7,
+      "precision": 1.0,
+      "recall": 0.3,
+      "f1": 0.461538
+    },
+    "REVISION": {
+      "support": 10,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 10,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0.0
+    },
+    "CONFLICT": {
+      "support": 10,
+      "predicted": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75
+    },
+    "UNCLEAR": {
+      "support": 10,
+      "predicted": 33,
+      "tp": 10,
+      "fp": 23,
+      "fn": 0,
+      "precision": 0.30303,
+      "recall": 1.0,
+      "f1": 0.465116
+    }
+  },
+  "macro_f1": 0.513109,
+  "target_macro_f1": 0.8,
+  "macro_f1_pass": false,
+  "abstained": 0,
+  "predicted_unclear": 33,
+  "gold_unclear": 10,
+  "prediction_coverage": 1.0,
+  "decisive_coverage": 0.34,
+  "reported_changed_existing_fact": {
+    "classes": [
+      "CONFLICT",
+      "REVISION"
+    ],
+    "false_changes": 0,
+    "missed_changes": 14
+  },
+  "asserted_replacement": {
+    "classes": [
+      "REVISION"
+    ],
+    "false_changes": 0,
+    "missed_changes": 10
+  },
+  "timing_ms": {
+    "sample_count": 50,
+    "p50": 0.928,
+    "p95": 3.1202,
+    "p95_target": 100,
+    "p95_pass": true
+  },
+  "cases": [
+    {
+      "id": "dev-meeting-01",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_NAME_UNCONFIRMED",
+      "elapsed_ms": 3.1202,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-meeting-02",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_NAME_UNCONFIRMED",
+      "elapsed_ms": 1.1844,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-meeting-03",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_NAME_UNCONFIRMED",
+      "elapsed_ms": 1.3927,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-meeting-04",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_NAME_UNCONFIRMED",
+      "elapsed_ms": 1.3687,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-meeting-05",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.6555,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-birch-field-brief-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 5.4631,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-birch-field-brief-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 2.0388,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-birch-field-brief-3",
+      "prediction": "UNCLEAR",
+      "reason": "SUBJECT_DATE_NOT_LOCALLY_SUPPORTED",
+      "elapsed_ms": 1.2369,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-birch-field-brief-4",
+      "prediction": "UNCLEAR",
+      "reason": "SOURCE_CHRONOLOGY_UNKNOWN",
+      "elapsed_ms": 4.0492,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-birch-field-brief-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.5201,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-cedar-inventory-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.5432,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-cedar-inventory-2",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.5076,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-cedar-inventory-3",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.928,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-cedar-inventory-4",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 1.1451,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-cedar-inventory-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.5719,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-coral-caption-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.5231,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-coral-caption-2",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.5725,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-coral-caption-3",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.9366,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-coral-caption-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_DATE",
+      "elapsed_ms": 2.3297,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-coral-caption-5",
+      "prediction": "UNCLEAR",
+      "reason": "NON_ASSERTIVE_STATEMENT",
+      "elapsed_ms": 0.6207,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-dove-indexing-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.0327,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-dove-indexing-2",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.3652,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-dove-indexing-3",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.3638,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-dove-indexing-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_STATUS",
+      "elapsed_ms": 1.8143,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-dove-indexing-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.3178,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-fern-colour-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.5146,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-fern-colour-2",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.3743,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-fern-colour-3",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.466,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-fern-colour-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_STATUS",
+      "elapsed_ms": 1.4694,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-fern-colour-5",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.3838,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-gale-archive-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.1459,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-gale-archive-2",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4078,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-gale-archive-3",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.5282,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-gale-archive-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_DECISION",
+      "elapsed_ms": 1.5508,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-gale-archive-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.3081,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-heath-badge-1",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4988,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-heath-badge-2",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4873,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-heath-badge-3",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.5994,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-heath-badge-4",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4346,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-heath-badge-5",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.5004,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-iris-packaging-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.4808,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-iris-packaging-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.0909,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-iris-packaging-3",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.6334,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-iris-packaging-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_RESPONSIBILITY",
+      "elapsed_ms": 2.1413,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-iris-packaging-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.6718,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "dev-jute-receipts-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 2.1394,
+      "gold": "NEW"
+    },
+    {
+      "id": "dev-jute-receipts-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.4305,
+      "gold": "SAME"
+    },
+    {
+      "id": "dev-jute-receipts-3",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.6958,
+      "gold": "REVISION"
+    },
+    {
+      "id": "dev-jute-receipts-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_RESPONSIBILITY",
+      "elapsed_ms": 1.8021,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "dev-jute-receipts-5",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.644,
+      "gold": "UNCLEAR"
+    }
+  ]
+}

@@ -35,9 +35,11 @@ from datetime import date
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     LargeBinary,
     String,
@@ -55,6 +57,22 @@ from sqlalchemy.types import TypeDecorator
 from app.config import get_settings
 from app.core.models import Sensitivity, SuggestionStatus
 from app.database import Base, OrganizationScopedMixin
+
+
+class SourceRemoval(OrganizationScopedMixin, Base):
+    """Source-local receipt. Only opaque identifiers survive local deletion."""
+
+    __tablename__ = "source_removals"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    source_kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    origin_key: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    related_ids: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    pending_storage_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="REMOVED")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+        server_default=func.now(), onupdate=func.now())
 
 
 class SyncPreference(OrganizationScopedMixin, Base):
@@ -84,6 +102,9 @@ class SourceProposal(OrganizationScopedMixin, Base):
     """
 
     __tablename__ = "source_proposals"
+
+    source_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    dependency_manifest: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     source_kind: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -305,6 +326,38 @@ def _created_at() -> Mapped[datetime]:
     )
 
 
+class ExternalOperation(OrganizationScopedMixin, Base):
+    """One human-authorized attempt. A pending attempt excludes another write."""
+
+    __tablename__ = "external_operations"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
+    connection_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    target_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    channel: Mapped[str] = mapped_column(String(16))
+    operation: Mapped[str] = mapped_column(String(16))
+    request_key: Mapped[str] = mapped_column(String(255))
+    reviewed_payload: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    dependencies: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    provider_ref: Mapped[str | None] = mapped_column(Text)
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(16))
+    approved_at: Mapped[datetime] = _created_at()
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        CheckConstraint("status IN ('DISPATCHED','UNCERTAIN','SUCCEEDED','FAILED')",
+                        name="ck_external_operations_status"),
+        Index("ix_external_operations_actor", "organization_id", "user_id", "approved_at"),
+        Index("uq_external_operations_pending", "organization_id", "user_id", "channel",
+              "target_id", unique=True,
+              sqlite_where=text("status IN ('DISPATCHED','UNCERTAIN')"),
+              postgresql_where=text("status IN ('DISPATCHED','UNCERTAIN')")),
+        Index("uq_external_operations_request", "organization_id", "user_id", "channel",
+              "target_id", "operation", "request_key", unique=True,
+              sqlite_where=text("status <> 'FAILED'"), postgresql_where=text("status <> 'FAILED'")),
+    )
+
+
 def _updated_at() -> Mapped[datetime]:
     """A timezone-aware ``updated_at`` column maintained on every update."""
 
@@ -411,6 +464,7 @@ class CalendarSource(OrganizationScopedMixin, Base):
         UUID(as_uuid=True), ForeignKey("integration_connections.id"), nullable=False
     )
     google_event_id: Mapped[str] = mapped_column(String(1024), nullable=False)
+    is_recurring_instance: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     title: Mapped[str] = mapped_column(Text, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     location: Mapped[str] = mapped_column(Text, nullable=False, default="")
@@ -623,6 +677,7 @@ class CalendarEventLink(OrganizationScopedMixin, Base):
     """
 
     __tablename__ = "calendar_event_links"
+    dependency_manifest: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
     pending_event_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -810,6 +865,8 @@ class EmailDraft(OrganizationScopedMixin, Base):
     """
 
     __tablename__ = "email_drafts"
+    approved_review_token: Mapped[str | None] = mapped_column(String(64))
+    dependency_manifest: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     # ``organization_id`` is contributed by OrganizationScopedMixin.
@@ -922,6 +979,32 @@ class RawEmailRetentionPolicy(OrganizationScopedMixin, Base):
 # ---------------------------------------------------------------------------
 
 
+class CopilotArtifact(OrganizationScopedMixin, Base):
+    """Exact server-held Copilot suggestion and its accepted-context manifest.
+
+    The client confirms this id/revision; it never supplies the action payload.
+    A confirmed result remains linked even when the user later removes it, so a
+    retry cannot recreate an intentionally deleted action.
+    """
+
+    __tablename__ = "copilot_artifacts"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    payload_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
+    manifest_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="SUGGESTED", server_default="SUGGESTED")
+    # Intentionally not a cascading FK: accepted actions can be removed later.
+    result_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = _created_at()
+    __table_args__ = (
+        ForeignKeyConstraint(["user_id", "organization_id"], ["users.id", "users.organization_id"], name="fk_copilot_artifact_owner"),
+        CheckConstraint("revision > 0", name="ck_copilot_artifact_revision"),
+        CheckConstraint("(status = 'SUGGESTED' AND result_id IS NULL) OR (status = 'CONFIRMED' AND result_id IS NOT NULL)", name="ck_copilot_artifact_result"),
+        Index("ix_copilot_artifact_owner_status", "organization_id", "user_id", "status"),
+    )
+
+
 class CopilotAnswerLog(OrganizationScopedMixin, Base):
     """A persisted record of a Copilot answer and the evidence that grounded it.
 
@@ -959,6 +1042,11 @@ class CopilotAnswerLog(OrganizationScopedMixin, Base):
     evidence_json: Mapped[list] = mapped_column(
         JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
     )
+    # Retrieval mode, exact deterministic warnings and content-free fact
+    # manifest used for this answer. Historical answers are never rewritten.
+    memory_context_json: Mapped[dict] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
+    )
     created_at: Mapped[datetime] = _created_at()
 
     __table_args__ = (
@@ -990,4 +1078,19 @@ __all__ = [
     "RawEmailRetentionMode",
     "RawEmailRetentionPolicy",
     "CopilotAnswerLog",
+    "CopilotArtifact",
 ]
+
+
+class WorkspaceSearchVector(Base):
+    """Derived lookup data. Every read joins back to the currently permitted source."""
+
+    __tablename__ = "workspace_search_vectors"
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), primary_key=True)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    entry_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    part: Mapped[int] = mapped_column(Integer, primary_key=True)
+    model_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    embedding: Mapped[list[float]] = mapped_column(PortableVector(_embedding_dimension()), nullable=False)

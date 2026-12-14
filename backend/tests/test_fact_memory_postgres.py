@@ -142,7 +142,7 @@ def _service_candidates(pg):
                 sender="synthetic@example.invalid", subject=source.title,
                 content_hash=str(index) * 64, received_at=source.received_at)
             db.add(email); db.flush()
-            proposal = service.propose(project_id=project.id, canonical_key="uat_date",
+            proposal = service.propose(project_id=project.id, canonical_key="uat",
                 source_kind="email", source_id=email.id, value_date="2026-09-17", excerpt=quote)
             service.record_comparison(proposal_id=proposal.id, revision=proposal.revision,
                                       expected_head_id=None, relationship="NEW")
@@ -232,7 +232,7 @@ def _revision_candidates(pg, workspace):
                 sender="synthetic@example.invalid", subject=source.title,
                 content_hash=str(day) * 32, received_at=source.received_at)
             db.add(email); db.flush()
-            proposal = service.propose(project_id=project_id, canonical_key="uat_date",
+            proposal = service.propose(project_id=project_id, canonical_key="uat",
                 source_kind="email", source_id=email.id, value_date=f"2026-09-{day}", excerpt=quote)
             service.record_comparison(proposal.id, revision=proposal.revision,
                                       expected_head_id=head_id, relationship="REVISION")

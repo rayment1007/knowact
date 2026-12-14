@@ -38,18 +38,33 @@ class EditRequest(VersionRequest):
 def view(row, db=None, user=None):
     result = {field: getattr(row, field) for field in ["id", "source_kind", "source_id", "source_title", "target", "status",
         "payload", "evidence_text", "analysis_truncated", "provider", "version", "result_id", "created_at", "updated_at"]}
+    if db is not None and user is not None and row.target == "action":
+        from app.core.services.work_dependencies import WorkDependencies, references
+        manifest = row.dependency_manifest
+        deps = WorkDependencies(db, user.organization_id, user.id)
+        result.update(dependency_stale=None, dependencies=references(manifest), project_id=None, dependency_facts=[])
+        if manifest is not None:
+            result["project_id"] = manifest["seed"]["project_id"]
+            try:
+                latest, details = deps.refresh(manifest)
+                result["dependency_stale"] = latest != manifest
+                if not result["dependency_stale"]:
+                    result["dependency_facts"] = details["facts"]
+            except HTTPException:
+                result["dependency_stale"] = True
     if db is not None and user is not None and row.target == "knowledge":
         from app.core.services import fact_extraction_service as facts
-        run = facts.for_summary(db, user, row.id)
-        if run is not None:
-            result["fact_extraction"] = facts.view(db, user, run)
+        if facts.enabled():
+            run = facts.for_summary(db, user, row.id)
+            if run is not None:
+                result["fact_extraction"] = facts.view(db, user, run)
     return result
 
 
 @router.get("/fact-extraction/capabilities")
 def capabilities(user: User = Depends(get_current_user)):
     from app.core.services import fact_extraction_service as facts
-    return {"enabled": facts.enabled(), "supported_fact_types": ["MEETING_TIME"],
+    return {"enabled": facts.enabled(), "supported_fact_types": ["MEETING_TIME", "DEADLINE", "PROJECT_STATUS", "DECISION", "RESPONSIBLE_PERSON"],
         "max_characters": facts.MAX_CHARACTERS, "max_segments": facts.MAX_SEGMENTS}
 
 
@@ -69,9 +84,9 @@ def generate(kind: SourceKind, item_id: UUID, body: GenerateRequest,
                 "code": run.error_code, "message": "Fact extraction could not be completed. No knowledge or facts were approved. Please retry.",
                 "extraction_id": run.id, "retryable": run.error_code in {"AI_UNAVAILABLE", "INVALID_AI_OUTPUT", "AI_NOT_CONFIGURED"}}}))
         return view(service.proposal(db, user, run.source_proposal_id), db, user)
-    if body.project_id is not None or body.regenerate:
+    if (body.project_id is not None and body.target != "action") or body.regenerate:
         raise HTTPException(422, "Project extraction options require extract_facts=true.")
-    return view(service.generate(db, user, kind, item_id, body.target, body.acknowledge_sensitive), db, user)
+    return view(service.generate(db, user, kind, item_id, body.target, body.acknowledge_sensitive, body.project_id), db, user)
 
 
 @router.get("/proposals/{item_id}")

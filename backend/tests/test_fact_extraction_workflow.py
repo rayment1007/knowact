@@ -84,8 +84,25 @@ def workflow(client, db_session, seeded_user, monkeypatch):
         source=source, email=email, request=request, provider=provider)
 
 
-def test_selected_email_creates_pending_candidates_and_summary_approval_confirms_context_only(workflow):
+@pytest.mark.parametrize(
+    "mode,prefix",
+    [
+        ("DEVELOPMENT", "/api/dev/fact-memory"),
+        ("PRODUCTION", "/api/fact-memory"),
+    ],
+)
+def test_selected_email_creates_pending_candidates_and_summary_approval_confirms_context_only(
+    workflow, monkeypatch, seeded_user, mode, prefix
+):
     w = workflow
+    settings = get_settings()
+    monkeypatch.setattr(settings, "mode", mode)
+    monkeypatch.setattr(settings, "fact_memory_enabled", mode == "DEVELOPMENT")
+    monkeypatch.setattr(settings, "production_fact_memory_enabled", mode == "PRODUCTION")
+    monkeypatch.setattr(settings, "auth_allowed_emails", [w.user.email])
+    _login(w.client, seeded_user)
+    capabilities = w.client.get("/api/workspace/fact-extraction/capabilities")
+    assert capabilities.status_code == 200 and capabilities.json()["enabled"] is True
     _, message = w.email()
     response = w.request("email", message.id)
     assert response.status_code == 200, response.text
@@ -97,6 +114,9 @@ def test_selected_email_creates_pending_candidates_and_summary_approval_confirms
     candidate = extraction["candidates"][0]
     proposal = w.db.get(FactProposal, UUID(candidate["proposal_id"]))
     assert candidate["value_date"] == "2026-09-18" and candidate["proposal_status"] == "PENDING"
+    detail = w.client.get(f"{prefix}/proposals/{proposal.id}")
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["proposal"]["status"] == "PENDING"
     assert proposal.comparison_ready is False and proposal.relationship == "UNCLEAR"
     assert proposal.extraction_context["identity_unverified"] is True
     assert _count(w.db, FactVersion) == _count(w.db, KnowledgeItem) == 0
@@ -107,6 +127,50 @@ def test_selected_email_creates_pending_candidates_and_summary_approval_confirms
     assert knowledge.knowledge_type == "CONTEXT" and knowledge.business_entity_id == w.project.id
     assert _count(w.db, FactVersion) == 0 and proposal.status == "PENDING"
     w.provider.prepare_fact_bundle.assert_called_once()
+
+
+def test_development_flag_does_not_enable_production_source_extraction(workflow, monkeypatch):
+    w = workflow
+    settings = get_settings()
+    monkeypatch.setattr(settings, "mode", "PRODUCTION")
+    monkeypatch.setattr(settings, "production_fact_memory_enabled", False)
+    raw = w.source()
+    capabilities = w.client.get("/api/workspace/fact-extraction/capabilities")
+    assert capabilities.status_code == 200 and capabilities.json()["enabled"] is False
+    response = w.request("source", raw.id)
+    assert response.status_code == 404, response.text
+    w.provider.prepare_fact_bundle.assert_not_called()
+    assert _count(w.db, FactExtractionRun) == 0
+
+
+def test_production_opt_out_keeps_saved_summary_editable_and_hides_fact_controls(workflow, monkeypatch):
+    w = workflow
+    settings = get_settings()
+    monkeypatch.setattr(settings, "mode", "PRODUCTION")
+    monkeypatch.setattr(settings, "production_fact_memory_enabled", True)
+    source = w.source()
+    generated = w.request("source", source.id)
+    assert generated.status_code == 200, generated.text
+    draft = generated.json()
+    extraction = draft["fact_extraction"]
+    endpoint = f"/api/workspace/proposals/{draft['id']}"
+
+    monkeypatch.setattr(settings, "production_fact_memory_enabled", False)
+    opened = w.client.get(endpoint)
+    assert opened.status_code == 200, opened.text
+    assert opened.json()["payload"] == draft["payload"]
+    assert "fact_extraction" not in opened.json()
+    edited_payload = {**draft["payload"], "summary": "Revised UAT summary."}
+    saved = w.client.patch(endpoint, json={"version": draft["version"], "payload": edited_payload})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["payload"]["summary"] == "Revised UAT summary."
+    assert "fact_extraction" not in saved.json()
+
+    monkeypatch.setattr(settings, "production_fact_memory_enabled", True)
+    reopened = w.client.get(endpoint)
+    assert reopened.status_code == 200, reopened.text
+    assert reopened.json()["payload"]["summary"] == "Revised UAT summary."
+    assert reopened.json()["fact_extraction"]["id"] == extraction["id"]
 
 
 def test_zero_facts_is_successful_context_not_provider_failure(workflow):
@@ -135,7 +199,7 @@ def test_failed_generation_records_failure_without_partial_facts_or_summary(work
             original_value="18 September", previous_value_date=None)
     else:
         output = _output().model_dump()
-        output["facts"][0]["fact_type"] = "DEADLINE"
+        output["facts"][0]["fact_type"] = "RESPONSIBLE_PERSON"
         w.provider.prepare_fact_bundle.return_value = output
     response = w.request("source", raw.id)
     assert response.status_code == 503, response.text
@@ -204,7 +268,7 @@ def test_same_request_cache_and_bounded_regeneration_do_not_repeat_unlimited_pai
     assert _count(w.db, FactVersion) == 0
 
 
-def test_reimport_reuses_model_output_with_fresh_pending_proposal_ids(workflow):
+def test_explicit_reanalysis_after_removal_generates_fresh_pending_proposals(workflow):
     from app.modules.cwi.services.privacy_service import PrivacyService
     w = workflow
     _, message = w.email(provider_id="same-provider-message")
@@ -213,13 +277,15 @@ def test_reimport_reuses_model_output_with_fresh_pending_proposal_ids(workflow):
     first_candidate = first.json()["fact_extraction"]["candidates"][0]
     PrivacyService(w.db).delete_email_data(w.user.organization_id, w.user.id,
         scope="SELECTED", record_ids=[message.id])
+    erased = w.db.scalar(select(FactExtractionRun).where(FactExtractionRun.source_id == message.id))
+    assert erased.redacted_at is not None and erased.output_json is None
     _, imported = w.email(provider_id="same-provider-message")
     second = w.request("email", imported.id)
     assert second.status_code == 200, second.text
     candidate = second.json()["fact_extraction"]["candidates"][0]
     assert second.json()["id"] != first.json()["id"]
     assert candidate["proposal_id"] != first_candidate["proposal_id"] and candidate["proposal_status"] == "PENDING"
-    assert w.provider.prepare_fact_bundle.call_count == 1
+    assert w.provider.prepare_fact_bundle.call_count == 2
     assert _count(w.db, FactVersion) == 0
 
 
@@ -444,3 +510,83 @@ def test_new_sensitive_classification_requires_and_retains_explicit_cache_acknow
         json={"version": draft["version"], "payload": draft["payload"]})
     assert approved.status_code == 200, approved.text
     assert _count(w.db, FactVersion) == 0
+
+
+def test_case_only_candidate_evidence_is_saved_using_exact_source_text(workflow):
+    w = workflow
+    source = ("For Project A, the release 1 UAT review is on 17 September 2026. "
+              "The release 1 API design review is on 20 September 2026.")
+    _, message = w.email(source)
+    output = FactBundleOutput(summary="Two review dates.", key_points=[],
+        evidence_text=source.lower(), facts=[
+            AtomicDateCandidate(fact_type="MEETING_TIME", subject=subject,
+                occurrence="release 1", value_date=value, original_value=original,
+                modality="ASSERTION", previous_value_date=None, change_cue=None,
+                evidence_text=quote, source_context="DIRECT")
+            for subject, value, original, quote in [
+                ("release 1 UAT review", "2026-09-17", "17 September 2026",
+                 "the release 1 UAT review is on 17 September 2026."),
+                ("release 1 API design review", "2026-09-20", "20 September 2026",
+                 "the release 1 API design review is on 20 September 2026."),
+            ]
+        ])
+    w.provider.prepare_fact_bundle.return_value = output
+    response = w.request("email", message.id)
+    assert response.status_code == 200, response.text
+    draft = response.json()
+    assert draft["evidence_text"] == source
+    candidates = draft["fact_extraction"]["candidates"]
+    assert [(item["value_date"], item["outcome"]) for item in candidates] == [
+        ("2026-09-17", "PROPOSED"), ("2026-09-20", "PROPOSED")]
+    from app.core.fact_models import FactEvidence
+    for candidate in candidates:
+        span = candidate["span"]
+        assert source[span["start"]:span["end"]] == candidate["evidence_text"]
+        proposal = w.db.get(FactProposal, UUID(candidate["proposal_id"]))
+        evidence = w.db.get(FactEvidence, proposal.evidence_id)
+        assert evidence.excerpt == candidate["evidence_text"]
+        assert proposal.status == "PENDING"
+    assert candidates[1]["evidence_text"].startswith("The release")
+    assert _count(w.db, FactVersion) == 0
+
+
+@pytest.mark.parametrize("field", ["summary", "candidate"])
+def test_case_only_evidence_rejects_ambiguous_source_locations(workflow, field):
+    w = workflow
+    sentence = "The UAT review is on 18 September 2026."
+    source = sentence + " " + sentence
+    raw = w.source(source)
+    output = _output(text=source, previous_value_date=None, change_cue=None)
+    if field == "summary":
+        output.evidence_text = sentence.lower()
+    else:
+        output.facts[0].evidence_text = sentence.lower()
+    w.provider.prepare_fact_bundle.return_value = output
+    response = w.request("source", raw.id)
+    assert response.status_code == 503
+    run = w.db.scalar(select(FactExtractionRun))
+    assert run.error_code == "INVALID_AI_OUTPUT"
+    assert _count(w.db, SourceProposal) == _count(w.db, FactProposal) == _count(w.db, FactVersion) == 0
+
+
+@pytest.mark.parametrize("quote", [
+    "The UAT review is on 18 September, 2026.",
+    "The UAT review is on 20 September 2026.",
+    "The UAT review will be on 18 September 2026.",
+])
+def test_case_recovery_does_not_allow_changed_evidence(quote):
+    source = "The UAT review is on 18 September 2026."
+    output = _output(text=source, previous_value_date=None, change_cue=None,
+                     evidence_text=quote)
+    with pytest.raises(service.ExtractionOutputError):
+        service._validate_output(output, source, source, 0, "email")
+
+
+def test_case_recovery_keeps_subject_date_attribution_guard():
+    source = "The UAT review is on 17 September 2026. The kickoff is on 18 September 2026."
+    output = _output(text=source, previous_value_date=None, change_cue=None,
+                     evidence_text=source.lower())
+    _, candidates = service._validate_output(output, source, source, 0, "email")
+    assert candidates[0]["evidence_text"] == source
+    assert candidates[0]["outcome"] == "NEEDS_CLARIFICATION"
+    assert candidates[0]["reason_codes"]

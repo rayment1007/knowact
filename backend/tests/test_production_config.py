@@ -74,13 +74,18 @@ def test_default_production_settings_are_rejected() -> None:
         {"cors_origins": ["*"]},
     ],
 )
-def test_each_unsafe_production_override_is_rejected(override: dict) -> None:
+@pytest.mark.parametrize("production_fact_memory_enabled", [False, True])
+def test_each_unsafe_production_override_is_rejected(override: dict, production_fact_memory_enabled: bool) -> None:
     with pytest.raises(ProductionConfigurationError):
-        _production_settings(**override).validate_for_startup()
+        _production_settings(
+            production_fact_memory_enabled=production_fact_memory_enabled,
+            **override,
+        ).validate_for_startup()
 
 
-def test_complete_production_settings_boot_application() -> None:
-    settings = _production_settings()
+@pytest.mark.parametrize("production_fact_memory_enabled", [False, True])
+def test_complete_production_settings_boot_application(production_fact_memory_enabled: bool) -> None:
+    settings = _production_settings(production_fact_memory_enabled=production_fact_memory_enabled)
     settings.validate_for_startup()
     app = create_app(settings)
     assert app.title == "KnowAct"

@@ -68,7 +68,14 @@ export default function WorkspacePage() {
   const query = useCachedQuery(path, () => browserApi.items(path));
   const counts = useCachedQuery("/workspace/counts", browserApi.counts);
   const setQuery = useCallback((values: Record<string, string | null>, replace = false) => {
-    setParams(current => { const next = new URLSearchParams(current); for (const [key, value] of Object.entries(values)) { if (value) next.set(key, value); else next.delete(key); } return next; }, { replace });
+    setParams(current => {
+      const next = new URLSearchParams(current);
+      if ("item" in values && values.item !== current.get("item")) next.delete("revision");
+      for (const [key, value] of Object.entries(values)) {
+        if (value) next.set(key, value); else next.delete(key);
+      }
+      return next;
+    }, { replace });
   }, [setParams]);
   const closeDetail = useCallback(() => setQuery({ item: null }), [setQuery]);
   const changeFilter = (values: Record<string, string | null>) => setQuery({ ...values, page: null, item: null });

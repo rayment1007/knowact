@@ -36,6 +36,7 @@ from app.database import get_db
 from app.dependencies import get_ai_provider, get_current_user
 from app.modules.cwi.dependencies import gmail_client, google_oauth_client
 from app.modules.cwi.schemas import (
+    DependencyConfirmation,
     EmailDraftEdit,
     EmailDraftRequest,
     EmailDraftSendRequest,
@@ -90,7 +91,7 @@ def request_draft(
     """Request an AI draft grounded in permitted context (``AI_SUGGESTED``)."""
 
     draft = service.request_draft(user.organization_id, user.id, payload)
-    return EmailDraftView.from_draft(draft)
+    return service.view(draft)
 
 
 @router.get("", response_model=list[EmailDraftView])
@@ -101,7 +102,7 @@ def list_drafts(
     """List the current user's email drafts, newest first."""
 
     drafts = service.list_drafts(user.organization_id, user.id)
-    return [EmailDraftView.from_draft(d) for d in drafts]
+    return [service.view(d) for d in drafts]
 
 
 @router.get("/{draft_id}", response_model=EmailDraftView)
@@ -113,7 +114,16 @@ def get_draft(
     """Return a single draft; a cross-org/missing id yields ``404``."""
 
     draft = service.get_draft(user.organization_id, user.id, draft_id)
-    return EmailDraftView.from_draft(draft)
+    return service.view(draft)
+
+
+@router.post("/{draft_id}/regenerate", response_model=EmailDraftView)
+def regenerate_draft(
+    draft_id: UUID,
+    service: EmailDraftService = Depends(_service),
+    user: User = Depends(get_current_user),
+) -> EmailDraftView:
+    return service.view(service.regenerate(user.organization_id, user.id, draft_id))
 
 
 @router.delete(
@@ -146,19 +156,21 @@ def edit_draft(
     """Edit draft content before it is sent (Requirement 32.5)."""
 
     draft = service.edit_draft(user.organization_id, user.id, draft_id, payload)
-    return EmailDraftView.from_draft(draft)
+    return service.view(draft)
 
 
 @router.post("/{draft_id}/approve", response_model=EmailDraftView)
 def approve_draft(
     draft_id: UUID,
+    payload: DependencyConfirmation | None = None,
     service: EmailDraftService = Depends(_service),
     user: User = Depends(get_current_user),
 ) -> EmailDraftView:
     """Approve draft content → ``USER_APPROVED`` (Requirement 32.5)."""
 
-    draft = service.approve_draft(user.organization_id, user.id, draft_id)
-    return EmailDraftView.from_draft(draft)
+    draft = service.approve_draft(user.organization_id, user.id, draft_id,
+                                  expected_review_token=payload.expected_review_token if payload else None)
+    return service.view(draft)
 
 
 @router.post("/{draft_id}/reject", response_model=EmailDraftView)
@@ -170,12 +182,13 @@ def reject_draft(
     """Reject the draft → ``REJECTED`` (Requirement 32.5)."""
 
     draft = service.reject_draft(user.organization_id, user.id, draft_id)
-    return EmailDraftView.from_draft(draft)
+    return service.view(draft)
 
 
 @router.post("/{draft_id}/create-gmail-draft", response_model=EmailDraftView)
 def create_gmail_draft(
     draft_id: UUID,
+    payload: DependencyConfirmation | None = None,
     service: EmailDraftService = Depends(_service),
     user: User = Depends(get_current_user),
 ) -> EmailDraftView | JSONResponse:
@@ -188,7 +201,8 @@ def create_gmail_draft(
 
     try:
         draft = service.create_gmail_draft(
-            user.organization_id, user.id, draft_id
+            user.organization_id, user.id, draft_id,
+            expected_review_token=payload.expected_review_token if payload else None,
         )
     except EmailDraftCreateError as exc:
         # A normal response commits the terminal, reconcilable failure state.
@@ -201,7 +215,7 @@ def create_gmail_draft(
             status_code=status.HTTP_502_BAD_GATEWAY,
             content={"detail": "Gmail authorization expired. Please reconnect."},
         )
-    return EmailDraftView.from_draft(draft)
+    return service.view(draft)
 
 
 @router.post("/{draft_id}/send", response_model=EmailDraftView)
@@ -221,7 +235,8 @@ def send_draft(
 
     try:
         draft = service.send_draft(
-            user.organization_id, user.id, draft_id, confirm=payload.confirm
+            user.organization_id, user.id, draft_id, confirm=payload.confirm,
+            expected_review_token=payload.expected_review_token,
         )
     except EmailDraftSendError as exc:
         # A normal response lets the request transaction commit FAILED instead
@@ -230,4 +245,10 @@ def send_draft(
             status_code=status.HTTP_502_BAD_GATEWAY,
             content={"detail": str(exc)},
         )
-    return EmailDraftView.from_draft(draft)
+    return service.view(draft)
+
+
+@router.post("/{draft_id}/reconcile", response_model=EmailDraftView)
+def reconcile(draft_id: UUID, service: EmailDraftService = Depends(_service),
+              user: User = Depends(get_current_user)) -> EmailDraftView:
+    return service.view(service.reconcile(user.organization_id, user.id, draft_id))

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "frozen_on": "2026-12-01",
+  "splits": {
+    "development": {
+      "file": "development-v1.jsonl",
+      "sha256": "cb234f92d2d65f5304afe14ea08c9a508eafdcba49181c6d170f4d3c5625e96d",
+      "rows": 55,
+      "case_counts": {
+        "comparison": 50,
+        "no_fact": 2,
+        "invalid": 2,
+        "failure": 1
+      },
+      "comparison_families": 10,
+      "comparison_source_counts": {
+        "source": 19,
+        "calendar": 3,
+        "email": 16,
+        "file": 12
+      }
+    },
+    "holdout": {
+      "file": "holdout-v1.jsonl",
+      "sha256": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be",
+      "rows": 55,
+      "case_counts": {
+        "comparison": 50,
+        "no_fact": 2,
+        "invalid": 2,
+        "failure": 1
+      },
+      "comparison_families": 10,
+      "comparison_source_counts": {
+        "calendar": 3,
+        "email": 16,
+        "file": 15,
+        "source": 16
+      }
+    }
+  }
+}

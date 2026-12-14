@@ -34,7 +34,7 @@ def test_contract_requires_nullable_fields_and_rejects_extra_approval_or_unsuppo
     with pytest.raises(ValidationError):
         AtomicDateCandidate.model_validate({**_candidate(), "approved": True})
     with pytest.raises(ValidationError):
-        AtomicDateCandidate.model_validate({**_candidate(), "fact_type": "DEADLINE"})
+        AtomicDateCandidate.model_validate({**_candidate(), "fact_type": "RESPONSIBLE_PERSON"})
 
 
 def test_llm_bundle_uses_scoped_untrusted_data_and_structured_contract():
@@ -94,7 +94,7 @@ def test_mock_explicit_replacement_keeps_old_new_evidence_and_is_deterministic()
     "The team discussed integration concerns.",
     "UAT is on 17 September.",
     "UAT is on 2026-02-30.",
-    "The API deadline is 17 September 2026.",
+    "The API deadline is 17 September.",
 ])
 def test_mock_does_not_invent_facts_years_or_unsupported_types(text):
     output = MockAIProvider().prepare_fact_bundle(text, "Project update", {})

@@ -128,6 +128,16 @@ def get_current_user(
         # Token is well-formed but the referenced user no longer exists.
         raise _UNAUTHENTICATED
 
+    # A local deletion must see all earlier generations, and later requests
+    # must read its committed result. Shared locks allow normal concurrent use.
+    if db.get_bind().dialect.name == "postgresql":
+        import hashlib
+        from sqlalchemy import text
+        digest = hashlib.sha256(f"knowact-source-removal:{user.organization_id}:{user.id}".encode()).digest()
+        exclusive = request.method == "DELETE"
+        lock = "pg_advisory_xact_lock" if exclusive else "pg_advisory_xact_lock_shared"
+        db.execute(text(f"SELECT {lock}(:key)"), {"key": int.from_bytes(digest[:8], "big", signed=True)})
+
     return user
 
 

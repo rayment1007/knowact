@@ -247,7 +247,38 @@ class CalendarView(BaseModel):
     access_role: str = "writer"
 
 
-class CalendarAddRequest(BaseModel):
+class DependencyConfirmation(BaseModel):
+    """The exact review previously shown to this user."""
+
+    expected_review_token: str | None = Field(default=None, max_length=128)
+
+
+class CalendarEventPreview(BaseModel):
+    summary: str
+    description: str
+    start: datetime | None
+    end: datetime | None
+    all_day: bool
+    all_day_date: str | None
+    reminder_minutes: list[int]
+    recurrence: str | None
+    all_day_end: str | None = None
+    start_zone: str | None = None
+    end_zone: str | None = None
+    reminder_detail: list[str] = Field(default_factory=list)
+
+
+class CalendarPreviewView(BaseModel):
+    review_token: str
+    operation: Literal["CREATE", "UPDATE", "DELETE"]
+    google_calendar_id: str
+    account_email: str
+    google_event_id: str
+    before: CalendarEventPreview | None
+    event: CalendarEventPreview
+
+
+class CalendarAddRequest(DependencyConfirmation):
     """The explicit "Add to Google Calendar" request for a confirmed action.
 
     Carries the user's edit-before-confirm choices (Requirement 28.3): the
@@ -267,7 +298,7 @@ class CalendarAddRequest(BaseModel):
     reminder_minutes: list[int] = Field(default_factory=list)
 
 
-class CalendarUpdateRequest(BaseModel):
+class CalendarUpdateRequest(DependencyConfirmation):
     """Editable fields applied when updating an existing calendar event (28.6).
 
     Every field is optional; the service merges them with the source action's
@@ -283,7 +314,7 @@ class CalendarUpdateRequest(BaseModel):
     reminder_minutes: list[int] = Field(default_factory=list)
 
 
-class CalendarDailyBriefBlockRequest(BaseModel):
+class CalendarDailyBriefBlockRequest(DependencyConfirmation):
     """Request to create the optional recurring Daily Brief block (Req 28.9).
 
     The event's description is built server-side to contain **only** the deep
@@ -296,6 +327,10 @@ class CalendarDailyBriefBlockRequest(BaseModel):
     deep_link: str = Field(min_length=1, max_length=1024)
     label: str = Field(default="Daily Brief", max_length=120)
     start: datetime | None = None
+    end: datetime | None = None
+    all_day: bool = False
+    all_day_date: date | None = None
+    time_zone: str = Field(default="UTC", max_length=100)
     recurrence: str = Field(default="RRULE:FREQ=DAILY", max_length=255)
 
 
@@ -313,6 +348,8 @@ class CalendarEventLinkView(BaseModel):
     google_event_id: str | None
     idempotency_key: str
     sync_status: CalendarSyncStatus
+    dependency_stale: bool | None = None
+    review_token: str | None = None
     last_synced_at: datetime | None
     last_error: str | None
     created_at: datetime
@@ -381,6 +418,13 @@ class Citation(BaseModel):
     evidence_excerpt: str
     timestamp: datetime | None = None
     deep_link: str
+    memory_state: str | None = None
+    fact_identity_id: UUID | None = None
+    fact_version_id: UUID | None = None
+    fact_proposal_id: UUID | None = None
+    evidence_id: UUID | None = None
+    source_snapshot_id: UUID | None = None
+    source_fingerprint: str | None = None
 
 
 class SuggestedArtifact(BaseModel):
@@ -397,6 +441,8 @@ class SuggestedArtifact(BaseModel):
     title: str | None = None
     body: str | None = None
     details: dict = Field(default_factory=dict)
+    artifact_id: UUID | None = None
+    revision: int = 1
 
 
 class CopilotResponse(BaseModel):
@@ -415,6 +461,8 @@ class CopilotResponse(BaseModel):
     # Id of the persisted answer log, so the client can later ask the
     # Privacy_Service "what data was used for this answer" (Requirement 33.7).
     answer_id: UUID | None = None
+    memory_mode: str | None = None
+    memory_warnings: list[dict] = Field(default_factory=list)
 
 
 class SuggestedQuestionsResponse(BaseModel):
@@ -433,17 +481,14 @@ class SuggestedQuestionsResponse(BaseModel):
 class CopilotConfirmRequest(BaseModel):
     """Request body of ``POST /api/copilot/confirm`` (confirm-before-mutate).
 
-    Echoes back the previously-``SUGGESTED`` artifact the user approved. Only
-    after this explicit step does any mutation occur, and exactly one audit row
-    is written in the same transaction (Requirement 31.3, 31.4).
+    Identifies the saved suggestion and revision the user reviewed. Content is
+    loaded server-side; the client cannot supply a replacement action payload.
+    Applying it writes one action and audit in the same transaction.
     """
 
-    kind: str = Field(min_length=1, max_length=64)
-    title: str | None = Field(default=None, max_length=512)
-    body: str | None = None
-    business_entity_id: UUID | None = None
-    due_date: date | None = None
-    evidence_text: str | None = None
+    model_config = ConfigDict(extra="forbid")
+    artifact_id: UUID
+    expected_revision: int = Field(ge=1)
 
 
 class CopilotConfirmResponse(BaseModel):
@@ -479,7 +524,7 @@ class EmailDraftRequest(BaseModel):
     tone: str = Field(default="professional", max_length=64)
 
 
-class EmailDraftEdit(BaseModel):
+class EmailDraftEdit(DependencyConfirmation):
     """Editable fields applied when a user edits a draft (Requirement 32.5).
 
     Every field is optional; only explicitly-provided fields are applied.
@@ -493,7 +538,7 @@ class EmailDraftEdit(BaseModel):
     to_recipients: list[str] | None = None
 
 
-class EmailDraftSendRequest(BaseModel):
+class EmailDraftSendRequest(DependencyConfirmation):
     """Request body of ``POST /api/email-drafts/{id}/send`` (Requirement 32.7).
 
     Sending requires a **separate explicit confirmation** distinct from
@@ -528,6 +573,8 @@ class EmailDraftView(BaseModel):
     """
 
     model_config = ConfigDict(from_attributes=True)
+    pending_operation: str | None = None
+    approval_required: bool = False
 
     id: UUID
     organization_id: UUID
@@ -541,6 +588,8 @@ class EmailDraftView(BaseModel):
     body_text: str
     tone: str
     purpose: str
+    dependency_stale: bool | None = None
+    review_token: str | None = None
     referenced_facts: list[ReferencedFactView]
     warnings: list[str]
     status: EmailDraftStatus
@@ -648,7 +697,7 @@ class SyncStatusView(BaseModel):
     last_error: str | None
 
 
-class AnswerCitationView(BaseModel):
+class AnswerCitationView(Citation):
     """One citation/evidence item recorded for a Copilot answer (33.7)."""
 
     source_type: str
@@ -675,6 +724,7 @@ class AnswerProvenanceView(BaseModel):
     citations: list[AnswerCitationView]
     evidence: list[AnswerCitationView]
     created_at: datetime
+    memory_context: dict = Field(default_factory=dict)
 
 
 __all__ = [

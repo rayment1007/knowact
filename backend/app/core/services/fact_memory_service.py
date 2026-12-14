@@ -24,7 +24,25 @@ from app.core.fact_models import (
 from app.core.models import BusinessEntity, User
 from app.core.services.audit_service import AuditService
 from app.core.services.fact_lifecycle import lock_fact_origin
+from app.core.services.fact_decision import (
+    MAX_DECISION_CHARS, decision_attribution_reason, decision_excerpt_has_choice,
+    decision_subject_key, normalize_decision_choice,
+)
+from app.core.services.fact_evidence_attribution import date_fact_attribution_reason, rescheduled_meeting
+from app.core.services.fact_effective_period import MESSAGES as PERIOD_MESSAGES, period_problem, source_bounds
+from app.core.services.fact_modality import evidence_modality
+from app.core.services.fact_occurrence import occurrence_review_reason
+from app.core.services.fact_project_status import status_attribution_reason, status_excerpt_has_value, status_subject_key
+from app.core.services.fact_responsible_person import (
+    normalize_responsible_people, responsible_person_attribution_reason,
+    responsible_person_excerpt_has_people, responsible_person_subject_key,
+)
+from app.core.services.fact_source_context import evidence_source_context
 from app.core.services.fact_sources import read_fact_source
+from app.core.services.fact_timestamps import (
+    canonical_datetime, date_has_clock, datetime_attribution_reason, datetime_change_matches,
+    datetime_occurrence_evidence, timestamp_in_excerpt,
+)
 
 
 def _hash(value):
@@ -46,6 +64,64 @@ def _date_value(value):
     return {"date": value, "precision": "DATE"}
 
 
+FACT_VALUE_FIELDS = {
+    "MEETING_TIME": "date", "DEADLINE": "date", "PROJECT_STATUS": "status",
+    "DECISION": "choice", "RESPONSIBLE_PERSON": "people",
+}
+DATE_FACT_TYPES = {"MEETING_TIME", "DEADLINE"}
+SCOPED_SUBJECT_KEYS = {
+    "PROJECT_STATUS": status_subject_key, "DECISION": decision_subject_key,
+    "RESPONSIBLE_PERSON": responsible_person_subject_key,
+}
+
+
+def _fact_value(value_date, value_status, value_choice, value_people, value_datetime):
+    if sum(value is not None for value in (value_date, value_status, value_choice, value_people, value_datetime)) != 1:
+        raise HTTPException(422, "Provide exactly one value for the selected fact type.")
+    if value_datetime is not None:
+        timestamp = canonical_datetime(value_datetime)
+        if timestamp is None:
+            raise HTTPException(422, "A complete timestamp with an explicit UTC offset is required.")
+        return {"datetime": timestamp, "precision": "DATETIME"}
+    if value_date is not None:
+        return _date_value(value_date)
+    if value_status is not None:
+        if value_status not in ("NOT_STARTED", "IN_PROGRESS", "BLOCKED", "COMPLETED"):
+            raise HTTPException(422, "Choose a supported project status.")
+        return {"status": value_status}
+    if value_people is not None:
+        people = normalize_responsible_people(value_people)
+        if people is None:
+            raise HTTPException(422, "Enter distinct names for the people responsible.")
+        return {"people": people}
+    if not isinstance(value_choice, str) or len(value_choice) > MAX_DECISION_CHARS:
+        raise HTTPException(422, "Enter a decision choice within the allowed length.")
+    choice = normalize_decision_choice(value_choice)
+    if not choice:
+        raise HTTPException(422, "Enter the selected choice.")
+    return {"choice": choice}
+
+
+def _check_value_type(value, fact_type):
+    field = FACT_VALUE_FIELDS.get(fact_type)
+    if field == "date" and isinstance(value, dict) and "datetime" in value:
+        field = "datetime"
+    if field is None or not isinstance(value, dict) or set(value).intersection(
+            {*FACT_VALUE_FIELDS.values(), "datetime"}) != {field}:
+        raise HTTPException(422, "The value must match the selected fact type.")
+
+
+def scoped_attribution_reason(fact_type, source, excerpt, value, subject):
+    if fact_type == "PROJECT_STATUS":
+        return status_attribution_reason(source.text, excerpt, value.get("status"), subject, kind=source.kind)
+    if fact_type == "DECISION":
+        return decision_attribution_reason(source.text, excerpt, value.get("choice"), subject, kind=source.kind)
+    if fact_type == "RESPONSIBLE_PERSON":
+        return responsible_person_attribution_reason(
+            source.text, excerpt, value.get("people"), subject, kind=source.kind)
+    raise ValueError("Expected a scoped project fact")
+
+
 def _date_pattern(value):
     d = date.fromisoformat(value["date"])
     months = ("January", "February", "March", "April", "May", "June", "July",
@@ -56,17 +132,35 @@ def _date_pattern(value):
             rf"|{month_pattern}\s+0?{d.day},?\s+{d.year})")
 
 
+def temporal_change_matches(excerpt, previous, current):
+    if "datetime" in previous or "datetime" in current:
+        return datetime_change_matches(excerpt, previous.get("datetime"), current.get("datetime"))
+    scheduled = rescheduled_meeting(excerpt)
+    if scheduled:
+        return bool(re.fullmatch(_date_pattern(previous), scheduled["old"], re.I)
+                    and re.fullmatch(_date_pattern(current), scheduled["new"], re.I))
+    return bool(re.search(r"\b(?:rescheduled|moved|changed)\s+from\s+" + _date_pattern(previous)
+        + r"\s+to\s+" + _date_pattern(current) + r"(?!\w)", excerpt, re.I))
+
+
+def temporal_attribution_reason(fact_type, source, excerpt, value, subject):
+    if "datetime" in value:
+        return datetime_attribution_reason(
+            source.text, excerpt, value["datetime"], subject, kind=source.kind, fact_type=fact_type)
+    if date_has_clock(source.text, excerpt, value["date"], kind=source.kind):
+        return "TIME_PRECISION_UNSUPPORTED"
+    return date_fact_attribution_reason(
+        source.text, excerpt, value["date"], subject, kind=source.kind, fact_type=fact_type)
+
+
+def temporal_occurrence_evidence(source, excerpt, value):
+    if "datetime" in value:
+        return datetime_occurrence_evidence(source.text, excerpt, value["datetime"])
+    return source.text, excerpt, value["date"]
+
+
 def _time(value):
     return value.replace(tzinfo=timezone.utc) if value and value.tzinfo is None else value
-
-
-def _assertion_risk(quote):
-    # Mask complete textual dates before checking modal "may" so the month
-    # May is not mistaken for uncertainty (17 May 2026 / May 17, 2026).
-    months = r"(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
-    dates = rf"\b(?:\d{{1,2}}\s+{months}\s+\d{{4}}|{months}\s+\d{{1,2}},?\s+\d{{4}})\b"
-    wording = re.sub(dates, "<date>", quote, flags=re.I)
-    return bool(re.search(r"\b(?:not|never|might|may|could|should|would|propos\w*|suggest\w*|if|possibly|tentative\w*|cancelled|canceled|unconfirmed|uncertain|consider\w*|pending|withdrawn)\b|no longer|\?", wording, re.I))
 
 
 class FactMemoryService:
@@ -155,7 +249,19 @@ class FactMemoryService:
         start = source.text.find(excerpt)
         if start < 0:
             raise HTTPException(422, "Evidence must be an exact passage from this source.")
-        if re.search(r"(?<!\w)" + _date_pattern(value) + r"(?!\w)", excerpt, re.I) is None:
+        if "status" in value:
+            if not status_excerpt_has_value(excerpt, value["status"]):
+                raise HTTPException(422, "The evidence must state the proposed status and its scope.")
+        elif "choice" in value:
+            if not decision_excerpt_has_choice(excerpt, value["choice"]):
+                raise HTTPException(422, "The evidence must contain the proposed choice.")
+        elif "people" in value:
+            if not responsible_person_excerpt_has_people(excerpt, value["people"]):
+                raise HTTPException(422, "The evidence must contain all proposed names.")
+        elif "datetime" in value:
+            if not timestamp_in_excerpt(excerpt, value["datetime"]):
+                raise HTTPException(422, "The evidence must contain the complete timestamp and time zone.")
+        elif re.search(r"(?<!\w)" + _date_pattern(value) + r"(?!\w)", excerpt, re.I) is None:
             raise HTTPException(422, "The evidence must contain the complete proposed date.")
         # This proves location and date presence, not semantic entailment.
         # Semantic/modality classification belongs to the next phase.
@@ -193,15 +299,21 @@ class FactMemoryService:
         return evidence
 
     def propose(self, *, project_id, canonical_key, source_kind, source_id,
-                value_date, excerpt, occurrence_key="", acknowledge_sensitive=False):
+                excerpt, value_date=None, value_status=None, value_choice=None, value_people=None,
+                occurrence_key="", acknowledge_sensitive=False, fact_type="MEETING_TIME", value_datetime=None):
         """Internal controlled-candidate entry; creates no accepted knowledge."""
-        value = _date_value(value_date)
+        value = _fact_value(value_date, value_status, value_choice, value_people, value_datetime)
+        _check_value_type(value, fact_type)
+        if fact_type != "MEETING_TIME" and occurrence_key:
+            raise HTTPException(422, "Use the named scope as the fact identity.")
         if not isinstance(canonical_key, str) or not canonical_key.strip() or len(canonical_key) > 160:
             raise HTTPException(422, "Choose an explicit fact identity within this project.")
         if not isinstance(occurrence_key, str) or len(occurrence_key) > 160:
             raise HTTPException(422, "Invalid occurrence identity.")
         key, occurrence = canonical_key.strip().casefold(), occurrence_key.strip().casefold()
-        if len(key) > 160 or len(occurrence) > 160:
+        if fact_type in SCOPED_SUBJECT_KEYS and not key.startswith("candidate:"):
+            key = SCOPED_SUBJECT_KEYS[fact_type](canonical_key)
+        if not key or len(key) > 160 or len(occurrence) > 160:
             raise HTTPException(422, "The normalized fact identity is too long.")
         with self._mutation():
             source = read_fact_source(self.db, self.user, source_kind, source_id, lock=False,
@@ -215,11 +327,11 @@ class FactMemoryService:
             if project.entity_type != "PROJECT":
                 raise HTTPException(422, "Structured facts require an explicitly selected project.")
             identity = self.db.scalar(self._scope(FactIdentity).where(
-                FactIdentity.project_id == project.id, FactIdentity.fact_type == "MEETING_TIME",
+                FactIdentity.project_id == project.id, FactIdentity.fact_type == fact_type,
                 FactIdentity.canonical_key == key, FactIdentity.occurrence_key == occurrence).with_for_update())
             if identity is None:
                 identity = FactIdentity(organization_id=self.org_id, workspace_owner_id=self.owner_id,
-                    project_id=project.id, fact_type="MEETING_TIME", canonical_key=key, occurrence_key=occurrence)
+                    project_id=project.id, fact_type=fact_type, canonical_key=key, occurrence_key=occurrence)
                 self.db.add(identity)
                 self.db.flush()
             fresh = read_fact_source(self.db, self.user, source.kind, source.source_id, lock=True,
@@ -227,6 +339,7 @@ class FactMemoryService:
             if fresh.fingerprint != source.fingerprint or fresh.origin_key != source.origin_key:
                 _fail("The source changed while preparing evidence. Try again.")
             evidence = self._evidence(fresh, excerpt, value, acknowledge_sensitive)
+            value = {**value, **(source_bounds(fresh.text, excerpt, kind=fresh.kind) or {})}
             candidates = self.db.scalars(self._scope(FactProposal).where(
                 FactProposal.identity_id == identity.id, FactProposal.evidence_id == evidence.id,
                 FactProposal.status.in_(["PENDING", "UNRESOLVED"])))
@@ -249,12 +362,41 @@ class FactMemoryService:
         if head and head.redacted_at:
             _fail("The current fact's evidence was deleted. Resolve it before replacing it.")
 
-    def _supported(self, proposal, head, evidence, snapshot, relationship):
+    def _supported(self, proposal, head, source, evidence, snapshot, relationship):
         context = proposal.extraction_context or {}
+        problem = period_problem(source.text, evidence.excerpt, proposal.value_json, kind=source.kind)
+        if problem:
+            _fail(PERIOD_MESSAGES[problem])
         if context.get("identity_unverified") or context.get("requires_revalidation"):
             _fail("Confirm this candidate's identity and evidence before comparing or approving it.")
         if context and (context.get("modality") != "ASSERTION" or context.get("source_context") != "DIRECT"):
             _fail("This candidate's statement needs clarification before approval.")
+        if evidence_source_context(source.text, evidence.excerpt or "") != "DIRECT":
+            _fail("Quoted, forwarded or ambiguous source text needs a fresh direct assertion before approval.")
+        identity = self._get(FactIdentity, proposal.identity_id)
+        _check_value_type(proposal.value_json, identity.fact_type)
+        if identity.fact_type in SCOPED_SUBJECT_KEYS:
+            if identity.occurrence_key or scoped_attribution_reason(
+                    identity.fact_type, source, evidence.excerpt or "", proposal.value_json, identity.canonical_key):
+                _fail("Choose evidence that directly supports the proposed value for the selected scope.")
+        else:
+            value = proposal.value_json
+            quote = evidence.excerpt or ""
+            subject = identity.canonical_key if identity.fact_type == "DEADLINE" or "datetime" in value else (
+                context.get("subject") or identity.canonical_key)
+            if temporal_attribution_reason(identity.fact_type, source, quote, value, subject):
+                _fail("Choose evidence that clearly ties the time or date to the selected fact before approving.")
+            if "date" in value and evidence_modality(source.text, quote, value["date"],
+                    kind=source.kind, fact_type=identity.fact_type) != "ASSERTION":
+                _fail("Use a direct assertion that establishes the date before approving it.")
+            if identity.fact_type == "MEETING_TIME":
+                if occurrence_review_reason(
+                    *temporal_occurrence_evidence(source, quote, value),
+                    context.get("subject") or identity.canonical_key, identity.occurrence_key,
+                    kind=source.kind, identity_name=identity.canonical_key,
+                    calendar_occurrence=source.locator.get("calendar_occurrence"),
+                ):
+                    _fail("Check the meeting occurrence and its source passage before approving this date.")
         if relationship == "NEW":
             if head is not None:
                 _fail("This identity already has an accepted version.")
@@ -262,17 +404,15 @@ class FactMemoryService:
             if head is None or proposal.value_json != head.value_json:
                 _fail("Same evidence must support the exact current value.")
         elif relationship == "REVISION":
+            if identity.fact_type not in DATE_FACT_TYPES:
+                _fail("Compare different values in the scoped review flow.")
             if head is None or proposal.value_json == head.value_json:
                 _fail("Replacement requires a different current value.")
             # Deliberately narrow M1 gate: complete explicit from/to dates,
             # replacement wording, and source chronology. Not a five-class AI.
             quote = evidence.excerpt or ""
-            if _assertion_risk(quote):
-                _fail("This passage does not establish an explicit completed rescheduling.")
-            pattern = (r"\b(?:rescheduled|moved|changed)\s+from\s+" + _date_pattern(head.value_json)
-                + r"\s+to\s+" + _date_pattern(proposal.value_json) + r"(?!\w)")
-            if re.search(pattern, quote, re.I) is None:
-                _fail("The passage must explicitly replace the current date with the proposed date.")
+            if not temporal_change_matches(quote, head.value_json, proposal.value_json):
+                _fail("The passage must explicitly replace the current value with the proposed value.")
             previous_times = list(self.db.scalars(select(FactSourceSnapshot.source_time)
                 .join(FactEvidence, FactEvidence.snapshot_id == FactSourceSnapshot.id)
                 .join(FactEvidenceLink, FactEvidenceLink.evidence_id == FactEvidence.id)
@@ -298,9 +438,9 @@ class FactMemoryService:
             self._editable(proposal, revision)
             head = self._head(proposal.identity_id)
             self._check_head(head, expected_head_id)
-            _, evidence, snapshot = self._fresh_source(proposal)
+            source, evidence, snapshot = self._fresh_source(proposal)
             if relationship not in {"CONFLICT", "UNCLEAR"}:
-                self._supported(proposal, head, evidence, snapshot, relationship)
+                self._supported(proposal, head, source, evidence, snapshot, relationship)
             proposal.relationship, proposal.expected_head_id = relationship, expected_head_id
             proposal.comparison_ready = True
             proposal.revision += 1
@@ -330,8 +470,9 @@ class FactMemoryService:
                 "version_id": str(review.result_version_id) if review.result_version_id else None})
         return review
 
-    def edit(self, proposal_id, *, expected_revision, value_date, excerpt, request_key):
-        value = _date_value(value_date)
+    def edit(self, proposal_id, *, expected_revision, excerpt, request_key,
+             value_date=None, value_status=None, value_choice=None, value_people=None, value_datetime=None):
+        value = _fact_value(value_date, value_status, value_choice, value_people, value_datetime)
         payload = dict(proposal_id=str(proposal_id), revision=expected_revision,
             decision="EDIT", value=value, excerpt=excerpt)
         with self._mutation():
@@ -347,13 +488,27 @@ class FactMemoryService:
             validate_lineage(self, proposal)
             invalidate_candidate_resolutions(self, proposal, for_edit=True)
             source, old_evidence, _ = self._fresh_source(proposal)
+            identity = self._get(FactIdentity, proposal.identity_id)
+            _check_value_type(value, identity.fact_type)
             evidence = self._evidence(source, excerpt, value,
                 bool(old_evidence.locator_json.get("sensitive_acknowledged")))
+            value = {**value, **(source_bounds(source.text, excerpt, kind=source.kind) or {})}
             detail = {"before": proposal.value_json, "after": value,
                 "before_evidence_id": str(proposal.evidence_id), "evidence_id": str(evidence.id)}
             proposal.value_json, proposal.evidence_id = value, evidence.id
+            subject = (proposal.extraction_context or {}).get("subject") or identity.canonical_key
+            if (proposal.extraction_context or {}).get("resolved_candidate_id"):
+                from app.core.services.fact_identity_matching import name_key, reviewed_evidence_subject
+                subject = reviewed_evidence_subject(self.db, identity, proposal.extraction_context,
+                    SCOPED_SUBJECT_KEYS.get(identity.fact_type, name_key)) or identity.canonical_key
+            if identity.fact_type in SCOPED_SUBJECT_KEYS:
+                attribution = scoped_attribution_reason(identity.fact_type, source, excerpt, value, subject)
+            else:
+                attribution = temporal_attribution_reason(identity.fact_type, source, excerpt, value, subject)
             if proposal.extraction_context:
-                proposal.extraction_context = {**proposal.extraction_context, "requires_revalidation": True}
+                proposal.extraction_context = {**proposal.extraction_context, "requires_revalidation": True,
+                    "attribution_reason": attribution, "occurrence_grounded": False}
+            detail["attribution_reason"] = attribution
             proposal.revision += 1
             proposal.status, proposal.relationship, proposal.comparison_ready = "PENDING", "UNCLEAR", False
             proposal.comparison_json = {}
@@ -411,7 +566,7 @@ class FactMemoryService:
                     FactResolutionService(self.db, owner_id=self.owner_id, org_id=self.org_id).check_approval(
                         proposal, head, source, evidence, snapshot, resolution_reason)
                 else:
-                    self._supported(proposal, head, evidence, snapshot, proposal.relationship)
+                    self._supported(proposal, head, source, evidence, snapshot, proposal.relationship)
                 if proposal.relationship == "SAME":
                     version = head
                 else:
@@ -423,6 +578,8 @@ class FactMemoryService:
                         identity_id=proposal.identity_id, version_number=number,
                         value_json=dict(proposal.value_json), status="CURRENT",
                         predecessor_id=head.id if head else None, approved_by=self.owner_id)
+                    if "datetime" in proposal.value_json:
+                        version.normalization_version = "ZONED_DATETIME_V1"
                     self.db.add(version)
                     self.db.flush()
                 self._link(version, evidence, snapshot)
@@ -442,5 +599,7 @@ class FactMemoryService:
                     "relationship": proposal.relationship,
                     "expected_head_id": str(expected_head_id) if expected_head_id else None,
                     "comparison": proposal.comparison_json or {},
+                    **({"reviewed_alias_key": proposal.extraction_context["reviewed_alias_key"]}
+                       if decision == "APPROVE" and (proposal.extraction_context or {}).get("reviewed_alias_key") else {}),
                     "resolution_reason": resolution_reason,
                     "candidate_id": str(lineage.candidate_id) if lineage else None})

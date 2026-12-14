@@ -106,6 +106,7 @@ export type {
   CalendarSyncStatus,
   CalendarView,
   CalendarAddRequest,
+  CalendarPreview,
   CalendarUpdateRequest,
   CalendarDailyBriefBlockRequest,
   CalendarEventLink,

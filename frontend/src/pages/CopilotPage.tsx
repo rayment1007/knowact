@@ -66,6 +66,7 @@ export function CitationList({ citations }: { citations: Citation[] }) {
                 {citation.title}
               </span>
             </div>
+            {citation.memory_state && <p className="mt-1 text-xs font-medium text-slate-600">{{ CURRENT: "Current confirmed fact", SUPERSEDED: "Historical fact · superseded", EXPIRED: "Historical fact · expired", UNCONFIRMED: "Unconfirmed source claim", GENERAL_CONTEXT: "General knowledge context", RAW_SOURCE: "Original source statement" }[citation.memory_state] ?? citation.memory_state}</p>}
             <p className="mt-1 line-clamp-3 text-xs text-slate-600">
               {citation.evidence_excerpt}
             </p>
@@ -135,7 +136,7 @@ function ArtifactCard({
   busy,
   onConfirm,
 }: ArtifactCardProps) {
-  const canConfirm = artifact.kind === "ACTION_ITEM";
+  const canConfirm = artifact.kind === "ACTION_ITEM" && !!artifact.artifact_id;
   return (
     <div className="mt-3 rounded-md border border-indigo-200 bg-indigo-50 px-4 py-3">
       <div className="flex items-center gap-2">
@@ -234,6 +235,7 @@ function AnswerCard({
             ) : null}
           </>
         )}
+        {!!response?.memory_warnings?.length && <div role="status" className="mt-3 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">{response.memory_warnings.map(warning => <p key={warning.proposal_id}>{warning.message} <Link className="font-medium underline" to={warning.deep_link}>Review fact →</Link></p>)}</div>}
       </div>
     </div>
   );
@@ -301,17 +303,12 @@ export default function CopilotPage({ embedded = false }: { embedded?: boolean }
 
   const confirmArtifact = useCallback(async (turn: ChatTurn) => {
     const artifact = turn.response?.suggested_artifact;
-    if (!artifact || confirming) return;
+    if (!artifact?.artifact_id || confirming) return;
     setConfirming(true);
     try {
       const result = await copilotApi.confirm({
-        kind: artifact.kind,
-        title: artifact.title ?? undefined,
-        body: artifact.body ?? undefined,
-        evidence_text:
-          typeof artifact.details["evidence_text"] === "string"
-            ? (artifact.details["evidence_text"] as string)
-            : (artifact.body ?? undefined),
+        artifact_id: artifact.artifact_id,
+        expected_revision: artifact.revision ?? 1,
       });
       setTurns((prev) =>
         prev.map((existing) =>
@@ -324,7 +321,9 @@ export default function CopilotPage({ embedded = false }: { embedded?: boolean }
       const message =
         err instanceof ApiError && err.status === 422
           ? "This suggestion can't be applied here; use its own workflow."
-          : "Could not apply the suggestion. Please retry.";
+          : err instanceof ApiError && err.status === 409
+            ? "The evidence for this suggestion changed. Ask again and review a fresh suggestion."
+            : "Could not apply the suggestion. Please retry.";
       setTurns((prev) =>
         prev.map((existing) =>
           existing.id === turn.id ? { ...existing, error: message } : existing,

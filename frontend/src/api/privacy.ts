@@ -8,6 +8,7 @@
 // token or secret is ever present in any response.
 
 import { api, apiRequest } from "./client";
+import type { SourceKind } from "./workspaceBrowser";
 import type {
   AnswerProvenance,
   EmailDataDeleteRequest,
@@ -17,7 +18,15 @@ import type {
   SyncStatus,
 } from "./types";
 
+export type SourceRemoval = {
+  source_kind: SourceKind; source_id: string; status: "REMOVED" | "REMOVE_STORAGE_PENDING" | "STORAGE_PENDING" | "PURGED"; updated_at?: string;
+};
+
 export const privacyApi = {
+  removals: () => api.get<SourceRemoval[]>("/privacy/source-removals"),
+  retryFileRemoval: (id: string) => api.del<void>(`/privacy/documents/${id}`),
+  purgeSource: (kind: SourceKind, id: string) =>
+    api.del<SourceRemoval>(`/privacy/sources/${kind}/${id}`),
   /**
    * Delete imported email data (Requirement 33.3). Removes the selected email
    * records and, in the same transaction, their dependent suggestions, any

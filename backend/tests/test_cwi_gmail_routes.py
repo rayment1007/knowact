@@ -263,10 +263,13 @@ def test_task_suggestion_confirm_creates_action(
     confirmed = cwi_client.post(f"/api/gmail/suggestions/{sid}/confirm")
     assert confirmed.status_code == 200
     assert confirmed.json()["status"] == "CONFIRMED"
+    assert cwi_client.post(f"/api/gmail/suggestions/{sid}/confirm").status_code == 409
+    assert cwi_client.post(f"/api/gmail/suggestions/{sid}/reject").status_code == 409
 
     # An AI-generated action was created and one audit row recorded.
     actions = db_session.query(core_models.ActionItem).all()
-    assert any(a.ai_generated for a in actions)
+    assert len(actions) == 1 and actions[0].ai_generated
+    assert actions[0].dependency_manifest["sources"][0]["id"] == suggestions[0]["email_message_record_id"]
     audits = (
         db_session.query(core_models.AuditLog)
         .filter(core_models.AuditLog.action_type == "CONFIRM_EMAIL_TASK")
@@ -294,6 +297,48 @@ def test_task_suggestion_edit_and_reject(
     rejected = cwi_client.post(f"/api/gmail/suggestions/{sid}/reject")
     assert rejected.status_code == 200
     assert rejected.json()["status"] == "REJECTED"
+
+
+def test_gmail_action_keeps_source_link_after_suggestion_removal(cwi_client, seeded_user, db_session, monkeypatch):
+    from app.core.services.work_dependencies import WorkDependencies
+    _login(cwi_client, seeded_user)
+    connection_id = _connect_gmail(cwi_client)
+    assert cwi_client.post(f"/api/gmail/{connection_id}/sync-now").is_success
+    item = cwi_client.get("/api/gmail/suggestions").json()[0]
+    # A legacy Gmail suggestion was formed from an email. Its approval must not silently
+    # attach accepted project facts from the same email, including when fact memory is off.
+    def unexpected_discovery(*args):
+        raise AssertionError("Unreviewed project facts were read during Gmail suggestion acceptance")
+    monkeypatch.setattr(WorkDependencies, "_identities_for_sources", unexpected_discovery)
+    assert cwi_client.post(f"/api/gmail/suggestions/{item['id']}/confirm").is_success
+    action = db_session.query(core_models.ActionItem).one()
+    assert action.dependency_manifest["facts"] == []
+    assert cwi_client.delete(f"/api/gmail/suggestions/{item['id']}").status_code == 204
+    context = cwi_client.get(f"/api/workspace/actions/{action.id}/context").json()
+    assert context["dependency_stale"] is False and not context["email_id"]
+    assert context["origins"][0]["path"] == f"/workspace/sources?item=email:{item['email_message_record_id']}"
+    assert cwi_client.delete(f"/api/gmail/messages/{item['email_message_record_id']}").is_success
+    removed = cwi_client.get(f"/api/workspace/actions/{action.id}/context").json()
+    assert removed["dependency_stale"] is True and removed["dependency_review"] is None
+    assert removed["origins"][0]["path"] is None
+
+
+def test_gmail_action_rejects_changed_or_rejected_evidence(cwi_client, seeded_user, db_session):
+    from uuid import UUID
+    _login(cwi_client, seeded_user)
+    connection_id = _connect_gmail(cwi_client)
+    assert cwi_client.post(f"/api/gmail/{connection_id}/sync-now").is_success
+    item = cwi_client.get("/api/gmail/suggestions").json()[0]
+    source = db_session.get(core_models.SourceItem, UUID(item["source_item_id"]))
+    source.content = "Replaced with unrelated content"
+    db_session.flush()
+    url = f"/api/gmail/suggestions/{item['id']}"
+    refused = cwi_client.post(url + "/confirm")
+    assert refused.status_code == 409 and "evidence changed" in refused.text
+    assert cwi_client.post(url + "/reject").is_success
+    assert cwi_client.patch(url, json={"title": "Rewritten after rejection"}).status_code == 409
+    assert cwi_client.post(url + "/confirm").status_code == 409
+    assert db_session.query(core_models.ActionItem).count() == 0
 
 
 def test_sender_signal_marking(

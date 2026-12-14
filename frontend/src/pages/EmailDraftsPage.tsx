@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 // EmailDraftsPage: the AI-assisted Gmail draft workspace (M6.6, Requirement 32).
 //
 // Responsibilities:
@@ -18,7 +18,7 @@ import { Link, useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { peekCache } from "@/api/cache";
 import { useQueryRefresh } from "@/hooks/useQueryRefresh";
-import { ApiError, emailDraftsApi, integrationsApi } from "@/api";
+import { ApiError, getErrorMessage, emailDraftsApi, integrationsApi } from "@/api";
 import type {
   EmailDraft,
   EmailDraftStatus,
@@ -49,6 +49,7 @@ const STATUS_STYLES: Record<EmailDraftStatus, string> = {
 
 function describeError(err: unknown, fallback: string): string {
   if (err instanceof ApiError) {
+    if (err.status === 409 || err.status === 502) return getErrorMessage(err);
     if (err.status === 401) return "Your session expired. Please sign in again.";
     if (err.status === 403)
       return "Gmail compose access is required. Grant the gmail.compose scope from Integrations first.";
@@ -133,10 +134,12 @@ interface DraftDetailProps {
   recipientError: string | null;
   onEdit: (draft: EmailDraft, subject: string, bodyText: string) => void;
   onSaveRecipients: (draft: EmailDraft, recipients: string[]) => void;
+  onRegenerate?: (draft: EmailDraft) => void;
   onApprove: (draft: EmailDraft) => void;
   onReject: (draft: EmailDraft) => void;
   onCreateGmailDraft: (draft: EmailDraft) => void;
   onSend: (draft: EmailDraft) => void;
+  onReconcile?: (draft: EmailDraft) => void;
   onDelete: (draft: EmailDraft) => void;
 }
 
@@ -148,9 +151,11 @@ export function DraftDetail({
   onEdit,
   onSaveRecipients,
   onApprove,
+  onRegenerate,
   onReject,
   onCreateGmailDraft,
   onSend,
+  onReconcile,
   onDelete,
 }: DraftDetailProps) {
   const [subject, setSubject] = useState(draft.subject);
@@ -162,37 +167,39 @@ export function DraftDetail({
   // A distinct, explicit send-confirmation gate separate from approving content.
   const [confirmingSend, setConfirmingSend] = useState(false);
 
-  // Reset local editor + confirm gate when a different draft is selected.
+  const [editingToken, setEditingToken] = useState<string | null>(null);
+  const recipients = draft.to_recipients.join(", ");
+  const stale = draft.dependency_stale === true;
+  const changedWhileEditing = editingToken !== null && editingToken !== draft.review_token;
+  function beginEdit() {
+    if (editingToken === null) setEditingToken(draft.review_token ?? null);
+  }
+  function reloadEditor() {
+    setSubject(draft.subject); setBodyText(draft.body_text); setRecipientInput(recipients);
+    setEditingToken(null); setConfirmingSend(false);
+  }
   useEffect(() => {
-    setSubject(draft.subject);
-    setBodyText(draft.body_text);
-    setConfirmingSend(false);
-  }, [draft.id, draft.subject, draft.body_text]);
-
-  // Keep the recipient editor in sync with the persisted recipients (e.g. after
-  // a successful save or when a different draft is selected).
+    if (changedWhileEditing) return;
+    setSubject(draft.subject); setBodyText(draft.body_text);
+  }, [draft.subject, draft.body_text, changedWhileEditing]);
   useEffect(() => {
-    setRecipientInput(draft.to_recipients.join(", "));
-  }, [draft.id, draft.to_recipients]);
-
-  const editable =
-    draft.status === "AI_SUGGESTED" || draft.status === "USER_APPROVED" ||
-    draft.status === "GMAIL_DRAFT_CREATED";
-  // Recipients can be set until the draft is in-flight/terminal (matches the
-  // backend edit guard).
-  const recipientEditable =
-    draft.status === "AI_SUGGESTED" ||
-    draft.status === "USER_APPROVED" ||
-    draft.status === "GMAIL_DRAFT_CREATED";
-  const canApprove = draft.status === "AI_SUGGESTED";
+    if (!changedWhileEditing) setRecipientInput(recipients);
+  }, [recipients, changedWhileEditing]);
+  // A successful save can advance the token with our exact edits already persisted.
+  useEffect(() => {
+    if (subject === draft.subject && bodyText === draft.body_text && recipientInput === recipients) setEditingToken(null);
+  }, [subject, bodyText, recipientInput, draft.subject, draft.body_text, recipients]);
+  const editable = !draft.pending_operation && !stale && !changedWhileEditing && ["AI_SUGGESTED", "USER_APPROVED", "GMAIL_DRAFT_CREATED"].includes(draft.status);
+  const recipientEditable = editable;
+  const canApprove = editable && (draft.status === "AI_SUGGESTED" || draft.approval_required);
   const canReject =
     draft.status === "AI_SUGGESTED" ||
     draft.status === "USER_APPROVED" ||
     draft.status === "GMAIL_DRAFT_CREATED";
-  const canCreateGmailDraft = draft.status === "USER_APPROVED";
+  const canCreateGmailDraft = editable && !draft.approval_required && draft.status === "USER_APPROVED";
   // Sending stays blocked until a valid recipient is set (no valid recipient →
   // no send), keeping the "confirm before sending" guard intact.
-  const canSend =
+  const canSend = editable && !draft.approval_required &&
     (draft.status === "USER_APPROVED" ||
       draft.status === "GMAIL_DRAFT_CREATED") &&
     draft.to_recipients.length > 0;
@@ -201,17 +208,32 @@ export function DraftDetail({
   const hasUnsavedChanges = dirty || recipientDirty;
   useEffect(() => {
     setConfirmingSend(false);
-  }, [subject, bodyText, recipientInput, draft.status]);
+  }, [subject, bodyText, recipientInput, draft.status, draft.review_token, stale]);
   // Show "Open in Gmail" once a real Gmail draft exists for this record.
   const gmailDraftUrl = draft.gmail_draft_id ? GMAIL_DRAFTS_URL : null;
 
   return (
     <div className="space-y-5">
+      {draft.pending_operation && <div role="status" className="space-y-2 rounded-lg bg-amber-50 p-3 text-sm">
+        <p>Gmail has not confirmed the {draft.pending_operation.toLowerCase()} result. Check the connected account before continuing.</p>
+        {onReconcile && <button type="button" disabled={busy} className="font-medium underline"
+          onClick={() => onReconcile(draft)}>Check Gmail outcome</button>}
+      </div>}
+      {draft.approval_required && !draft.pending_operation && <p className="text-sm text-amber-700">Review and approve the current recipients, subject and message before continuing.</p>}
+      {stale && <div role="alert" className="space-y-2 rounded-lg bg-amber-50 p-3 text-sm">
+        <p>The evidence for this email has changed. Review a new local draft before sending or creating a Gmail draft.</p>
+        {onRegenerate && !["SENT", "SENDING", "REJECTED"].includes(draft.status) &&
+          <button type="button" disabled={busy} className="font-medium underline" onClick={() => onRegenerate(draft)}>Prepare new draft</button>}
+      </div>}
+      {changedWhileEditing && !stale && <div role="alert" className="space-y-2 rounded-lg bg-amber-50 p-3 text-sm">
+        <p>This draft changed while you were editing. Your typed text is still shown below.</p>
+        <button type="button" onClick={reloadEditor} className="font-medium underline">Load latest draft</button>
+      </div>}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={draft.status} />
-            <span className="text-xs text-slate-400">
+            <span className="min-w-0 break-words text-xs text-slate-400">
               {draft.tone} · {draft.purpose || "general"}
             </span>
           </div>
@@ -246,9 +268,9 @@ export function DraftDetail({
             type="text"
             value={recipientInput}
             disabled={!recipientEditable || busy}
-            onChange={(event) => setRecipientInput(event.target.value)}
+            onChange={(event) => { beginEdit(); setRecipientInput(event.target.value); }}
             placeholder="name@example.com"
-            className="min-w-[240px] flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none disabled:bg-slate-50"
+            className="min-w-0 basis-60 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none disabled:bg-slate-50"
           />
           {recipientEditable ? (
             <button
@@ -298,7 +320,7 @@ export function DraftDetail({
             type="text"
             value={subject}
             disabled={!editable || busy}
-            onChange={(event) => setSubject(event.target.value)}
+            onChange={(event) => { beginEdit(); setSubject(event.target.value); }}
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none disabled:bg-slate-50"
           />
         </label>
@@ -309,7 +331,7 @@ export function DraftDetail({
           <textarea
             value={bodyText}
             disabled={!editable || busy}
-            onChange={(event) => setBodyText(event.target.value)}
+            onChange={(event) => { beginEdit(); setBodyText(event.target.value); }}
             rows={10}
             className="mt-1 w-full resize-y rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none disabled:bg-slate-50"
           />
@@ -336,7 +358,7 @@ export function DraftDetail({
       </div>
 
       {actionError ? <ErrorState message={actionError} variant="alert" /> : null}
-      {hasUnsavedChanges ? <p className="text-sm text-amber-700">Save your changes before approving or sending.</p> : null}
+      {hasUnsavedChanges ? <p className="text-sm text-amber-700">{recipientDirty ? "Click Save recipient to apply the address." : ""} {dirty ? "Click Save edits to apply the subject and body." : ""}</p> : null}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4">
         <button
@@ -357,7 +379,7 @@ export function DraftDetail({
         </button>
         <button
           type="button"
-          disabled={!canReject || busy}
+          disabled={!canReject || busy || !!draft.pending_operation}
           onClick={() => onReject(draft)}
           className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -365,7 +387,7 @@ export function DraftDetail({
         </button>
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !!draft.pending_operation}
           onClick={() => onDelete(draft)}
           className="rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -417,6 +439,7 @@ export function DraftDetail({
 
 export default function EmailDraftsPage() {
   const { draftId } = useParams();
+  const navigate = useNavigate();
   const [drafts, setDrafts] = useState<EmailDraft[]>(() => peekCache<EmailDraft[]>("/email-drafts") ?? []);
   const [connections, setConnections] = useState<IntegrationConnection[]>(() => peekCache<IntegrationConnection[]>("/integrations") ?? []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -480,6 +503,11 @@ export default function EmailDraftsPage() {
     }
   }, [connectionId, gmailConnections]);
 
+  const selectDraft = useCallback((id: string) => {
+    setSelectedId(id);
+    if (draftId && draftId !== id) navigate(`/email-drafts/${id}`);
+  }, [draftId, navigate]);
+
   const upsertDraft = useCallback((updated: EmailDraft) => {
     setDrafts((prev) => {
       const exists = prev.some((d) => d.id === updated.id);
@@ -487,8 +515,14 @@ export default function EmailDraftsPage() {
         ? prev.map((d) => (d.id === updated.id ? updated : d))
         : [updated, ...prev];
     });
-    setSelectedId(updated.id);
-  }, []);
+    selectDraft(updated.id);
+  }, [selectDraft]);
+
+  const refreshConflict = useCallback(async (err: unknown, id: string | null) => {
+    if (id && err instanceof ApiError && (err.status === 409 || err.status === 502)) {
+      try { upsertDraft(await emailDraftsApi.get(id)); } catch { /* Keep the original conflict visible. */ }
+    }
+  }, [upsertDraft]);
 
   const runAction = useCallback(
     async (fn: () => Promise<EmailDraft>, fallback: string) => {
@@ -499,11 +533,12 @@ export default function EmailDraftsPage() {
         upsertDraft(await fn());
       } catch (err) {
         setActionError(describeError(err, fallback));
+        await refreshConflict(err, selectedId);
       } finally {
         setBusy(false);
       }
     },
-    [busy, upsertDraft],
+    [busy, upsertDraft, selectedId, refreshConflict],
   );
 
   // Saving recipients surfaces the backend's 422 validation message inline
@@ -516,15 +551,16 @@ export default function EmailDraftsPage() {
       setActionError(null);
       try {
         upsertDraft(
-          await emailDraftsApi.edit(draft.id, { to_recipients: recipients }),
+          await emailDraftsApi.edit(draft.id, { to_recipients: recipients, expected_review_token: draft.review_token ?? undefined }),
         );
       } catch (err) {
         setRecipientError(recipientErrorMessage(err));
+        await refreshConflict(err, draft.id);
       } finally {
         setBusy(false);
       }
     },
-    [busy, upsertDraft],
+    [busy, upsertDraft, refreshConflict],
   );
 
   // Clear a stale recipient error when a different draft is selected.
@@ -543,6 +579,7 @@ export default function EmailDraftsPage() {
       setActionError(null);
       try {
         await emailDraftsApi.remove(draft.id);
+        if (draftId === draft.id) navigate("/email-drafts", { replace: true });
         setDrafts((prev) => {
           const next = prev.filter((d) => d.id !== draft.id);
           setSelectedId((current) =>
@@ -556,7 +593,7 @@ export default function EmailDraftsPage() {
         setBusy(false);
       }
     },
-    [busy],
+    [busy, draftId, navigate],
   );
 
   const requestDraft = useCallback(async () => {
@@ -668,13 +705,13 @@ export default function EmailDraftsPage() {
           description="Request an AI draft above to get started."
         />
       ) : (
-        <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-[320px_1fr]">
+        <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
           <aside className="space-y-2">
             {drafts.map((draft) => (
               <button
                 key={draft.id}
                 type="button"
-                onClick={() => setSelectedId(draft.id)}
+                onClick={() => selectDraft(draft.id)}
                 className={`w-full rounded-lg border px-3 py-2 text-left transition ${
                   draft.id === selectedId
                     ? "border-brand-400 bg-brand-50"
@@ -696,7 +733,7 @@ export default function EmailDraftsPage() {
 
           <section className="rounded-lg border border-slate-200 bg-white p-5">
             {selected ? (
-              <DraftDetail
+              <DraftDetail key={selected.id}
                 draft={selected}
                 busy={busy}
                 actionError={actionError}
@@ -706,6 +743,7 @@ export default function EmailDraftsPage() {
                     () =>
                       emailDraftsApi.edit(draft.id, {
                         subject,
+                        expected_review_token: draft.review_token ?? undefined,
                         body_text: bodyText,
                       }),
                     "Could not save edits",
@@ -714,9 +752,10 @@ export default function EmailDraftsPage() {
                 onSaveRecipients={(draft, recipients) =>
                   void saveRecipients(draft, recipients)
                 }
+                onRegenerate={draft => void runAction(() => emailDraftsApi.regenerate(draft.id), "Could not prepare a new draft")}
                 onApprove={(draft) =>
                   void runAction(
-                    () => emailDraftsApi.approve(draft.id),
+                    () => emailDraftsApi.approve(draft.id, draft.review_token),
                     "Could not approve the draft",
                   )
                 }
@@ -728,14 +767,20 @@ export default function EmailDraftsPage() {
                 }
                 onCreateGmailDraft={(draft) =>
                   void runAction(
-                    () => emailDraftsApi.createGmailDraft(draft.id),
+                    () => emailDraftsApi.createGmailDraft(draft.id, draft.review_token),
                     "Could not create the Gmail draft",
                   )
                 }
                 onSend={(draft) =>
                   void runAction(
-                    () => emailDraftsApi.send(draft.id, true),
+                    () => emailDraftsApi.send(draft.id, true, draft.review_token),
                     "Could not send the email",
+                  )
+                }
+                onReconcile={(draft) =>
+                  void runAction(
+                    () => emailDraftsApi.reconcile(draft.id),
+                    "Could not check Gmail",
                   )
                 }
                 onDelete={(draft) => void deleteDraft(draft)}

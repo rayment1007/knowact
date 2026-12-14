@@ -111,6 +111,18 @@ def test_daily_brief_requires_authentication(client: TestClient) -> None:
     assert resp.status_code == 401
 
 
+def test_saved_brief_read_returns_original_output_with_context_state(client, seeded_user):
+    _login(client, seeded_user["email"], seeded_user["password"])
+    generated = client.get("/api/brief/daily").json()
+    saved = client.get(f"/api/brief/{generated['id']}")
+    assert saved.status_code == 200
+    content = saved.json()["content"]
+    assert content["headline"] == generated["content"]["headline"]
+    assert content["context_state"]["stale"] is False
+    client.cookies.clear()
+    assert client.get(f"/api/brief/{generated['id']}").status_code == 401
+
+
 # ---------------------------------------------------------------------------
 # Business entities (create / list)
 # ---------------------------------------------------------------------------

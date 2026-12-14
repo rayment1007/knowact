@@ -6,7 +6,7 @@
 // stored) on both same-origin (Vite proxy) and cross-origin calls. Client
 // JavaScript never reads or handles the token directly.
 
-import { cachedGet, canCache, cacheSession, clearApiCache, invalidateApiCache, mutationDependencies } from "./cache";
+import { cachedGet, canCache, cacheSession, clearApiCache, invalidateApiCache, mutationDependencies, sourceRemoved } from "./cache";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -88,6 +88,10 @@ async function requestJson<T>(path: string, options: RequestOptions): Promise<T>
       clearApiCache();
       unauthorizedHandler?.();
     }
+    if (session === cacheSession() && response.status === 503 && options.method === "DELETE"
+        && /^\/(privacy\/)?documents\//.test(path) && data?.detail?.code === "DOCUMENT_REMOVAL_PENDING") {
+      sourceRemoved(path);
+    }
     // Sync/processing endpoints can persist their failure status.
     if (session === cacheSession() && /\/(sync-now|initial-sync|process)$/.test(path)) invalidateApiCache(mutationDependencies(path, options.method));
     throw new ApiError(
@@ -98,7 +102,11 @@ async function requestJson<T>(path: string, options: RequestOptions): Promise<T>
   }
 
   if (session === cacheSession() && !["GET", "HEAD"].includes(options.method ?? "GET")) {
-    invalidateApiCache(mutationDependencies(path, options.method));
+    if (options.method === "DELETE" && /^\/(privacy\/(sources\/|documents\/|email-data$)|source-items\/|documents\/|gmail\/messages\/|calendar\/sources\/)/.test(path)) {
+      sourceRemoved(path);
+    } else {
+      invalidateApiCache(mutationDependencies(path, options.method));
+    }
   }
   return data as T;
 }

@@ -149,6 +149,7 @@ def test_email_send_idempotency(
     )
 
     sent_ids: list[str | None] = []
+    service.approve_draft(org_id, user_id, draft_id, expected_review_token=service.view(draft).review_token)
     for _ in range(attempts):
         result = service.send_draft(org_id, user_id, draft_id, confirm=True)
         sent_ids.append(result.gmail_sent_message_id)

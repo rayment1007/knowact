@@ -476,7 +476,7 @@ def test_same_org_user_cannot_access_another_users_calendar_link(
     assert fake_calendar.delete_calls == 0
 
 
-def test_failed_calendar_cancellation_retries_delete_not_update(
+def test_uncertain_calendar_cancellation_reconciles_without_second_write(
     isolated_client: TestClient,
     seeded_user: dict[str, Any],
     db_session: Any,
@@ -504,6 +504,10 @@ def test_failed_calendar_cancellation_retries_delete_not_update(
     )
     _login(isolated_client, owner, seeded_user["password"])
 
+    fake_calendar.events[link.google_calendar_id, link.google_event_id] = {
+        "id": link.google_event_id, "etag": '"1"', "summary": "Existing event",
+        "start": {"date": "2030-01-01"}, "end": {"date": "2030-01-02"},
+    }
     delete_attempts = 0
     real_delete = fake_calendar.delete_event
 
@@ -511,29 +515,31 @@ def test_failed_calendar_cancellation_retries_delete_not_update(
         nonlocal delete_attempts
         delete_attempts += 1
         if delete_attempts == 1:
-            raise CalendarClientError("Simulated ambiguous delete failure.")
+            real_delete(**kwargs)
+            raise CalendarClientError("Simulated lost response.", uncertain=True)
         real_delete(**kwargs)
 
     monkeypatch.setattr(fake_calendar, "delete_event", fail_first_delete)
 
-    failed = isolated_client.post(f"/api/calendar/links/{link.id}/cancel")
+    preview = isolated_client.post(f"/api/calendar/links/{link.id}/preview-delete").json()
+    failed = isolated_client.post(f"/api/calendar/links/{link.id}/cancel", json={"expected_review_token": preview["review_token"]})
     assert failed.status_code == 200
     assert failed.json()["sync_status"] == "CANCEL_PENDING"
-    assert "cancellation was not confirmed" in failed.json()["last_error"]
+    assert "Outcome unknown" in failed.json()["last_error"]
     assert delete_attempts == 1
     assert fake_calendar.update_calls == 0
 
     retried = isolated_client.post(f"/api/calendar/links/{link.id}/retry")
     assert retried.status_code == 200
     assert retried.json()["sync_status"] == "CANCELLED"
-    assert delete_attempts == 2
+    assert delete_attempts == 1
     assert fake_calendar.update_calls == 0
 
     # Once cancelled, retry is locally idempotent and creates no second audit.
     again = isolated_client.post(f"/api/calendar/links/{link.id}/retry")
     assert again.status_code == 200
     assert again.json()["sync_status"] == "CANCELLED"
-    assert delete_attempts == 2
+    assert delete_attempts == 1
     audits = (
         db_session.query(core_models.AuditLog)
         .filter(core_models.AuditLog.action_type == "CANCEL_CALENDAR_EVENT")

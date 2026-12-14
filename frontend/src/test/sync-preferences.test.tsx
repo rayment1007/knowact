@@ -6,7 +6,7 @@ import { clearApiCache } from "@/api/cache";
 afterEach(() => { cleanup(); clearApiCache(); vi.unstubAllGlobals(); });
 
 it("saves the chosen window, keeps it on return, and never syncs just for saving", async () => {
-  let saved = { email_days: 7, calendar_past_days: 7, calendar_future_days: 90 };
+  let saved = { email_days: 14, calendar_past_days: 7, calendar_future_days: 90 };
   const fetcher = vi.fn(async (path: string, options: RequestInit = {}) => {
     if (options.method === "PUT") saved = JSON.parse(options.body as string);
     return new Response(JSON.stringify(path.endsWith("sync-exclusions") ? { count: 0 } : saved), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -14,7 +14,7 @@ it("saves the chosen window, keeps it on return, and never syncs just for saving
   vi.stubGlobal("fetch", fetcher);
   const view = render(<SyncPreferences />);
   await waitFor(() => expect(screen.getByRole("button", { name: "Save sync range" })).toBeEnabled());
-  expect(screen.getByLabelText("Email: past days")).toHaveValue(7);
+  expect(screen.getByLabelText("Email: past days")).toHaveValue(14);
   fireEvent.change(screen.getByLabelText("Email: past days"), { target: { value: "30" } });
   fireEvent.click(screen.getByRole("button", { name: "Save sync range" }));
   expect(await screen.findByText("Saved. Your next sync will use this range.")).toBeInTheDocument();

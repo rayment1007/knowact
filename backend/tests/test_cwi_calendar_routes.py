@@ -155,6 +155,12 @@ def test_list_writable_calendars(
 # ---------------------------------------------------------------------------
 
 
+def reviewed(client, preview_url, payload=None):
+    preview = client.post(preview_url, json=payload or {})
+    assert preview.status_code == 200, preview.text
+    return {**(payload or {}), "expected_review_token": preview.json()["review_token"]}
+
+
 def test_add_confirmed_action_creates_link_and_audit(
     cwi_client: TestClient, seeded_user: dict[str, Any], db_session: Any
 ) -> None:
@@ -164,7 +170,7 @@ def test_add_confirmed_action_creates_link_and_audit(
 
     payload = {"connection_id": connection_id, "google_calendar_id": "primary", "all_day": True, "all_day_date": "2026-10-09"}
     resp = cwi_client.post(
-        f"/api/actions/{action.id}/add-to-calendar", json=payload
+        f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload)
     )
     assert resp.status_code == 200
     body = resp.json()
@@ -195,7 +201,7 @@ def test_add_confirmed_action_is_idempotent(
 
     payload = {"connection_id": connection_id, "google_calendar_id": "primary", "all_day": True, "all_day_date": "2026-10-09"}
     first = cwi_client.post(
-        f"/api/actions/{action.id}/add-to-calendar", json=payload
+        f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload)
     )
     second = cwi_client.post(
         f"/api/actions/{action.id}/add-to-calendar", json=payload
@@ -254,17 +260,17 @@ def test_update_and_cancel_event(
 
     payload = {"connection_id": connection_id, "google_calendar_id": "primary", "all_day": True, "all_day_date": "2026-10-09"}
     link_id = cwi_client.post(
-        f"/api/actions/{action.id}/add-to-calendar", json=payload
+        f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload)
     ).json()["id"]
 
     updated = cwi_client.patch(
         f"/api/calendar/links/{link_id}",
-        json={"summary": "Rescheduled follow up"},
+        json=reviewed(cwi_client, f"/api/calendar/links/{link_id}/preview-update", {"summary": "Rescheduled follow up"}),
     )
     assert updated.status_code == 200
     assert updated.json()["sync_status"] == "SYNCED"
 
-    cancelled = cwi_client.post(f"/api/calendar/links/{link_id}/cancel")
+    cancelled = cwi_client.post(f"/api/calendar/links/{link_id}/cancel", json=reviewed(cwi_client, f"/api/calendar/links/{link_id}/preview-delete"))
     assert cancelled.status_code == 200
     assert cancelled.json()["sync_status"] == "CANCELLED"
 
@@ -291,7 +297,7 @@ def test_retry_after_failed_create(
     fake_calendar.fail_next_create = True
     payload = {"connection_id": connection_id, "google_calendar_id": "primary", "all_day": True, "all_day_date": "2026-10-09"}
     failed = cwi_client.post(
-        f"/api/actions/{action.id}/add-to-calendar", json=payload
+        f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload)
     )
     assert failed.status_code == 200
     assert failed.json()["sync_status"] == "FAILED"
@@ -307,7 +313,8 @@ def test_retry_after_failed_create(
     )
 
     # Retry now succeeds and records exactly one audit row.
-    retried = cwi_client.post(f"/api/calendar/links/{link_id}/retry")
+    assert cwi_client.post(f"/api/calendar/links/{link_id}/retry").status_code == 409
+    retried = cwi_client.post(f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload))
     assert retried.status_code == 200
     assert retried.json()["sync_status"] == "SYNCED"
     assert retried.json()["google_event_id"]
@@ -336,7 +343,7 @@ def test_daily_brief_block_no_sensitive_content(
         "deep_link": "https://app.example.com/dashboard",
         "label": "Daily Brief",
     }
-    first = cwi_client.post("/api/calendar/daily-brief-block", json=payload)
+    first = cwi_client.post("/api/calendar/daily-brief-block", json=reviewed(cwi_client, "/api/calendar/daily-brief-block/calendar-preview", payload))
     assert first.status_code == 200
     assert first.json()["sync_status"] == "SYNCED"
     assert first.json()["action_item_id"] is None
@@ -367,7 +374,7 @@ def test_cross_org_link_returns_404(
     action = _make_action(db_session, seeded_user["organization"].id, seeded_user["user"].id)
     payload = {"connection_id": connection_id, "google_calendar_id": "primary", "all_day": True, "all_day_date": "2026-10-09"}
     link_id = cwi_client.post(
-        f"/api/actions/{action.id}/add-to-calendar", json=payload
+        f"/api/actions/{action.id}/add-to-calendar", json=reviewed(cwi_client, f"/api/actions/{action.id}/calendar-preview", payload)
     ).json()["id"]
 
     # A second org/user.

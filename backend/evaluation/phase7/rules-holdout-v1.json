@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "rule_version": "project-fact-comparison-v11",
+  "corpus": "holdout-v1.jsonl",
+  "corpus_sha256": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be",
+  "code_lock_sha256": "f5b02de3aeb5082d7d73fc031835f81899e6d25f34426ecc5557ed6bf253237c",
+  "case_kinds": {
+    "comparison": 50,
+    "no_fact": 2,
+    "invalid": 2,
+    "failure": 1
+  },
+  "rule_path": "FactResolutionService.assess",
+  "environment": {
+    "python": "3.13.7",
+    "os": "Windows-11-10.0.26200-SP0",
+    "sqlalchemy": "2.0.36",
+    "sqlite": "3.50.4"
+  },
+  "provider_requests": 0,
+  "provider_cost_usd": 0,
+  "retries": 0,
+  "measured_wall_ms": 297.883,
+  "timing_scope": "One independent warmup. Nearest-rank quantiles of assess only, including SQL reads. Excludes fixture construction and review.",
+  "assumptions": "Resolved candidate and evidence are supplied. Verified distinct identity or project has no accepted head. One accepted evidence timestamp per existing head. No other pending candidate or prior alias. Each case rolls back.",
+  "case_count": 50,
+  "confusion_gold_rows_prediction_columns": {
+    "NEW": {
+      "NEW": 5,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 5,
+      "ABSTAIN": 0
+    },
+    "SAME": {
+      "NEW": 0,
+      "SAME": 6,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 4,
+      "ABSTAIN": 0
+    },
+    "REVISION": {
+      "NEW": 0,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 10,
+      "ABSTAIN": 0
+    },
+    "CONFLICT": {
+      "NEW": 0,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 5,
+      "UNCLEAR": 5,
+      "ABSTAIN": 0
+    },
+    "UNCLEAR": {
+      "NEW": 0,
+      "SAME": 0,
+      "REVISION": 0,
+      "CONFLICT": 0,
+      "UNCLEAR": 10,
+      "ABSTAIN": 0
+    }
+  },
+  "per_class": {
+    "NEW": {
+      "support": 10,
+      "predicted": 5,
+      "tp": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.666667
+    },
+    "SAME": {
+      "support": 10,
+      "predicted": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75
+    },
+    "REVISION": {
+      "support": 10,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 10,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0.0
+    },
+    "CONFLICT": {
+      "support": 10,
+      "predicted": 5,
+      "tp": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.666667
+    },
+    "UNCLEAR": {
+      "support": 10,
+      "predicted": 34,
+      "tp": 10,
+      "fp": 24,
+      "fn": 0,
+      "precision": 0.294118,
+      "recall": 1.0,
+      "f1": 0.454545
+    }
+  },
+  "macro_f1": 0.507576,
+  "target_macro_f1": 0.8,
+  "macro_f1_pass": false,
+  "abstained": 0,
+  "predicted_unclear": 34,
+  "gold_unclear": 10,
+  "prediction_coverage": 1.0,
+  "decisive_coverage": 0.32,
+  "reported_changed_existing_fact": {
+    "classes": [
+      "CONFLICT",
+      "REVISION"
+    ],
+    "false_changes": 0,
+    "missed_changes": 15
+  },
+  "asserted_replacement": {
+    "classes": [
+      "REVISION"
+    ],
+    "false_changes": 0,
+    "missed_changes": 10
+  },
+  "timing_ms": {
+    "sample_count": 50,
+    "p50": 0.9677,
+    "p95": 2.9906,
+    "p95_target": 100,
+    "p95_pass": true
+  },
+  "cases": [
+    {
+      "id": "hold-kestrel-bench-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 2.7099,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-kestrel-bench-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.2871,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-kestrel-bench-3",
+      "prediction": "UNCLEAR",
+      "reason": "AMBIGUOUS_SUBJECT_DATE_PAIRING",
+      "elapsed_ms": 1.4889,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-kestrel-bench-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_DATE",
+      "elapsed_ms": 3.9614,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-kestrel-bench-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.53,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-linen-night-shift-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 6.1973,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-linen-night-shift-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.0791,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-linen-night-shift-3",
+      "prediction": "UNCLEAR",
+      "reason": "SUBJECT_DATE_NOT_LOCALLY_SUPPORTED",
+      "elapsed_ms": 1.9938,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-linen-night-shift-4",
+      "prediction": "UNCLEAR",
+      "reason": "SOURCE_CHRONOLOGY_UNKNOWN",
+      "elapsed_ms": 2.2556,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-linen-night-shift-5",
+      "prediction": "UNCLEAR",
+      "reason": "NON_ASSERTIVE_STATEMENT",
+      "elapsed_ms": 0.5744,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-moss-ferry-1",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.9855,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-moss-ferry-2",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4986,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-moss-ferry-3",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.9755,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-moss-ferry-4",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 1.6394,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-moss-ferry-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.5417,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-navy-audio-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.55,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-navy-audio-2",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.553,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-navy-audio-3",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.9677,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-navy-audio-4",
+      "prediction": "UNCLEAR",
+      "reason": "DEADLINE_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.9345,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-navy-audio-5",
+      "prediction": "UNCLEAR",
+      "reason": "NON_ASSERTIVE_STATEMENT",
+      "elapsed_ms": 0.6856,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-opal-stair-survey-1",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4409,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-opal-stair-survey-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.0244,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-opal-stair-survey-3",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.6405,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-opal-stair-survey-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_STATUS",
+      "elapsed_ms": 2.2312,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-opal-stair-survey-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.4761,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-pine-booklet-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 1.0782,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-pine-booklet-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.0097,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-pine-booklet-3",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.526,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-pine-booklet-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_STATUS",
+      "elapsed_ms": 1.3835,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-pine-booklet-5",
+      "prediction": "UNCLEAR",
+      "reason": "STATUS_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.3701,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-quill-proofing-1",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.6511,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-quill-proofing-2",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4173,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-quill-proofing-3",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4368,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-quill-proofing-4",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.438,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-quill-proofing-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 0.3092,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-reed-locker-1",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4394,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-reed-locker-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 1.2145,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-reed-locker-3",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.6191,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-reed-locker-4",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.5032,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-reed-locker-5",
+      "prediction": "UNCLEAR",
+      "reason": "DECISION_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4683,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-sable-rig-1",
+      "prediction": "NEW",
+      "reason": "NO_CURRENT_VERSION",
+      "elapsed_ms": 2.1842,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-sable-rig-2",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.4075,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-sable-rig-3",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.9269,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-sable-rig-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_RESPONSIBILITY",
+      "elapsed_ms": 2.9906,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-sable-rig-5",
+      "prediction": "UNCLEAR",
+      "reason": "IDENTITY_UNVERIFIED",
+      "elapsed_ms": 1.5726,
+      "gold": "UNCLEAR"
+    },
+    {
+      "id": "hold-teal-catalogue-1",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 1.05,
+      "gold": "NEW"
+    },
+    {
+      "id": "hold-teal-catalogue-2",
+      "prediction": "SAME",
+      "reason": "NORMALIZED_VALUE_EQUAL",
+      "elapsed_ms": 2.4787,
+      "gold": "SAME"
+    },
+    {
+      "id": "hold-teal-catalogue-3",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 1.1059,
+      "gold": "REVISION"
+    },
+    {
+      "id": "hold-teal-catalogue-4",
+      "prediction": "CONFLICT",
+      "reason": "INCOMPATIBLE_ASSERTED_RESPONSIBILITY",
+      "elapsed_ms": 2.5455,
+      "gold": "CONFLICT"
+    },
+    {
+      "id": "hold-teal-catalogue-5",
+      "prediction": "UNCLEAR",
+      "reason": "RESPONSIBLE_PERSON_STATEMENT_NOT_SUPPORTED",
+      "elapsed_ms": 0.693,
+      "gold": "UNCLEAR"
+    }
+  ]
+}

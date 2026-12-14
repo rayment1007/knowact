@@ -36,7 +36,7 @@ const SERVICES: { service: IntegrationService; label: string; blurb: string }[] 
     {
       service: "GMAIL",
       label: "Gmail",
-      blurb: "Import and triage email into your workspace (read-only).",
+      blurb: "Read email and create reviewed drafts in Gmail. Sending requires separate confirmation.",
     },
     {
       service: "GOOGLE_CALENDAR",

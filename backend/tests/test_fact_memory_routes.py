@@ -35,25 +35,67 @@ def _graph(db, user, label):
     return project, identity, proposal, version
 
 
-def test_fact_routes_disabled_by_default_and_always_in_production(facts_client):
-    for settings in [Settings(_env_file=None), Settings(_env_file=None, mode="PRODUCTION", fact_memory_enabled=True)]:
-        facts_client.app.dependency_overrides[get_settings] = lambda: settings
-        assert facts_client.get("/api/dev/fact-memory/proposals").status_code == 404
-        assert facts_client.post(f"/api/dev/fact-memory/proposals/{uuid4()}/review", json={}).status_code == 404
+@pytest.mark.parametrize(
+    "mode,development_enabled,production_enabled",
+    [
+        ("DEVELOPMENT", False, False),
+        ("DEVELOPMENT", False, True),
+        ("PRODUCTION", True, False),
+    ],
+)
+def test_fact_routes_are_disabled_without_the_matching_opt_in(
+    facts_client, mode, development_enabled, production_enabled
+):
+    settings = Settings(
+        _env_file=None, mode=mode, fact_memory_enabled=development_enabled,
+        production_fact_memory_enabled=production_enabled,
+    )
+    facts_client.app.dependency_overrides[get_settings] = lambda: settings
+    for prefix in ["/api/dev/fact-memory", "/api/fact-memory"]:
+        assert facts_client.get(prefix + "/proposals").status_code == 404
+        assert facts_client.post(f"{prefix}/proposals/{uuid4()}/review", json={}).status_code == 404
 
 
-def test_enabled_fact_routes_require_session(client):
-    client.app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, fact_memory_enabled=True)
-    assert client.get("/api/dev/fact-memory/proposals").status_code == 401
+def test_production_opt_in_leaves_development_alias_disabled(facts_client):
+    settings = Settings(
+        _env_file=None, mode="PRODUCTION",
+        fact_memory_enabled=True, production_fact_memory_enabled=True,
+    )
+    facts_client.app.dependency_overrides[get_settings] = lambda: settings
+    assert facts_client.get("/api/fact-memory/counts").status_code == 200
+    assert facts_client.get("/api/dev/fact-memory/counts").status_code == 404
+    assert facts_client.get("/api/dev/fact-memory/proposals").status_code == 404
+    assert facts_client.post(f"/api/dev/fact-memory/proposals/{uuid4()}/review", json={}).status_code == 404
 
 
-def test_fact_reads_are_owner_scoped_and_paginated(facts_client, db_session, seeded_user):
+@pytest.mark.parametrize(
+    "mode, flag, prefix",
+    [
+        ("DEVELOPMENT", "fact_memory_enabled", "/api/dev/fact-memory"),
+        ("PRODUCTION", "production_fact_memory_enabled", "/api/fact-memory"),
+    ],
+)
+def test_enabled_fact_routes_require_session(client, mode, flag, prefix):
+    settings = Settings(_env_file=None, mode=mode, **{flag: True})
+    client.app.dependency_overrides[get_settings] = lambda: settings
+    assert client.get(prefix + "/proposals").status_code == 401
+
+
+@pytest.mark.parametrize(
+    "mode, flag, prefix",
+    [
+        ("DEVELOPMENT", "fact_memory_enabled", "/api/dev/fact-memory"),
+        ("PRODUCTION", "production_fact_memory_enabled", "/api/fact-memory"),
+    ],
+)
+def test_fact_reads_are_owner_scoped_and_paginated(facts_client, db_session, seeded_user, mode, flag, prefix):
+    settings = Settings(_env_file=None, mode=mode, **{flag: True})
+    facts_client.app.dependency_overrides[get_settings] = lambda: settings
     user = seeded_user["user"]
     other = User(organization_id=user.organization_id, email="private-facts@example.com", full_name="Other", password_hash="unused", role="MEMBER")
     db_session.add(other); db_session.flush()
     _, own_identity, own_proposal, _ = _graph(db_session, user, "Own")
     _, identity, proposal, version = _graph(db_session, other, "Private")
-    prefix = "/api/dev/fact-memory"
     result = facts_client.get(prefix + "/proposals?limit=1").json()
     assert result["total"] == 1
     assert result["items"][0]["id"] == str(own_proposal.id)
@@ -98,8 +140,19 @@ def test_project_with_fact_history_cannot_be_deleted(facts_client, db_session, s
     assert db_session.get(BusinessEntity, project.id) is not None
 
 
-def test_edit_and_approve_routes_bind_reviewed_revision_and_are_idempotent(facts_client, db_session, seeded_user):
+@pytest.mark.parametrize(
+    "mode, flag, prefix",
+    [
+        ("DEVELOPMENT", "fact_memory_enabled", "/api/dev/fact-memory"),
+        ("PRODUCTION", "production_fact_memory_enabled", "/api/fact-memory"),
+    ],
+)
+def test_edit_and_approve_routes_bind_reviewed_revision_and_are_idempotent(
+    facts_client, db_session, seeded_user, mode, flag, prefix
+):
     from app.core.services.fact_memory_service import FactMemoryService
+    settings = Settings(_env_file=None, mode=mode, **{flag: True})
+    facts_client.app.dependency_overrides[get_settings] = lambda: settings
     user = seeded_user["user"]
     project = BusinessEntity(organization_id=user.organization_id, workspace_owner_id=user.id,
         entity_type="PROJECT", name="UAT")
@@ -110,25 +163,36 @@ def test_edit_and_approve_routes_bind_reviewed_revision_and_are_idempotent(facts
     service = FactMemoryService(db_session, owner_id=user.id, org_id=user.organization_id)
     proposal = service.propose(project_id=project.id, canonical_key="uat", source_kind="source", source_id=source.id,
         value_date="2026-09-17", excerpt=quote)
-    service.record_comparison(proposal.id, revision=1, expected_head_id=None, relationship="NEW")
-    prefix = f"/api/dev/fact-memory/proposals/{proposal.id}"
-    edited = facts_client.patch(prefix, json={"expected_revision": proposal.revision, "value_date": "2026-09-18",
+    # The old side of a replacement is not a supported current assertion.
+    # It may remain an unclear draft for the user to correct, never NEW.
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException):
+        service.record_comparison(proposal.id, revision=1, expected_head_id=None, relationship="NEW")
+    service.record_comparison(proposal.id, revision=1, expected_head_id=None, relationship="UNCLEAR")
+    proposal_endpoint = f"{prefix}/proposals/{proposal.id}"
+    queue = facts_client.get(prefix + "/memory?view=needs_review").json()["items"]
+    assert [item["id"] for item in queue] == [str(proposal.id)]
+    edited = facts_client.patch(proposal_endpoint, json={"expected_revision": proposal.revision, "value_date": "2026-09-18",
         "excerpt": quote, "request_key": "edit-reviewed-date"})
     assert edited.status_code == 200, edited.text
     assert edited.json()["decision"] == "EDIT"
-    detail = facts_client.get(prefix).json()
+    detail = facts_client.get(proposal_endpoint).json()
     assert detail["proposal"]["revision"] == 3
     assert detail["proposal"]["comparison_ready"] is False
     body = {"expected_revision": detail["proposal"]["revision"], "expected_head_id": None,
         "expected_source_fingerprint": detail["evidence"]["source"]["source_fingerprint"],
         "decision": "APPROVE", "request_key": "approve-reviewed-date"}
-    assert facts_client.post(prefix + "/review", json=body).status_code == 409
+    assert facts_client.post(proposal_endpoint + "/review", json=body).status_code == 409
     service.record_comparison(proposal.id, revision=proposal.revision, expected_head_id=None, relationship="NEW")
     body["expected_revision"] = proposal.revision
-    approved = facts_client.post(prefix + "/review", json=body)
+    approved = facts_client.post(proposal_endpoint + "/review", json=body)
     assert approved.status_code == 200, approved.text
-    retry = facts_client.post(prefix + "/review", json=body)
+    retry = facts_client.post(proposal_endpoint + "/review", json=body)
     assert retry.status_code == 200, retry.text
     assert retry.json()["id"] == approved.json()["id"]
-    assert facts_client.get(prefix).json()["current"]["value_json"]["date"] == "2026-09-18"
-    assert facts_client.get(prefix + "/reviews").json()["total"] == 2
+    assert facts_client.get(proposal_endpoint).json()["current"]["value_json"]["date"] == "2026-09-18"
+    assert facts_client.get(proposal_endpoint + "/reviews").json()["total"] == 2
+    identity_endpoint = f"{prefix}/identities/{proposal.identity_id}"
+    current = facts_client.get(identity_endpoint + "/current").json()["current"]
+    history = facts_client.get(identity_endpoint + "/history").json()["items"]
+    assert len(history) == 1 and history[0]["id"] == current["id"]

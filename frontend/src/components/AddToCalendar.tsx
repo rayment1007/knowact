@@ -16,13 +16,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  ApiError,
   calendarApi,
   getErrorMessage,
   integrationsApi,
 } from "@/api";
 import type {
   CalendarAddRequest,
+  CalendarPreview,
+  CalendarUpdateRequest,
   CalendarEventLink,
   CalendarSyncStatus,
   CalendarView,
@@ -70,14 +71,14 @@ function SyncStateBadge({ link, busy, onRetry }: SyncStateBadgeProps) {
       >
         <span aria-hidden>📅</span> Calendar: {humanizeStatus(link.sync_status)}
       </span>
-      {link.sync_status === "FAILED" ? (
+      {["PENDING", "UPDATE_PENDING", "CANCEL_PENDING"].includes(link.sync_status) ? (
         <button
           type="button"
           onClick={onRetry}
           disabled={busy}
           className="rounded border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? "Retrying…" : "Retry sync"}
+          {busy ? "Checking…" : "Check Google status"}
         </button>
       ) : null}
       {link.last_error ? (
@@ -85,6 +86,23 @@ function SyncStateBadge({ link, busy, onRetry }: SyncStateBadgeProps) {
       ) : null}
     </div>
   );
+}
+
+function CalendarDetails({ event }: { event: CalendarPreview["event"] }) {
+  const when = event.all_day
+    ? event.all_day_date + " (all day)" + (event.all_day_end ? " · ends " + event.all_day_end + " (exclusive)" : "")
+    : [[event.start, event.start_zone], [event.end, event.end_zone]]
+        .map(([time, zone]) => [time, zone].filter(Boolean).join(" ")).filter(Boolean).join(" → ");
+  const reminders = event.reminder_detail ?? event.reminder_minutes.map(value => value + " min before");
+  return <div className="space-y-1">
+    <p className="font-medium">{event.summary}</p>
+    {event.description && <p className="whitespace-pre-wrap">{event.description}</p>}
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3">
+      <dt>When</dt><dd>{when}</dd>
+      <dt>Reminders</dt><dd>{reminders.join(", ") || "None"}</dd>
+      {event.recurrence && <><dt>Recurrence</dt><dd>{event.recurrence}</dd></>}
+    </dl>
+  </div>;
 }
 
 interface AddToCalendarProps {
@@ -111,15 +129,24 @@ export default function AddToCalendar({
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [allDayDate, setAllDayDate] = useState("");
+  const [reminderChanged, setReminderChanged] = useState(false);
   const [reminder, setReminder] = useState<number | "">("");
   const [submitting, setSubmitting] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadingConnections, setLoadingConnections] = useState(false);
 
+  const existing = link && link.sync_status !== "CANCELLED" ? link : null;
+  const updating = existing?.google_event_id ? existing : null;
+  const unresolved = existing && ["PENDING", "UPDATE_PENDING", "CANCEL_PENDING"].includes(existing.sync_status);
+  const [review, setReview] = useState<{
+    preview: CalendarPreview;
+    confirm: (token?: string) => Promise<CalendarEventLink>;
+  } | null>(null);
+
   // Load the user's CONNECTED Google Calendar connections when the form opens.
   useEffect(() => {
-    if (!open) return;
+    if (!open || updating) return;
     let cancelled = false;
     setLoadingConnections(true);
     void (async () => {
@@ -142,11 +169,11 @@ export default function AddToCalendar({
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, updating]);
 
   // Load writable calendars for the selected connection (Requirement 28.3).
   useEffect(() => {
-    if (!open || !connectionId) return;
+    if (!open || updating || !connectionId) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -165,41 +192,40 @@ export default function AddToCalendar({
     return () => {
       cancelled = true;
     };
-  }, [open, connectionId]);
+  }, [open, connectionId, updating]);
 
   const handleSubmit = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
-      if (submitting || !connectionId || !calendarId) {
+      if (submitting || (!updating && (!connectionId || !calendarId))) {
         if (!connectionId) setError("Connect Google Calendar first.");
         return;
       }
       setSubmitting(true);
       setError(null);
-      const request: CalendarAddRequest = {
-        connection_id: connectionId,
-        google_calendar_id: calendarId,
+      const changes: CalendarUpdateRequest = {
         summary: summary.trim() || undefined,
         description: description.trim() || undefined,
-        all_day: allDay,
-        all_day_date: allDay && allDayDate ? allDayDate : undefined,
-        start: !allDay && start ? new Date(start).toISOString() : undefined,
-        end: !allDay && end ? new Date(end).toISOString() : undefined,
-        reminder_minutes: reminder === "" ? [] : [reminder],
+        reminder_minutes: updating && !reminderChanged ? undefined : reminder === "" ? [] : [reminder],
       };
       try {
-        const created = await calendarApi.addActionToCalendar(
-          actionId,
-          request,
-        );
-        onChange(created);
-        setOpen(false);
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 409) {
-          setError("Only a confirmed action can be added to a calendar.");
-        } else {
-          setError(getErrorMessage(err));
+        if (allDay) {
+          changes.all_day = true;
+          changes.all_day_date = allDayDate || undefined;
+        } else if (start || end) {
+          changes.start = start ? new Date(start).toISOString() : undefined;
+          changes.end = end ? new Date(end).toISOString() : undefined;
         }
+        if (updating) {
+          const preview = await calendarApi.previewUpdate(updating.id, changes);
+          setReview({ preview, confirm: token => calendarApi.updateEvent(updating.id, { ...changes, expected_review_token: token }) });
+        } else {
+          const request: CalendarAddRequest = { ...changes, connection_id: connectionId, google_calendar_id: calendarId };
+          const preview = await calendarApi.previewAdd(actionId, request);
+          setReview({ preview, confirm: token => calendarApi.addActionToCalendar(actionId, { ...request, expected_review_token: token }) });
+        }
+      } catch (err) {
+        setError(getErrorMessage(err));
       } finally {
         setSubmitting(false);
       }
@@ -215,17 +241,33 @@ export default function AddToCalendar({
       start,
       end,
       reminder,
+      reminderChanged,
       actionId,
-      onChange,
+      updating,
     ],
   );
+
+  async function confirmPreview() {
+    if (!review || submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      onChange(await review.confirm(review.preview.review_token ?? undefined));
+      setOpen(false);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setReview(null);
+      setSubmitting(false);
+    }
+  }
 
   const handleRetry = useCallback(async () => {
     if (!link || retrying) return;
     setRetrying(true);
     setError(null);
     try {
-      const updated = await calendarApi.retry(link.id);
+      const updated = await calendarApi.retry(link.id, link.review_token);
       onChange(updated);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -234,11 +276,31 @@ export default function AddToCalendar({
     }
   }, [link, retrying, onChange]);
 
+  async function reviewDelete() {
+    if (!updating || submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const preview = await calendarApi.previewDelete(updating.id);
+      setReview({ preview, confirm: token => calendarApi.cancelEvent(updating.id, token) });
+      setOpen(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally { setSubmitting(false); }
+  }
+
   // Already scheduled: show the sync state + retry rather than the add form.
-  if (link && link.sync_status !== "CANCELLED") {
+  if (existing && !open) {
     return (
       <div className="mt-2">
-        <SyncStateBadge link={link} busy={retrying} onRetry={() => void handleRetry()} />
+        <SyncStateBadge link={existing} busy={retrying} onRetry={() => void handleRetry()} />
+        {existing.dependency_stale && <p className="mt-2 text-sm">Details used for this calendar event have changed. Review the action before updating Google.</p>}
+        {!unresolved && <div className="mt-2 flex flex-wrap gap-3 text-sm">
+          <button type="button" disabled={submitting} className="text-sky-700 underline" onClick={() => { setError(null); setOpen(true); }}>
+            {updating ? "Review calendar update" : "Review calendar creation"}
+          </button>
+          {updating && <button type="button" disabled={submitting} className="text-rose-700 underline" onClick={() => void reviewDelete()}>Review event deletion</button>}
+        </div>}
         {error ? <ErrorState message={error} variant="alert" className="mt-2" /> : null}
       </div>
     );
@@ -256,6 +318,24 @@ export default function AddToCalendar({
     );
   }
 
+  if (review) {
+    const preview = review.preview;
+    const deleting = preview.operation === "DELETE";
+    const calendar = updating?.google_calendar_id ?? calendars.find(item => item.calendar_id === calendarId)?.summary ?? calendarId;
+    return <section aria-label="Review calendar event" className="mt-2 space-y-3 rounded-lg border border-slate-200 p-4 text-sm">
+      <h3 className="font-semibold">{deleting ? "Review event deletion" : updating ? "Review calendar update" : "Review calendar event"}</h3>
+      <p>Calendar: {preview.google_calendar_id ?? calendar}{preview.account_email && " · " + preview.account_email}</p>
+      {preview.google_event_id && <p className="break-all text-xs">Event ID: {preview.google_event_id}</p>}
+      {preview.before && <div><h4 className="font-semibold">Currently on Google Calendar</h4><CalendarDetails event={preview.before} /></div>}
+      {deleting ? <p>Confirming removes this event from Google Calendar.</p> : <div>{updating && <h4 className="font-semibold">After update</h4>}<CalendarDetails event={preview.event} /></div>}
+      <div className="flex flex-wrap gap-3">
+        <button type="button" disabled={submitting} className="rounded bg-sky-700 px-3 py-1.5 text-white" onClick={() => void confirmPreview()}>{submitting ? "Saving…" : deleting ? "Confirm event deletion" : updating ? "Confirm event update" : "Confirm & add event"}</button>
+        {!deleting && <button type="button" disabled={submitting} onClick={() => setReview(null)}>Edit details</button>}
+        <button type="button" disabled={submitting} onClick={() => { setReview(null); setOpen(false); }}>Cancel</button>
+      </div>
+    </section>;
+  }
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -263,11 +343,11 @@ export default function AddToCalendar({
     >
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-semibold text-slate-900">
-          Add to Google Calendar
+          {updating ? "Update calendar event" : "Add to Google Calendar"}
         </h3>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          disabled={submitting} onClick={() => setOpen(false)}
           className="text-xs text-slate-500 hover:text-slate-700"
         >
           Cancel
@@ -276,14 +356,14 @@ export default function AddToCalendar({
 
       {loadingConnections ? (
         <p className="text-xs text-slate-500">Loading connections…</p>
-      ) : connections.length === 0 ? (
+      ) : !updating && connections.length === 0 ? (
         <p className="text-xs text-amber-700">
           No connected Google Calendar. Connect one on the Integrations page
           first.
         </p>
       ) : (
         <>
-          <div className="grid gap-2 sm:grid-cols-2">
+          {updating ? <p className="text-xs">Calendar: {updating.google_calendar_id}</p> : <div className="grid gap-2 sm:grid-cols-2">
             <label className="block text-xs font-medium text-slate-600">
               Connection
               <select
@@ -316,7 +396,7 @@ export default function AddToCalendar({
                 ))}
               </select>
             </label>
-          </div>
+          </div>}
 
           <label className="block text-xs font-medium text-slate-600">
             Title
@@ -324,7 +404,7 @@ export default function AddToCalendar({
               type="text"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Defaults to the action title"
+              placeholder={updating ? "Keep the Google event title" : "Defaults to the action title"}
               className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
             />
           </label>
@@ -335,7 +415,7 @@ export default function AddToCalendar({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              placeholder="Defaults to the action description"
+              placeholder={updating ? "Keep the Google event description" : "Defaults to the action description"}
               className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
             />
           </label>
@@ -386,9 +466,7 @@ export default function AddToCalendar({
             Reminder
             <select
               value={reminder === "" ? "" : String(reminder)}
-              onChange={(e) =>
-                setReminder(e.target.value === "" ? "" : Number(e.target.value))
-              }
+              onChange={(e) => { setReminderChanged(true); setReminder(e.target.value === "" ? "" : Number(e.target.value)); }}
               className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
             >
               {REMINDER_OPTIONS.map((opt) => (
@@ -404,10 +482,10 @@ export default function AddToCalendar({
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={submitting || !calendarId}
+              disabled={submitting || (!updating && !calendarId)}
               className="rounded-md bg-sky-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? "Adding…" : "Add to calendar"}
+              {submitting ? "Preparing preview…" : "Preview event"}
             </button>
           </div>
         </>

@@ -23,6 +23,8 @@ import base64
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from email import policy
+from email.parser import BytesParser
 from email.mime.text import MIMEText
 from typing import Protocol, runtime_checkable
 
@@ -90,6 +92,7 @@ class GmailDraftMessage:
     subject: str
     body_text: str
     thread_id: str | None = None
+    message_id: str | None = None
 
 
 class GmailClientError(Exception):
@@ -98,6 +101,11 @@ class GmailClientError(Exception):
     The message is safe to surface to users: it must never contain a token or
     key.
     """
+
+    @property
+    def rejected(self) -> bool:
+        cause = self.__cause__
+        return isinstance(cause, httpx.HTTPStatusError) and cause.response.status_code in (400, 401, 403, 404)
 
 
 @runtime_checkable
@@ -117,6 +125,10 @@ class GmailClient(Protocol):
         after: datetime | None = None,
     ) -> list[GmailMessage]:
         """Return messages for the authorized mailbox (newest first)."""
+
+    def find_receipt(self, *, access_token: str, message: GmailDraftMessage,
+                     sent: bool, draft_id: str | None) -> str | None:
+        """Look up one matching provider result without repeating the write."""
 
     def create_draft(
         self,
@@ -170,6 +182,8 @@ class FakeGmailClient:
         self._sent_counter: int = 0
         self._drafts_by_key: dict[str, str] = {}
         self._sent_by_key: dict[str, str] = {}
+        self._draft_messages: dict[str, GmailDraftMessage] = {}
+        self._sent_messages: dict[str, GmailDraftMessage] = {}
         self.create_draft_calls: int = 0
         self.update_draft_calls: int = 0
         self.send_calls: int = 0
@@ -180,6 +194,13 @@ class FakeGmailClient:
         """Replace the canned message set (useful across sync passes)."""
 
         self._messages = list(messages)
+
+    def find_receipt(self, *, access_token: str, message: GmailDraftMessage,
+                     sent: bool, draft_id: str | None) -> str | None:
+        candidates = self._sent_messages if sent else self._draft_messages
+        matches = [ref for ref, saved in candidates.items() if saved == message
+                   and (sent or draft_id is None or ref == draft_id)]
+        return matches[0] if len(matches) == 1 else None
 
     def list_messages(
         self,
@@ -218,6 +239,7 @@ class FakeGmailClient:
         self._draft_counter += 1
         draft_id = f"draft-{idempotency_key[:12]}-{self._draft_counter}"
         self._drafts_by_key[idempotency_key] = draft_id
+        self._draft_messages[draft_id] = message
         return draft_id
 
     def update_draft(
@@ -228,6 +250,7 @@ class FakeGmailClient:
         message: GmailDraftMessage,
     ) -> None:
         self.update_draft_calls += 1
+        self._draft_messages[draft_id] = message
 
     def send_draft(
         self,
@@ -248,6 +271,9 @@ class FakeGmailClient:
         self._sent_counter += 1
         sent_id = f"sent-{idempotency_key[:12]}-{self._sent_counter}"
         self._sent_by_key[idempotency_key] = sent_id
+        self._sent_messages[sent_id] = message
+        if draft_id:
+            self._draft_messages.pop(draft_id, None)
         return sent_id
 
 
@@ -373,6 +399,8 @@ class HttpGmailClient:
         if message.to_recipients:
             mime["To"] = ", ".join(message.to_recipients)
         mime["Subject"] = message.subject or ""
+        if message.message_id:
+            mime["Message-ID"] = message.message_id
         return _b64url_encode(mime.as_bytes())
 
     @staticmethod
@@ -383,6 +411,49 @@ class HttpGmailClient:
         if message.thread_id:
             body["threadId"] = message.thread_id
         return body
+
+    def find_receipt(self, *, access_token: str, message: GmailDraftMessage,
+                     sent: bool, draft_id: str | None) -> str | None:
+        if not message.message_id:
+            return None
+        collection = "messages" if sent else "drafts"
+        try:
+            with self._client(access_token) as http:
+                ref = None if sent else draft_id
+                if not ref:
+                    params = {"q": f"rfc822msgid:{message.message_id}", "maxResults": "2"}
+                    if sent:
+                        params["labelIds"] = "SENT"
+                    result = http.get(f"/{collection}", params=params)
+                    result.raise_for_status()
+                    page = result.json()
+                    hits = page.get(collection, [])
+                    if len(hits) != 1 or page.get("nextPageToken"):
+                        return None
+                    ref = hits[0]["id"]
+                result = http.get(f"/{collection}/{ref}", params={"format": "raw"})
+                if result.status_code == 404:
+                    return None
+                result.raise_for_status()
+                detail = result.json()
+                item = detail if sent else detail["message"]
+                if detail.get("id") != ref or (sent and "SENT" not in item.get("labelIds", [])):
+                    return None
+                raw = BytesParser(policy=policy.default).parsebytes(_b64url_decode(item["raw"]))
+                recipients = [addr.addr_spec for addr in raw["To"].addresses] if raw["To"] else []
+                def normalized_body(value: str) -> str:
+                    return value.replace("\r\n", "\n")
+                if (str(raw["Message-ID"]) == message.message_id and recipients == message.to_recipients
+                        and len(raw.get_all("To", [])) == 1 and not raw["Cc"] and not raw["Bcc"]
+                        and str(raw["Subject"] or "") == message.subject
+                        and raw.get_content_type() == "text/plain"
+                        and normalized_body(raw.get_content()) == normalized_body(message.body_text)
+                        and (message.thread_id is None or item.get("threadId") == message.thread_id)):
+                    return ref
+                return None
+        except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError, LookupError) as exc:
+            _log_gmail_error("find_receipt", exc)
+            raise GmailClientError("The Gmail result could not be verified.") from exc
 
     def _to_gmail_message(self, detail: dict) -> GmailMessage:
         """Map a ``format=full`` message resource into a :class:`GmailMessage`."""
@@ -513,7 +584,9 @@ class HttpGmailClient:
         try:
             with self._client(access_token) as http:
                 if draft_id:
-                    resp = http.post("/drafts/send", json={"id": draft_id})
+                    resp = http.post("/drafts/send", json={
+                        "id": draft_id, "message": self._to_message_body(message),
+                    })
                 else:
                     resp = http.post(
                         "/messages/send",

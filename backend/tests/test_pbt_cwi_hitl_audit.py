@@ -251,31 +251,21 @@ def test_cwi_hitl_and_audit_completeness(
     )
 
     before = _audit_count(db_session, org_id)
-    link = calendar.add_action_to_calendar(
-        org_id,
-        user_id,
-        action.id,
-        CalendarAddRequest(
-            connection_id=calendar_connection.id,
-            google_calendar_id="primary",
-            summary=summary or None,
-            all_day=True,
-            all_day_date="2026-11-03",
-        ),
-    )
+    request = CalendarAddRequest(connection_id=calendar_connection.id, google_calendar_id="primary",
+                                 summary=summary or None, all_day=True, all_day_date="2026-11-03")
+    request.expected_review_token = calendar.preview_add(org_id, user_id, action.id, request).review_token
+    link = calendar.add_action_to_calendar(org_id, user_id, action.id, request)
     assert _audit_count(db_session, org_id) - before == 1
 
     before = _audit_count(db_session, org_id)
-    calendar.update_event(
-        org_id,
-        user_id,
-        link.id,
-        CalendarUpdateRequest(summary=(summary or "Updated")[:60] or None),
-    )
+    update = CalendarUpdateRequest(summary=(summary or "Updated")[:60] or None)
+    update.expected_review_token = calendar.preview_update(org_id, user_id, link.id, update).review_token
+    calendar.update_event(org_id, user_id, link.id, update)
     assert _audit_count(db_session, org_id) - before == 1
 
     before = _audit_count(db_session, org_id)
-    calendar.cancel_event(org_id, user_id, link.id)
+    deletion = calendar.preview_delete(org_id, user_id, link.id)
+    calendar.cancel_event(org_id, user_id, link.id, expected_review_token=deletion.review_token)
     assert _audit_count(db_session, org_id) - before == 1
 
     # -- gmail AI draft: suggested → create → send --------------------------
@@ -307,7 +297,7 @@ def test_cwi_hitl_and_audit_completeness(
     assert draft.status == EmailDraftStatus.AI_SUGGESTED
     assert draft.gmail_sent_message_id is None
 
-    draft_service.approve_draft(org_id, user_id, draft.id)  # no audit
+    draft_service.approve_draft(org_id, user_id, draft.id, expected_review_token=draft_service.view(draft).review_token)
 
     before = _audit_count(db_session, org_id)
     draft_service.create_gmail_draft(org_id, user_id, draft.id)

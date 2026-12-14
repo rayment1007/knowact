@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import enum
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from uuid import UUID
 
@@ -66,6 +66,7 @@ from app.core.services.ai_provider import (
 from app.core.services.action_service import ActionService
 from app.core.ownership import scope_owned_select, owner_predicate
 from app.core.services.audit_service import AuditService
+from app.core.services.memory_retrieval import MemoryRetrieval, general_knowledge_allowed, relevance, source_allowed
 from app.dependencies import call_with_fallback, not_found, scope_select
 from app.modules.cwi.models import (
     CalendarSource,
@@ -73,6 +74,7 @@ from app.modules.cwi.models import (
     EmailMessageRecord,
     IntegrationConnection,
 )
+from app.core.services.semantic_search import EmbeddingUnavailable, SemanticSearch, source_in_project
 from app.modules.cwi.services.embedding import EmbeddingProvider
 from app.modules.cwi.services.retrieval_service import (
     RetrievalFilters,
@@ -178,6 +180,8 @@ class _Evidence:
     due_date: date | None = None
     starts_at: str | None = None
     ends_at: str | None = None
+    memory_state: str | None = None
+    memory_ref: dict = field(default_factory=dict)
 
     def to_provider_item(self) -> CopilotEvidenceItem:
         return CopilotEvidenceItem(
@@ -188,6 +192,7 @@ class _Evidence:
             timestamp=self.timestamp,
             status=self.status, due_date=self.due_date,
             starts_at=self.starts_at, ends_at=self.ends_at,
+            memory_state=self.memory_state,
         )
 
 
@@ -267,14 +272,22 @@ class CopilotService:
         if tier is not CopilotToolTier.ASK:  # pragma: no cover - defensive
             raise RuntimeError(f"Tool {name!r} is not an approved ASK tool.")
 
-    def _search_confirmed_knowledge(self, org_id: UUID, user_id: UUID) -> list[_Evidence]:
+    def _search_confirmed_knowledge(self, org_id: UUID, user_id: UUID, query="", project_id=None) -> list[_Evidence]:
         self._assert_ask_tool("search_confirmed_knowledge")
         stmt = (
             scope_owned_select(select(KnowledgeItem), KnowledgeItem, org_id, user_id)
-            .where(KnowledgeItem.status == SuggestionStatus.CONFIRMED)
+            .where(KnowledgeItem.status == SuggestionStatus.CONFIRMED, general_knowledge_allowed(org_id, user_id))
             .order_by(KnowledgeItem.created_at.desc(), KnowledgeItem.id.desc())
             .limit(_MAX_PER_CATEGORY)
         )
+        if project_id is not None:
+            stmt = stmt.where(KnowledgeItem.business_entity_id == project_id)
+        if query:
+            predicate, score = relevance([KnowledgeItem.summary, KnowledgeItem.evidence_text], query)
+            stmt = stmt.where(predicate).order_by(None)
+            if not isinstance(score, int):
+                stmt = stmt.order_by(score.desc())
+            stmt = stmt.order_by(KnowledgeItem.created_at.desc(), KnowledgeItem.id.desc())
         rows = self.db.execute(stmt).scalars().all()
         return [
             _Evidence(
@@ -284,12 +297,13 @@ class CopilotService:
                 evidence_excerpt=_excerpt(row.evidence_text or row.summary),
                 timestamp=row.created_at,
                 deep_link=f"/knowledge/{row.id}",
+                memory_state="GENERAL_CONTEXT",
             )
             for row in rows
         ]
 
     def _search_email_sources(
-        self, org_id: UUID, user_id: UUID
+        self, org_id: UUID, user_id: UUID, query="", project_id=None
     ) -> list[_Evidence]:
         self._assert_ask_tool("search_email_sources")
         stmt = (
@@ -309,21 +323,32 @@ class CopilotService:
             )
             .limit(_MAX_PER_CATEGORY)
         )
+        from app.core.models import SourceItem
+        stmt = stmt.where(source_allowed(EmailMessageRecord.source_item_id, org_id, user_id))
+        if project_id is not None:
+            stmt = stmt.where(self._source_project("email", EmailMessageRecord.id, org_id, user_id, project_id))
+        if query:
+            predicate, score = relevance([EmailMessageRecord.subject, EmailMessageRecord.sender, SourceItem.content], query)
+            stmt = stmt.join(SourceItem, SourceItem.id == EmailMessageRecord.source_item_id).where(predicate).order_by(None)
+            if not isinstance(score, int):
+                stmt = stmt.order_by(score.desc())
+            stmt = stmt.order_by(EmailMessageRecord.received_at.desc(), EmailMessageRecord.id.desc())
         rows = self.db.execute(stmt).scalars().all()
         return [
             _Evidence(
                 source_type=SOURCE_EMAIL,
                 source_id=row.id,
                 title=_excerpt(row.subject)[:120] or "(no subject)",
-                evidence_excerpt=_excerpt(f"From {row.sender}: {row.subject}"),
+                evidence_excerpt=_excerpt(f"From {row.sender}: {row.subject}. " + (getattr(self.db.get(SourceItem, row.source_item_id), "content", "") if row.source_item_id else "")),
                 timestamp=row.received_at,
                 deep_link=f"/emails/{row.id}",
+                memory_state="RAW_SOURCE",
             )
             for row in rows
         ]
 
     def _search_document_chunks(
-        self, org_id: UUID, user_id: UUID, query: str, business_entity_id: UUID | None
+        self, org_id: UUID, user_id: UUID, query: str, business_entity_id: UUID | None, query_vector=None
     ) -> list[_Evidence]:
         self._assert_ask_tool("search_document_chunks")
         filters = RetrievalFilters(
@@ -331,7 +356,7 @@ class CopilotService:
             business_entity_id=business_entity_id,
         )
         chunks = self.retrieval.retrieve(
-            org_id, user_id, query, filters=filters, k=_MAX_CHUNKS
+            org_id, user_id, query, filters=filters, k=_MAX_CHUNKS, query_vector=query_vector
         )
         return [
             _Evidence(
@@ -341,11 +366,12 @@ class CopilotService:
                 evidence_excerpt=_excerpt(chunk.evidence_excerpt),
                 timestamp=chunk.timestamp,
                 deep_link=chunk.deep_link,
+                memory_state="RAW_SOURCE",
             )
             for chunk in chunks
         ]
 
-    def _list_open_actions(self, org_id: UUID, user_id: UUID) -> list[_Evidence]:
+    def _list_open_actions(self, org_id: UUID, user_id: UUID, query="", project_id=None) -> list[_Evidence]:
         self._assert_ask_tool("list_open_actions")
         stmt = (
             scope_owned_select(select(ActionItem), ActionItem, org_id, user_id)
@@ -353,6 +379,14 @@ class CopilotService:
             .order_by(ActionItem.due_date.asc().nulls_last(), ActionItem.created_at.desc(), ActionItem.id.desc())
             .limit(_MAX_PER_CATEGORY)
         )
+        if project_id is not None:
+            stmt = stmt.where(ActionItem.business_entity_id == project_id)
+        if query:
+            predicate, score = relevance([ActionItem.title, ActionItem.description, ActionItem.evidence_text], query)
+            stmt = stmt.where(predicate).order_by(None)
+            if not isinstance(score, int):
+                stmt = stmt.order_by(score.desc())
+            stmt = stmt.order_by(ActionItem.due_date.asc().nulls_last(), ActionItem.created_at.desc(), ActionItem.id.desc())
         rows = self.db.execute(stmt).scalars().all()
         return [
             _Evidence(
@@ -367,13 +401,21 @@ class CopilotService:
             for row in rows
         ]
 
-    def _list_recent_decisions(self, org_id: UUID, user_id: UUID) -> list[_Evidence]:
+    def _list_recent_decisions(self, org_id: UUID, user_id: UUID, query="", project_id=None) -> list[_Evidence]:
         self._assert_ask_tool("list_recent_decisions")
         stmt = (
             scope_owned_select(select(DecisionRecord), DecisionRecord, org_id, user_id)
             .order_by(DecisionRecord.decided_at.desc(), DecisionRecord.id.desc())
             .limit(_MAX_PER_CATEGORY)
         )
+        if project_id is not None:
+            stmt = stmt.where(DecisionRecord.business_entity_id == project_id)
+        if query:
+            predicate, score = relevance([DecisionRecord.title, DecisionRecord.decision, DecisionRecord.rationale], query)
+            stmt = stmt.where(predicate).order_by(None)
+            if not isinstance(score, int):
+                stmt = stmt.order_by(score.desc())
+            stmt = stmt.order_by(DecisionRecord.decided_at.desc(), DecisionRecord.id.desc())
         rows = self.db.execute(stmt).scalars().all()
         return [
             _Evidence(
@@ -518,10 +560,68 @@ class CopilotService:
             source_id=e.source_id, title=e.title, evidence_excerpt=e.evidence_excerpt,
             timestamp=e.timestamp, deep_link=e.deep_link) for e in evidence],
             insufficient_evidence=False, suggested_artifact=None, intent="ASK")
+        if self._memory_enabled():
+            self.memory_mode = "current"
+            self.memory_bundle = MemoryRetrieval(self.db, org_id, user_id).retrieve(query="", limit=12)
+            response.memory_mode = "current"
+            response.memory_warnings = self.memory_bundle.warnings
         self._log_answer(org_id, user_id, question, response, evidence)
         return response
 
     # -- Evidence assembly --------------------------------------------------
+
+    @staticmethod
+    def _source_project(kind, source_id, org_id, user_id, project_id):
+        return source_in_project(kind, source_id, org_id, user_id, project_id)
+
+    def _memory_enabled(self):
+        return self.settings.fact_memory_available
+
+    @staticmethod
+    def _memory_mode(question):
+        query = question.casefold()
+        if re.search(r"\b(email|message|document|file|source)\b", query) and re.search(r"\b(received|sent|uploaded|created|recorded)\b", query):
+            return "source"
+        if any(word in query for word in ("email say", "email says", "mail say", "source say", "source says", "new email", "original email", "raw content", "邮件说", "邮件写", "原文", "来源写")):
+            return "source"
+        if any(word in query for word in ("previous", "original", "history", "historical", "earlier", "used to", "原来", "之前", "历史")):
+            return "history"
+        return "current"
+
+    @staticmethod
+    def _citation(record):
+        from app.modules.cwi.schemas import Citation
+        ref = record.memory_ref
+        return Citation(source_type=record.source_type, source_id=record.source_id, title=record.title,
+            evidence_excerpt=record.evidence_excerpt, timestamp=record.timestamp, deep_link=record.deep_link,
+            memory_state=record.memory_state, fact_identity_id=ref.get("identity_id"),
+            fact_version_id=ref.get("version_id"), fact_proposal_id=ref.get("proposal_id"),
+            evidence_id=ref.get("evidence_id"), source_snapshot_id=ref.get("source_snapshot_id"),
+            source_fingerprint=ref.get("source_fingerprint"))
+
+    def _fact_date_answer(self, org_id, user_id, question, evidence):
+        bundle = getattr(self, "memory_bundle", None)
+        if not bundle or self.memory_mode == "source" or not re.search(r"\b(date|when)\b|日期|几号", question.casefold()):
+            return None
+        # A matching meeting name is not a reason to replace a different date
+        # question (task deadlines, approval times or received timestamps).
+        if re.search(r"\b(task|action|deadline|due|decision|approved|received|sent|uploaded|created|recorded)\b|截止|任务|批准|收到", question.casefold()):
+            return None
+        dated_items = {item.id: item for item in bundle.items if item.value_json and (item.value_json.get("datetime") or item.value_json.get("date"))}
+        facts = [e for e in evidence if e.source_type == "FACT_VERSION" and e.source_id in dated_items]
+        if not facts:
+            return None
+        from app.modules.cwi.schemas import CopilotResponse
+        lines = ["Accepted project fact history:" if self.memory_mode == "history" else "Current confirmed project facts:"]
+        for index, record in enumerate(facts, 1):
+            item = dated_items[record.source_id]
+            label = "current" if item.state == "CURRENT" else "superseded"
+            value = item.value_json.get("datetime") or item.value_json.get("date")
+            lines.append(f"- {item.title}: {value} ({label}) [{index}]")
+        response = CopilotResponse(answer="\n".join(lines), citations=[self._citation(e) for e in facts],
+            memory_mode=self.memory_mode, memory_warnings=bundle.warnings, intent="ASK")
+        self._log_answer(org_id, user_id, question, response, facts)
+        return response
 
     def _gather_evidence(
         self,
@@ -538,14 +638,55 @@ class CopilotService:
         """
 
         collected: list[_Evidence] = []
-        collected += self._search_confirmed_knowledge(org_id, user_id)
-        collected += self._list_open_actions(org_id, user_id)
-        collected += self._list_recent_decisions(org_id, user_id)
+        query = question if self._memory_enabled() else ""
+        related = []
+        query_vector = None
+        if self._memory_enabled():
+            index = SemanticSearch(self.db, org_id, user_id, self.retrieval.embedding_provider, self.settings)
+            try:
+                related = index.search(question, project=business_entity_id)
+                query_vector = index.query_vector
+            except EmbeddingUnavailable:
+                pass  # Continue with scoped lexical evidence.
+            self.memory_mode = self._memory_mode(question)
+            self.memory_bundle = MemoryRetrieval(self.db, org_id, user_id).retrieve(question,
+                project_id=business_entity_id, mode=self.memory_mode,
+                related_ids=[row["id"] for row in related if row["kind"] == "fact"])
+            for item in self.memory_bundle.items:
+                collected.append(_Evidence(source_type=item.source_type, source_id=item.id, title=item.title,
+                    evidence_excerpt=item.excerpt, timestamp=item.timestamp, deep_link=item.deep_link,
+                    memory_state=item.state, memory_ref=item.reference()))
+        source_types = {"email": SOURCE_EMAIL, "calendar": SOURCE_CALENDAR, "file": SOURCE_DOCUMENT,
+            "note": "NOTE", "knowledge": SOURCE_KNOWLEDGE}
+        for row in related:
+            if row["kind"] in source_types:
+                collected.append(_Evidence(source_type=source_types[row["kind"]], source_id=UUID(row["id"]),
+                    title=row["title"], evidence_excerpt=_excerpt(row["excerpt"]), timestamp=row["updated_at"],
+                    deep_link=row["path"], memory_state="GENERAL_CONTEXT" if row["kind"] == "knowledge" else "RAW_SOURCE"))
+        collected += self._search_confirmed_knowledge(org_id, user_id, query, business_entity_id)
+        collected += self._list_open_actions(org_id, user_id, query, business_entity_id)
+        collected += self._list_recent_decisions(org_id, user_id, query, business_entity_id)
         collected += self._get_client_context(org_id, user_id, business_entity_id)
-        collected += self._get_upcoming_calendar_events(org_id, user_id)
-        collected += self._search_email_sources(org_id, user_id)
+        if business_entity_id is None:
+            collected += self._get_upcoming_calendar_events(org_id, user_id)
+        if business_entity_id is None or self._memory_enabled():
+            collected += self._search_email_sources(org_id, user_id, query, business_entity_id)
+        if self._memory_enabled():
+            from app.core.models import SourceItem
+            predicate, score = relevance([SourceItem.title, SourceItem.content], question)
+            stmt = select(SourceItem).where(SourceItem.organization_id == org_id,
+                SourceItem.created_by == user_id, SourceItem.source_type != "EMAIL",
+                source_allowed(SourceItem.id, org_id, user_id), predicate)
+            if business_entity_id is None:  # Untagged raw notes cannot imply a selected project.
+                order = [SourceItem.created_at.desc(), SourceItem.id.desc()]
+                if not isinstance(score, int):
+                    order.insert(0, score.desc())
+                for row in self.db.scalars(stmt.order_by(*order).limit(_MAX_PER_CATEGORY)):
+                    collected.append(_Evidence(source_type="NOTE", source_id=row.id, title=row.title,
+                        evidence_excerpt=_excerpt(row.content), timestamp=row.received_at,
+                        deep_link=f"/workspace/sources?item=source:{row.id}", memory_state="RAW_SOURCE"))
         collected += self._search_document_chunks(
-            org_id, user_id, question, business_entity_id
+            org_id, user_id, question, business_entity_id, query_vector
         )
 
         seen: set[UUID] = set()
@@ -556,6 +697,30 @@ class CopilotService:
             seen.add(item.source_id)
             bounded.append(item)
         return bounded
+
+    def _work_manifest(self, org_id, user_id, evidence, project_id):
+        from app.core.fact_models import FactSourceSnapshot
+        from app.core.services.work_dependencies import RECORDS, WorkDependencies
+        sources, records, versions = [], [], []
+        raw = {"NOTE": "source", "SOURCE": "source", "EMAIL": "email", "DOCUMENT": "file", "CALENDAR": "calendar"}
+        for item in evidence:
+            if item.source_type in raw:
+                sources.append((raw[item.source_type], item.source_id))
+            elif item.source_type.lower() in RECORDS:
+                records.append((item.source_type.lower(), item.source_id))
+            elif item.source_type in {"FACT_VERSION", "FACT_PROPOSAL"} and item.memory_ref:
+                if item.memory_state == "CURRENT":
+                    versions.append(item.source_id)
+                snapshot = self.db.scalar(select(FactSourceSnapshot).where(FactSourceSnapshot.organization_id == org_id,
+                    FactSourceSnapshot.workspace_owner_id == user_id,
+                    FactSourceSnapshot.id == UUID(item.memory_ref["source_snapshot_id"])))
+                if snapshot is None:
+                    raise HTTPException(409, "The evidence changed. Ask again before preparing a suggestion.")
+                sources.append((snapshot.source_kind, snapshot.source_id))
+            else:
+                raise HTTPException(409, "This evidence cannot be verified for a suggested action.")
+        return WorkDependencies(self.db, org_id, user_id).capture(
+            sources=sources, records=records, version_ids=versions, project_id=project_id)
 
     # -- ask (no mutation) --------------------------------------------------
 
@@ -597,6 +762,10 @@ class CopilotService:
         evidence = self._gather_evidence(
             org_id, user_id, req.question, business_entity_id
         )
+        if intent == CopilotIntent.ASK:
+            fact_answer = self._fact_date_answer(org_id, user_id, req.question, evidence)
+            if fact_answer is not None:
+                return fact_answer
         evidence_by_id: dict[UUID, _Evidence] = {e.source_id: e for e in evidence}
 
         # Honest refusal when there is nothing confirmed to ground on: never
@@ -608,16 +777,23 @@ class CopilotService:
                 insufficient_evidence=True,
                 suggested_artifact=None,
                 intent=intent.value,
+                memory_mode=getattr(self, "memory_mode", None),
+                memory_warnings=getattr(getattr(self, "memory_bundle", None), "warnings", []),
             )
             self._log_answer(org_id, user_id, req.question, response, evidence)
             return response
 
+        work_manifest = None
+        if self._memory_enabled() and intent in (CopilotIntent.ACT, CopilotIntent.DRAFT):
+            work_manifest = self._work_manifest(org_id, user_id, evidence, business_entity_id)
         context = CopilotQueryContext(
             organization_id=org_id,
             question=req.question,
             intent=intent.value,
             evidence=[e.to_provider_item() for e in evidence],
             current_datetime=self.request_now,
+            memory_mode=getattr(self, "memory_mode", None),
+            memory_warnings=[x["message"] for x in getattr(getattr(self, "memory_bundle", None), "warnings", [])],
         )
 
         def _run(provider: AIProvider) -> CopilotAnswerOutput:
@@ -635,16 +811,7 @@ class CopilotService:
                 continue
             seen.add(source_id)
             record = evidence_by_id[source_id]
-            citations.append(
-                Citation(
-                    source_type=record.source_type,
-                    source_id=record.source_id,
-                    title=record.title,
-                    evidence_excerpt=record.evidence_excerpt,
-                    timestamp=record.timestamp,
-                    deep_link=record.deep_link,
-                )
-            )
+            citations.append(self._citation(record))
 
         if output.insufficient_evidence or not citations:
             response = CopilotResponse(
@@ -653,12 +820,23 @@ class CopilotService:
                 insufficient_evidence=True,
                 suggested_artifact=None,
                 intent=intent.value,
+                memory_mode=getattr(self, "memory_mode", None),
+                memory_warnings=getattr(getattr(self, "memory_bundle", None), "warnings", []),
             )
             self._log_answer(org_id, user_id, req.question, response, evidence)
             return response
 
         suggested_artifact: SuggestedArtifact | None = None
         answer: str | None = _answer_references(output.answer, citations)
+        if intent == CopilotIntent.ASK and getattr(self, "memory_mode", None) == "source":
+            # Raw-source questions show what each cited record actually says.
+            # Keep provider-selected IDs, but bind displayed text to each returned excerpt.
+            answer = "\n\n".join(
+                f'[{number}] “{citation.evidence_excerpt}”'
+                for number, citation in enumerate(citations, 1)
+            )
+        if self._memory_enabled() and answer and all(c.memory_state in {"GENERAL_CONTEXT", "RAW_SOURCE", "UNCONFIRMED"} for c in citations):
+            answer = "This answer uses saved source statements or general context; it is not an accepted current project fact.\n\n" + answer
         if intent in (CopilotIntent.DRAFT, CopilotIntent.ACT) and (
             output.proposed_artifact is not None
         ):
@@ -671,6 +849,16 @@ class CopilotService:
                 body=_answer_references(artifact.body, citations),
                 details=dict(artifact.details or {}),
             )
+            from app.modules.cwi.services.copilot_artifact_service import CopilotArtifactService
+            payload = suggested_artifact.model_dump(mode="json", exclude={"artifact_id", "revision"})
+            payload["business_entity_id"] = str(business_entity_id) if business_entity_id else None
+            payload["evidence_text"] = "\n".join(c.evidence_excerpt for c in citations)[:4000]
+            artifact_context = dict(self.memory_bundle.manifest) if getattr(self, "memory_bundle", None) else {}
+            artifact_context["source_dependencies"] = [str(item.source_id) for item in evidence]
+            if work_manifest is not None:
+                artifact_context["work_dependencies"] = work_manifest
+            stored = CopilotArtifactService(self.db, self.audit).create(org_id, user_id, payload, artifact_context)
+            suggested_artifact.artifact_id, suggested_artifact.revision = stored.id, stored.revision
             # A SUGGESTED artifact replaces a prose answer (design pipeline).
             answer = None
 
@@ -680,6 +868,8 @@ class CopilotService:
             insufficient_evidence=False,
             suggested_artifact=suggested_artifact,
             intent=intent.value,
+            memory_mode=getattr(self, "memory_mode", None),
+            memory_warnings=getattr(getattr(self, "memory_bundle", None), "warnings", []),
         )
         self._log_answer(org_id, user_id, req.question, response, evidence)
         return response
@@ -699,6 +889,8 @@ class CopilotService:
                 item.timestamp.isoformat() if item.timestamp is not None else None
             ),
             "deep_link": item.deep_link,
+            "memory_state": item.memory_state,
+            **item.memory_ref,
         }
 
     @staticmethod
@@ -716,6 +908,13 @@ class CopilotService:
                 else None
             ),
             "deep_link": citation.deep_link,
+            "memory_state": citation.memory_state,
+            "fact_identity_id": str(citation.fact_identity_id) if citation.fact_identity_id else None,
+            "fact_version_id": str(citation.fact_version_id) if citation.fact_version_id else None,
+            "fact_proposal_id": str(citation.fact_proposal_id) if citation.fact_proposal_id else None,
+            "evidence_id": str(citation.evidence_id) if citation.evidence_id else None,
+            "source_snapshot_id": str(citation.source_snapshot_id) if citation.source_snapshot_id else None,
+            "source_fingerprint": citation.source_fingerprint,
         }
 
     def _log_answer(
@@ -744,6 +943,9 @@ class CopilotService:
                 self._citation_to_dict(c) for c in response.citations
             ],
             evidence_json=[self._evidence_to_dict(e) for e in evidence],
+            memory_context_json={"mode": getattr(response, "memory_mode", None),
+                "warnings": getattr(response, "memory_warnings", []),
+                "manifest": self.memory_bundle.manifest if getattr(self, "memory_bundle", None) else {}},
         )
         self.db.add(log)
         self.db.flush()
@@ -825,30 +1027,10 @@ class CopilotService:
 
         from app.modules.cwi.schemas import CopilotConfirmResponse
 
-        kind = (req.kind or "").upper()
-        if kind == "ACTION_ITEM":
-            payload = ActionCreate(
-                title=req.title or "Follow up",
-                description=req.body,
-                business_entity_id=getattr(req, "business_entity_id", None),
-                due_date=getattr(req, "due_date", None),
-                evidence_text=getattr(req, "evidence_text", None) or req.body,
-            )
-            action = ActionService(self.db, self.audit, owner_id=user_id).create(org_id, user_id, payload)
-            return CopilotConfirmResponse(
-                applied=True,
-                kind=kind,
-                created_id=action.id,
-                message="Action item created from the Copilot suggestion.",
-            )
-
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=(
-                f"Copilot artifact kind {kind!r} cannot be confirmed here; use "
-                "its dedicated confirm flow."
-            ),
-        )
+        from app.modules.cwi.services.copilot_artifact_service import CopilotArtifactService
+        action = CopilotArtifactService(self.db, self.audit).confirm(org_id, user_id, req.artifact_id, req.expected_revision)
+        return CopilotConfirmResponse(applied=True, kind="ACTION_ITEM", created_id=action.id,
+            message="Action item created from the Copilot suggestion.")
 
 
 __all__ = [

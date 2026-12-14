@@ -5,7 +5,23 @@ foundations committed before this turn). This delivery connects extraction and
 editable candidates. Phase 4 still owns identity resolution, comparison and
 accepted-version review. No production migration or deployment was performed.
 
-## Delivered scope
+## 2026-11-20 Phase 3 acceptance
+
+The selected-source flow supports the five project fact types. MEETING_TIME
+and DEADLINE carry either a complete date or an explicit zoned timestamp.
+Timed values use UTC for equality and display. Exact excerpts retain the
+original offset. Calendar evidence comes from the structured start. For new
+PDF processing, each chunk preserves its physical page number and document
+selection retains that locator.
+
+Synthetic Gmail, Calendar, PDF, DOCX, TXT and manual sources exercise the
+existing Add to Knowledge route. Summary approval and Gmail sync remain
+independent of fact approval. The parent task sheet records backend,
+frontend and isolated database evidence. This acceptance covers explicit
+English assertions and clarification of unsupported evidence. Broader
+semantic identity and live-model quality evaluation remain later work.
+
+## Original M1 delivery scope
 
 The existing Add to Knowledge flow offers a general summary, or an explicit
 personal PROJECT selection for summary plus meeting-date candidates. Users can
@@ -28,6 +44,101 @@ outside this narrow delivery. Their absence is not evidence that the source
 contains no useful knowledge.
 
 ## Provider and evidence contract
+
+**2026-11-20 named owners.** Extractor `project-fact-v10` accepts a separate
+RESPONSIBLE_PERSON shape. A complete assertion such as “Alice Tan and Ben Lim
+are responsible for release testing” supplies the named work, the verbatim
+list wording, and the set of individuals. The evidence must directly
+establish the full set for one scope. The first slice handles up to eight
+explicit names in English statements from email, document chunks, or notes.
+Proposals, roles, pronouns, alternatives, earlier assignments, and
+revocations require clearer evidence. The list is scoped to the named work.
+
+**2026-11-19 explicit decisions.** Extractor `project-fact-v9` accepts a
+separate DECISION shape. Whole statements such as “Decision for database
+storage: Use PostgreSQL” provide the topic and a bounded exact choice.
+Normalization preserves punctuation and case while collapsing whitespace.
+Source wording must establish a single settled choice for that topic.
+Conditional wording, questions, alternatives, quotations, previous decisions
+and withdrawal language keep an extracted candidate pending clarification.
+
+**2026-11-19 named project scopes.** Extractor `project-fact-v8` accepts a
+separate PROJECT_STATUS candidate shape. A whole assertion such as “API
+integration is in progress” supplies a named scope, normalized status and
+the exact original wording. Supported states are NOT_STARTED, IN_PROGRESS,
+BLOCKED and COMPLETED. Evidence for a component is valid for that named
+component. Generic subjects, questions and conditions need clarification.
+A status can be edited against an exact passage and needs a fresh comparison
+before approval.
+
+**2026-11-19 complete-date deadlines.** Extractor `project-fact-date-v7`
+accepts MEETING_TIME and DEADLINE in the date candidate contract. A deadline
+uses the named task or deliverable as its subject and a null occurrence.
+Supported statements include “API handoff is due on 18 September 2026” and
+“The deadline for API handoff was moved from 17 September 2026 to 18 September
+2026.” The exact source passage must tie the complete date to that task.
+Conditions, conflicting subjects, missing years and time-specific values
+stay outside the supported date path. Calendar event Ends remains an event
+field. A project proposal can be the deliverable in a direct due statement.
+The candidate stays pending until its identity is selected and approved.
+
+**2026-11-19 date wording.** Extractor `m1-meeting-date-v6` checks the source
+statement containing the complete date. An explicit condition, question,
+negation or tentative proposal requires clarification even if the quote omits
+the qualifying words. Independent clauses can provide separate evidence.
+An immediately attached qualifier, or one following a semicolon that refers
+back to the date, remains part of the review. May in a complete date is read
+as the month. The offline provider and approval paths use the same wording
+check. This step covers explicit English cues.
+
+**2026-11-19 meeting occurrences.** Extractor `m1-meeting-date-v5` checks
+explicit occurrence labels in the statement supporting the meeting date.
+It recognizes labels such as Release 1 and Sprint 7 when they attach to the
+meeting name. Calendar labels come from the event title. Filler words and the
+scheduled date give no occurrence hint. A recurring meeting needs a passage
+that identifies its session. When an occurrence remains unclear, the candidate
+explains what evidence the reviewer needs. The saved summary is still reviewable.
+An older or edited AI hint stays in its saved record and is suppressed in the
+review interface until a new extraction validates it.
+
+**2026-11-18 P3-06 source-context slice:** extractor `m1-meeting-date-v4`
+uses `fact_source_context.evidence_source_context` to inspect every exact
+location of the candidate's passage in the original text. Removing `>` from a
+quote does not remove its source context. Quote prefixes apply to their lines;
+an independent unprefixed line after them is not automatically quoted. Anchored
+English reply/forward headers conservatively cover the remaining block because
+this adapter has no reliable end marker. A normal sentence mentioning an
+original or forwarded message does not itself start such a block.
+
+Mixed direct/quoted evidence, including identical text at differently classified
+locations, remains UNCLEAR. Existing model-declared uncertainty is never upgraded
+to DIRECT. The same guard runs at comparison and approval, including legacy
+prepared comparisons; an Edit or resolution reason cannot bypass it. Unicode
+whitespace/line separators and a long malformed-header case are covered. Header
+parsing normalizes whitespace once and avoids overlapping optional regex runs.
+
+The offline `mock_fact_bundle` also uses this shared guard, so demo output
+no longer applies a separate whole-source quotation heuristic. Four additional
+route cases exercise that provider with quoted, forwarded and fresh text.
+
+Baseline: the initial 31 integration cases produced 14 failed / 17 passed before
+the fix. Final focused regression: **187 passed, 1 existing warning in 39.99s**,
+including the new context tests and existing extraction/provider, attribution, memory
+and resolution workflows. Tests use synthetic data and fake providers; no new
+browser, Live AI or PostgreSQL acceptance is claimed. Logs are under
+`C:/Users/rayme/Documents/Rayment/knowact-p306-work/`. P3-06 remains incomplete:
+occurrence grounding, the other fact types and broader semantic/context formats
+still need separate work. This is not general email-thread or HTML parsing.
+
+**2026-11-17 normalization clarification:** extractor `m1-meeting-date-v3`
+can recover a provider quote differing only in ASCII letter case when it has
+exactly one contiguous match in the source segment. It stores the original
+source substring and offsets, so persisted evidence is still an exact source
+passage. Ambiguous case-only recovery and changes to punctuation, words or dates remain
+failures; all subject/date attribution and replacement checks still apply.
+The isolated two-meeting live retry passed after this fix, following two
+recorded extraction failures. It is a smoke test, not a frozen independent
+evaluation. See [M1 runtime acceptance](M1_RUNTIME_ACCEPTANCE_20261109.md).
 
 `prepare_fact_bundle(content, title, context)` returns a strict schema:
 
@@ -170,3 +281,22 @@ provider call, conflicting request reuse and source mutation from a second
 session. Frontend tests cover project selection/creation, candidate edits,
 separate summary approval, error retries, redaction and cache invalidation.
 The main task checkpoint records final counts and unperformed live checks.
+
+## 2026-11-10 M1 evidence-attribution correction
+
+Offline adversarial cases exposed a real grounding gap: a quote containing
+`UAT review ...17 September 2026; kickoff ...18 September 2026` could attach
+18 to UAT merely because both tokens appeared in the passage. Shared
+`fact_evidence_attribution.py` now checks the source clause surrounding the
+quoted value, including when an edit trims the excerpt to a bare date.
+Ambiguous multi-date clauses remain clarification candidates; a direct
+single-subject from/to replacement and structured Calendar Starts are handled
+explicitly. Comparison and approval repeat the check, and extractor/rule
+versions advance to v2. This does not establish general semantic entailment,
+reviewed aliases, or completed P3-06; ambiguous wording within a clause still
+requires fuller semantic handling and human verification.
+
+The affected regression record and isolated migration evidence are in
+[M1 runtime acceptance](M1_RUNTIME_ACCEPTANCE_20261109.md). Its November 17
+checkpoint supersedes the browser/Live AI pending status at this historical
+November 10 checkpoint.

@@ -81,7 +81,8 @@ def test_manual_choice_edit_then_approve_has_bidirectional_provenance(client, db
     origins = client.get("/api/workspace/" + endpoint).json()
     if target == "action": origins = origins["origins"]
     assert origins[0]["kind"] == kind and origins[0]["id"] == str(row.id)
-    assert origins[0]["path"] == f"/workspace/sources?item={kind}:{row.id}"
+    expected_path = f"/workspace/sources?item={kind}:{row.id}"
+    assert origins[0]["path"] == (expected_path + "&revision=1" if kind == "source" else expected_path)
     links = client.get(f"/api/workspace/source/{kind}/{row.id}/links").json()["items"]
     assert len(links) == 1 and links[0]["id"] == result_id and links[0]["kind"] == target
 

@@ -7,13 +7,19 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import String, cast, delete, func, literal, or_, select, union_all
+from sqlalchemy import Boolean, String, cast, delete, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 
-from app.core.models import ActionItem, AuditLog, ClassificationResult, KnowledgeItem, SourceItem, SourceType, User
+from app.core.models import ActionItem, ClassificationResult, KnowledgeItem, SourceItem, SourceType, User
 from app.core.ownership import owner_predicate
+from app.core.services.memory_search import METADATA_FIELDS, fact_search_queries
+from app.core.services import fact_extraction_service
+from app.config import Settings, get_settings
+from app.core.services.semantic_search import EmbeddingUnavailable, KINDS, SemanticSearch
+from app.modules.cwi.dependencies import embedding_provider
+from app.modules.cwi.services.embedding import EmbeddingProvider
 from app.database import get_db
 from app.dependencies import get_current_user, not_found
 from app.modules.cwi.models import (
@@ -21,6 +27,7 @@ from app.modules.cwi.models import (
     EmailMessageRecord, IntegrationConnection, SourceProposal,
     SyncPreference, SyncExclusion,
 )
+from app.modules.cwi.services.workspace_activity import WorkspaceActivity
 from app.modules.cwi.services.sync_preferences import SyncPreferenceView, preferences
 
 router = APIRouter(prefix="/workspace", tags=["workspace"])
@@ -54,7 +61,7 @@ def restore_sync_exclusions(db: Session = Depends(get_db), user: User = Depends(
     db.execute(delete(SyncExclusion).where(SyncExclusion.organization_id == user.organization_id, SyncExclusion.user_id == user.id))
     return {"restored": True}
 
-SearchKind = Literal["all", "email", "file", "note", "knowledge", "action", "draft", "calendar"]
+SearchKind = Literal["all", "email", "file", "note", "knowledge", "action", "draft", "calendar", "fact"]
 
 
 class SearchResult(BaseModel):
@@ -65,12 +72,21 @@ class SearchResult(BaseModel):
     status: str
     updated_at: datetime
     path: str
+    project_name: str | None = None
+    identity_id: str | None = None
+    version_id: str | None = None
+    proposal_id: str | None = None
+    evidence_id: str | None = None
+    source_snapshot_id: str | None = None
+    source_fingerprint: str | None = None
+    source_available: bool | None = None
 
 
 class SearchPage(BaseModel):
     items: list[SearchResult]
     total: int
     has_more: bool
+    fact_memory_enabled: bool = False
 
 
 class CalendarSourceView(BaseModel):
@@ -131,56 +147,18 @@ def summary(db: Session = Depends(get_db), user: User = Depends(get_current_user
     }
 
 
-# Only expose known workspace operations, never raw audit detail (which can
-# contain privacy-sensitive payloads). Deleted targets intentionally have no link.
-_ACTIVITY_LABELS = {
-    "DELETE_CALENDAR_SOURCE": "Calendar source removed",
-    "CREATE_SOURCE_ITEM": "Source added", "DELETE_SOURCE_ITEM": "Source deleted",
-    "CONFIRM_CLASSIFICATION": "Source classification confirmed",
-    "CONFIRM_KNOWLEDGE": "Knowledge confirmed", "DELETE_KNOWLEDGE": "Knowledge deleted",
-    "CREATE_ACTION": "Action created", "UPDATE_ACTION": "Action updated", "DELETE_ACTION": "Action deleted",
-    "UPLOAD_DOCUMENT": "Document uploaded", "PROCESS_DOCUMENT": "Document processed", "DELETE_DOCUMENT": "Document deleted",
-}
-_ACTIVITY_TARGETS = {
-    "CalendarSource": (CalendarSource, "title", "/calendar-sources/"),
-    "SourceItem": (SourceItem, "title", "/source-inbox/"),
-    "KnowledgeItem": (KnowledgeItem, "summary", "/knowledge/"),
-    "ActionItem": (ActionItem, "title", "/actions/"),
-    "DocumentAsset": (DocumentAsset, "filename", "/documents/"),
-}
-
-
 @router.get("/activity")
 def activity(
     limit: int = Query(default=5, ge=1, le=50),
     offset: int = Query(default=0, ge=0, le=100000),
     db: Session = Depends(get_db), user: User = Depends(get_current_user),
 ):
-    query = select(AuditLog).where(
-        AuditLog.organization_id == user.organization_id,
-        AuditLog.actor_id == user.id,
-        AuditLog.action_type.in_(_ACTIVITY_LABELS),
-        AuditLog.target_type.in_(_ACTIVITY_TARGETS),
-    ).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).offset(offset).limit(limit + 1)
-    rows = list(db.scalars(query))
-    items = []
-    for row in rows[:limit]:
-        model, title_field, path_root = _ACTIVITY_TARGETS[row.target_type]
-        target_query = select(model).where(model.id == row.target_id, model.organization_id == user.organization_id)
-        if model in (SourceItem, KnowledgeItem, ActionItem):
-            target_query = target_query.where(owner_predicate(model, user.id))
-        elif model is DocumentAsset:
-            target_query = target_query.where(DocumentAsset.uploaded_by == user.id, DocumentAsset.source_deleted.is_(False))
-        elif model is CalendarSource:
-            target_query = target_query.join(IntegrationConnection).where(IntegrationConnection.user_id == user.id)
-        target = db.scalar(target_query)
-        items.append({
-            "id": row.id, "label": _ACTIVITY_LABELS[row.action_type],
-            "title": getattr(target, title_field) if target else ("Item deleted. Activity record only." if row.action_type.startswith("DELETE_") else "Item no longer available"),
-            "path": path_root + str(target.id) if target else None,
-            "created_at": row.created_at,
-        })
-    return {"items": items, "has_more": len(rows) > limit}
+    return WorkspaceActivity(db, user).page(offset, limit)
+
+
+@router.get("/activity/operations/{operation_id}")
+def activity_operation(operation_id: UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return WorkspaceActivity(db, user).operation_detail(operation_id)
 
 
 @router.get("/search", response_model=SearchPage)
@@ -204,6 +182,7 @@ def search(
             title.label("title"), func.coalesce(content, "").label("content"),
             cast(state, String).label("status"), date.label("updated_at"),
             literal(path).label("path_root"),
+            *(cast(literal(None), Boolean if name == "source_available" else String).label(name) for name in METADATA_FIELDS),
         ).where(model.organization_id == user.organization_id)
 
     queries = {}
@@ -245,7 +224,12 @@ def search(
         IntegrationConnection.user_id == user.id, IntegrationConnection.organization_id == user.organization_id,
         matches(CalendarSource.title, CalendarSource.description, CalendarSource.location, CalendarSource.starts_at))
 
-    combined = union_all(*(queries.values() if kind == "all" else [queries[kind]])).subquery()
+    facts_enabled = fact_extraction_service.enabled()
+    fact_queries = fact_search_queries(user, term) if facts_enabled and kind in ("all", "fact") else []
+    selected_queries = [*queries.values(), *fact_queries] if kind == "all" else fact_queries if kind == "fact" else [queries[kind]]
+    if not selected_queries:
+        return SearchPage(items=[], total=0, has_more=False, fact_memory_enabled=facts_enabled)
+    combined = union_all(*selected_queries).subquery()
     total = db.scalar(select(func.count()).select_from(combined)) or 0
     rows = db.execute(select(combined).order_by(combined.c.updated_at.desc(), combined.c.kind, combined.c.id).offset(offset).limit(limit)).mappings()
     items = []
@@ -258,6 +242,38 @@ def search(
             excerpt += "…"
         # PostgreSQL UUID casts use hyphens; SQLite's UUID storage does not.
         record_id = str(UUID(row["id"]))
+        metadata = {name: row[name] for name in METADATA_FIELDS}
+        for name in ("identity_id", "version_id", "proposal_id", "evidence_id", "source_snapshot_id"):
+            if metadata[name]:
+                metadata[name] = str(UUID(metadata[name]))
+        path = row["path_root"] + record_id
+        if row["kind"] == "fact" and row["status"] == "CURRENT":
+            path = path.replace("memory=history", "memory=current")
         items.append(SearchResult(id=record_id, kind=row["kind"], title=row["title"] or "Untitled",
-            excerpt=excerpt, status=row["status"], updated_at=row["updated_at"], path=row["path_root"] + record_id))
-    return SearchPage(items=items, total=total, has_more=offset + len(items) < total)
+            excerpt=excerpt, status=row["status"], updated_at=row["updated_at"], path=path, **metadata))
+    return SearchPage(items=items, total=total, has_more=offset + len(items) < total, fact_memory_enabled=facts_enabled)
+
+
+def _semantic_service(db: Session = Depends(get_db), user: User = Depends(get_current_user),
+                      embeddings: EmbeddingProvider = Depends(embedding_provider), settings: Settings = Depends(get_settings)):
+    if not fact_extraction_service.enabled(settings):
+        raise not_found("Workspace semantic search is disabled.")
+    return SemanticSearch(db, user.organization_id, user.id, embeddings, settings)
+
+
+@router.post("/search-index/refresh")
+def refresh_index(limit: int = Query(default=32, ge=1, le=64), service=Depends(_semantic_service)):
+    try:
+        return service.refresh(limit)
+    except EmbeddingUnavailable:
+        raise HTTPException(503, "The search index could not be refreshed. Try again later.") from None
+
+
+@router.get("/search/related", response_model=list[SearchResult])
+def related_sources(q: str = Query(min_length=1, max_length=200), kind: SearchKind = "all",
+                    project_id: UUID | None = None, service=Depends(_semantic_service)):
+    kinds = KINDS if kind == "all" else {kind} & KINDS
+    try:
+        return service.search(q, kinds=kinds, project=project_id)
+    except EmbeddingUnavailable:
+        raise HTTPException(503, "Related results are unavailable. Keyword search is still available.") from None

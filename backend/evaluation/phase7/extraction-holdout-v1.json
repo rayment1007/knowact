@@ -1,0 +1,698 @@
+{
+  "provider": "mock_fact_bundle",
+  "split": "holdout",
+  "corpus_sha256": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be",
+  "harness_sha256": "4a614afd219e5d73a504be83f4a2b9efa9c1b8bd0aa03abfdc9f7f28770c9a2d",
+  "provider_source_sha256": "69f64a236be73bb38e42210b9ee8d5a4e145de9df4cc01d0b1ac531756699726",
+  "wall_ms": 27.22,
+  "paid_calls": 0,
+  "provider_tokens": 0,
+  "provider_cost_usd": 0,
+  "retries": 0,
+  "counts": {
+    "gold_claims": 50,
+    "emitted_claims": 17,
+    "verbatim_claims": 17,
+    "supported_claims": 15,
+    "gold_rows_with_type_match": 16,
+    "gold_rows_with_value_match": 16,
+    "gold_rows_with_identity_match": 15,
+    "gold_rows_with_supported": 15
+  },
+  "sources_attempted": 54,
+  "controls_emitting_claims": {
+    "hold-vale-lunch": 1
+  },
+  "by_type": {
+    "DEADLINE": {
+      "gold_claims": 10,
+      "emitted_claims": 1,
+      "verbatim_claims": 1,
+      "supported_claims": 1,
+      "gold_rows_with_type_match": 1,
+      "gold_rows_with_value_match": 1,
+      "gold_rows_with_identity_match": 1,
+      "gold_rows_with_supported": 1
+    },
+    "DECISION": {
+      "gold_claims": 10,
+      "emitted_claims": 1,
+      "verbatim_claims": 1,
+      "supported_claims": 1,
+      "gold_rows_with_type_match": 1,
+      "gold_rows_with_value_match": 1,
+      "gold_rows_with_identity_match": 1,
+      "gold_rows_with_supported": 1
+    },
+    "MEETING_TIME": {
+      "gold_claims": 10,
+      "emitted_claims": 3,
+      "verbatim_claims": 3,
+      "supported_claims": 2,
+      "gold_rows_with_type_match": 3,
+      "gold_rows_with_value_match": 3,
+      "gold_rows_with_identity_match": 2,
+      "gold_rows_with_supported": 2
+    },
+    "PROJECT_STATUS": {
+      "gold_claims": 10,
+      "emitted_claims": 6,
+      "verbatim_claims": 6,
+      "supported_claims": 6,
+      "gold_rows_with_type_match": 6,
+      "gold_rows_with_value_match": 6,
+      "gold_rows_with_identity_match": 6,
+      "gold_rows_with_supported": 6
+    },
+    "RESPONSIBLE_PERSON": {
+      "gold_claims": 10,
+      "emitted_claims": 5,
+      "verbatim_claims": 5,
+      "supported_claims": 5,
+      "gold_rows_with_type_match": 5,
+      "gold_rows_with_value_match": 5,
+      "gold_rows_with_identity_match": 5,
+      "gold_rows_with_supported": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "hold-kestrel-bench-1",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Bench inspection (Cycle 7)",
+          "occurrence": null,
+          "value": "2027-04-06",
+          "evidence": "Starts: 2027-04-06",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ]
+    },
+    {
+      "id": "hold-kestrel-bench-2",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-kestrel-bench-3",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-kestrel-bench-4",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-kestrel-bench-5",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-linen-night-shift-1",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-linen-night-shift-2",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "2027-05-18",
+          "evidence": "Starts: 2027-05-18",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-linen-night-shift-3",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-linen-night-shift-4",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "2027-05-24",
+          "evidence": "Starts: 2027-05-24",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-linen-night-shift-5",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-moss-ferry-1",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-moss-ferry-2",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-moss-ferry-3",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-moss-ferry-4",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-moss-ferry-5",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-navy-audio-1",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "The Audio mix",
+          "occurrence": null,
+          "value": "2027-07-12",
+          "evidence": "The Audio mix is due 12 July 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-navy-audio-2",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-navy-audio-3",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-navy-audio-4",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-navy-audio-5",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-opal-stair-survey-1",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-opal-stair-survey-2",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Stair survey",
+          "occurrence": null,
+          "value": "BLOCKED",
+          "evidence": "Stair survey remains blocked.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-opal-stair-survey-3",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-opal-stair-survey-4",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Stair survey",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "Stair survey has been completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-opal-stair-survey-5",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "The survey",
+          "occurrence": null,
+          "value": "NOT_STARTED",
+          "evidence": "The survey has not started.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-pine-booklet-1",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "The Booklet layout",
+          "occurrence": null,
+          "value": "IN_PROGRESS",
+          "evidence": "The Booklet layout is in progress.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-pine-booklet-2",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Booklet layout",
+          "occurrence": null,
+          "value": "IN_PROGRESS",
+          "evidence": "Booklet layout is still in progress.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-pine-booklet-3",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-pine-booklet-4",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Booklet layout",
+          "occurrence": null,
+          "value": "NOT_STARTED",
+          "evidence": "Booklet layout has not started.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-pine-booklet-5",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-quill-proofing-1",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-quill-proofing-2",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-quill-proofing-3",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-quill-proofing-4",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-quill-proofing-5",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-reed-locker-1",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-reed-locker-2",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Locker finish",
+          "occurrence": null,
+          "value": "brass",
+          "evidence": "Decision for Locker finish: brass.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-reed-locker-3",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-reed-locker-4",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-reed-locker-5",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-sable-rig-1",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Rig inspection",
+          "occurrence": null,
+          "value": [
+            "Cleo Yu"
+          ],
+          "evidence": "Rig inspection is assigned to Cleo Yu.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-sable-rig-2",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-sable-rig-3",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-sable-rig-4",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Rig inspection",
+          "occurrence": null,
+          "value": [
+            "Pia Tan"
+          ],
+          "evidence": "Pia Tan owns Rig inspection.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-sable-rig-5",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "the inspection",
+          "occurrence": null,
+          "value": [
+            "Noa Loh"
+          ],
+          "evidence": "Noa Loh is responsible for the inspection.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-teal-catalogue-1",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-teal-catalogue-2",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Catalogue proof",
+          "occurrence": null,
+          "value": [
+            "Ena Shah",
+            "Leo Yen"
+          ],
+          "evidence": "Ena Shah and Leo Yen are responsible for Catalogue proof.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-teal-catalogue-3",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-teal-catalogue-4",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Catalogue proof",
+          "occurrence": null,
+          "value": [
+            "Rae Min",
+            "Tim Yap"
+          ],
+          "evidence": "Catalogue proof is assigned to Tim Yap and Rae Min.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "hold-teal-catalogue-5",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-amber-observation",
+      "kind": "no_fact",
+      "fact_type": null,
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-zephyr-booking",
+      "kind": "invalid",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-willow-finish",
+      "kind": "invalid",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "hold-mist-radio",
+      "kind": "failure",
+      "fact_type": "PROJECT_STATUS",
+      "status": "unavailable_input",
+      "claims": []
+    },
+    {
+      "id": "hold-vale-lunch",
+      "kind": "no_fact",
+      "fact_type": null,
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Lunch with a friend",
+          "occurrence": null,
+          "value": "2027-01-08",
+          "evidence": "Starts: 2027-01-08",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ]
+    }
+  ]
+}

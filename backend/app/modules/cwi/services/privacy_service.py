@@ -554,24 +554,8 @@ class PrivacyService:
             self.db.add(policy)
         self.db.flush()
 
-        # Apply the policy: EXTRACTED_ONLY drops retained raw content.
-        if mode == RawEmailRetentionMode.EXTRACTED_ONLY:
-            owned_connection_ids = select(IntegrationConnection.id).where(
-                IntegrationConnection.organization_id == org_id,
-                IntegrationConnection.user_id == user_id,
-            )
-            self.db.execute(
-                sa_update(EmailMessageRecord)
-                .where(EmailMessageRecord.organization_id == org_id)
-                .where(
-                    EmailMessageRecord.integration_connection_id.in_(
-                        owned_connection_ids
-                    )
-                )
-                .where(EmailMessageRecord.stored_raw.is_(True))
-                .values(stored_raw=False)
-            )
-            self.db.flush()
+        from app.modules.cwi.services.email_retention import apply_retention
+        apply_retention(self.db, org_id, user_id, policy)
         return policy
 
     # -- Last-sync status (Requirement 33.6) --------------------------------

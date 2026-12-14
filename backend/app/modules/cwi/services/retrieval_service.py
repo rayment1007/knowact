@@ -163,6 +163,7 @@ class RetrievalService:
         query: str,
         filters: RetrievalFilters | None = None,
         k: int = 10,
+        query_vector: list[float] | None = None,
     ) -> list[RetrievedChunk]:
         """Return the top-``k`` permitted chunks for ``query`` (Req 29.4-29.7).
 
@@ -241,7 +242,14 @@ class RetrievalService:
             ]
 
         # --- Similarity ranking (Python; portable across SQLite/PG) --------
-        query_vector = self.embedding_provider.embed([query])[0]
+        if not rows:
+            return []
+        if query_vector is None:
+            try:
+                query_vector = self.embedding_provider.embed([query])[0]
+            except Exception:
+                # Keyword evidence can still answer when the embedding provider is offline.
+                return []
         scored: list[tuple[float, DocumentChunk]] = []
         for row in rows:
             asset = assets.get(row.document_asset_id)

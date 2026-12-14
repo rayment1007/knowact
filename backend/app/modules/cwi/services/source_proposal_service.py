@@ -3,6 +3,7 @@ import hashlib
 import json
 from datetime import date
 from typing import Literal
+from uuid import UUID
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -12,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import get_settings
 from app.core.models import ActionItem, AuditLog, ClassificationResult, KnowledgeItem
 from app.core.services.ai_provider import AIProviderError
+from app.core.services.work_dependencies import WorkDependencies
 from app.dependencies import get_ai_provider, not_found
 from app.modules.cwi.models import DocumentChunk, SourceProposal
 from app.modules.cwi.services.workspace_sources import _source
@@ -82,7 +84,7 @@ def snapshot(db, user, kind, source_id, acknowledged=False, lock=False):
         truncated = len(text) > MAX_TEXT
     else:
         text = source.content if source else ""
-        fingerprint_data = text
+        fingerprint_data = [source.revision, text] if kind == "source" and source and source.revision > 1 else text
         truncated = len(text) > MAX_TEXT
     if not text.strip():
         raise HTTPException(409, "This source has no readable text to analyse.")
@@ -108,9 +110,21 @@ def audit(db, user, row, action, target_type="SourceProposal", target_id=None):
         detail={"proposal_id": str(row.id), "source_kind": row.source_kind, "source_id": str(row.source_id), "version": row.version}))
 
 
-def generate(db, user, kind, source_id, target: Literal["knowledge", "action"], acknowledged):
-    title, text, fingerprint, truncated, _ = snapshot(db, user, kind, source_id, acknowledged)
-    key = digest([user.id, kind, source_id, target, fingerprint])
+def generate(db, user, kind, source_id, target: Literal["knowledge", "action"], acknowledged, project_id=None):
+    title, text, fingerprint, truncated, source = snapshot(db, user, kind, source_id, acknowledged)
+    from app.core.services.fact_extraction_service import enabled
+    deps = WorkDependencies(db, user.organization_id, user.id)
+    manifest, fact_values = None, []
+    if target == "action" and enabled():
+        manifest = deps.capture(sources=[(kind, source_id)], project_id=project_id, acknowledge_sensitive=acknowledged)
+        current, details = deps.refresh(manifest)
+        if current != manifest:
+            raise HTTPException(409, "The evidence changed while preparing this draft. Generate it again.")
+        fact_values = details["facts"]
+    elif project_id is not None:
+        raise HTTPException(422, "Project-linked action drafting requires enabled fact memory.")
+    key_data = [user.id, kind, source_id, target, fingerprint]
+    key = digest([*key_data, manifest] if manifest else key_data)
     existing = db.scalar(select(SourceProposal).where(SourceProposal.active_key == key))
     if existing:
         return existing
@@ -118,7 +132,8 @@ def generate(db, user, kind, source_id, target: Literal["knowledge", "action"], 
     if settings.ai_provider == "llm" and not settings.llm_api_key:
         raise HTTPException(503, "AI drafting is not configured. Please try again after configuration is restored.")
     row = SourceProposal(organization_id=user.organization_id, user_id=user.id, source_kind=kind,
-        source_id=source_id, source_title=title, source_fingerprint=fingerprint, target=target,
+        source_id=source_id, source_title=title, source_fingerprint=fingerprint, target=target, dependency_manifest=manifest,
+        source_revision=source.revision if kind == "source" and source and source.source_type == "MANUAL" else None,
         active_key=key, provider="openai" if settings.ai_provider == "llm" else "mock",
         sensitivity_acknowledged=acknowledged, analysis_truncated=truncated)
     # Reserve the unique pending draft before the paid call. Concurrent requests
@@ -132,7 +147,9 @@ def generate(db, user, kind, source_id, target: Literal["knowledge", "action"], 
             return existing
         raise
     try:
-        output = get_ai_provider(settings).prepare_source_draft(text, title, target)
+        provider = get_ai_provider(settings)
+        options = {"accepted_facts": fact_values} if fact_values else {}
+        output = provider.prepare_source_draft(text, title, target, **options)
         quote = " ".join(output.evidence_text.split())
         if output.insufficient_evidence or not quote or quote not in " ".join(text.split()):
             raise HTTPException(422, "The AI could not produce a draft supported by this source. Nothing was created; try again or add more source detail.")
@@ -154,6 +171,8 @@ def update(db, user, row, version, payload, approve=False):
         return row  # A retry never creates a duplicate.
     if row.status != "SUGGESTED" or row.version != version:
         raise HTTPException(409, "This draft has changed. Reopen it to review the latest version.")
+    if row.dependency_manifest is not None:
+        WorkDependencies(db, user.organization_id, user.id).require_fresh(row.dependency_manifest)
     values = clean_payload(row.target, payload)
     from app.core.services.fact_extraction_service import for_summary
     extraction = for_summary(db, user, row.id) if row.target == "knowledge" else None
@@ -169,13 +188,19 @@ def update(db, user, row, version, payload, approve=False):
             _, _, fingerprint, _, source = snapshot(db, user, row.source_kind, row.source_id, row.sensitivity_acknowledged, lock=True)
         if fingerprint != row.source_fingerprint:
             raise HTTPException(409, "The original source changed. Discard this draft and generate a new one before approving.")
+        if row.source_kind == "source" and source and source.source_type == "MANUAL":
+            row.source_revision = source.revision
         if row.target == "knowledge":
             result = KnowledgeItem(organization_id=user.organization_id, workspace_owner_id=user.id, source_item_id=source.id if source else None,
+                source_revision=row.source_revision,
                 summary=values["summary"], key_points=values["key_points"], evidence_text=row.evidence_text,
                 business_entity_id=extraction.project_id if extraction else None,
                 knowledge_type="CONTEXT", status="CONFIRMED")
         else:
             result = ActionItem(organization_id=user.organization_id, workspace_owner_id=user.id, owner_id=user.id,
+                dependency_manifest=row.dependency_manifest,
+                business_entity_id=UUID(row.dependency_manifest["seed"]["project_id"]) if row.dependency_manifest and
+                    row.dependency_manifest["seed"]["project_id"] else None,
                 title=values["title"], description=values["description"],
                 due_date=date.fromisoformat(values["due_date"]) if values["due_date"] else None,
                 status="OPEN", evidence_text=row.evidence_text, ai_generated=True)
@@ -194,24 +219,28 @@ def discard_unapproved(db, org_id, kind, ids):
             SourceProposal.source_kind == kind, SourceProposal.source_id.in_(ids), SourceProposal.status != "APPROVED"))
 
 
-def origin(db, user, kind, source_id, title="Original source"):
+def origin(db, user, kind, source_id, title="Original source", revision=None):
     try:
         row, source = _source(db, user, kind, source_id)
         available = kind != "email" or source is not None
         title = row.subject if kind == "email" else row.filename if kind == "file" else row.title
+        if kind == "source" and revision:
+            from app.core.services.manual_notes import edition
+            saved = edition(db, user, source_id, revision)
+            title = f"{saved['title']} · Revision {revision}"
     except HTTPException as error:
         if error.status_code != 404:
             raise
         available = False
     return {"kind": kind, "id": str(source_id), "title": title, "available": available,
-            "path": f"/workspace/sources?item={kind}:{source_id}" if available else None}
+            "path": (f"/workspace/sources?item={kind}:{source_id}" + (f"&revision={revision}" if revision else "")) if available else None}
 
 
-def result_origins(db, user, target, result_id, source_item_id=None):
+def result_origins(db, user, target, result_id, source_item_id=None, source_revision=None):
     rows = db.scalars(select(SourceProposal).where(SourceProposal.organization_id == user.organization_id,
         SourceProposal.user_id == user.id, SourceProposal.target == target,
         SourceProposal.result_id == result_id, SourceProposal.status == "APPROVED"))
-    origins = [origin(db, user, row.source_kind, row.source_id, row.source_title) for row in rows]
+    origins = [origin(db, user, row.source_kind, row.source_id, row.source_title, row.source_revision) for row in rows]
     if not origins and source_item_id:
-        origins = [origin(db, user, "source", source_item_id)]
+        origins = [origin(db, user, "source", source_item_id, revision=source_revision)]
     return origins

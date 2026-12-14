@@ -58,6 +58,25 @@ describe("session workspace cache", () => {
     expect(peekCache("/actions")).toEqual(["new"]);
   });
 
+  it("caches fact detail and invalidates it after fact, project and source changes", async () => {
+    const path = "/fact-memory/proposals/cache-test";
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => json({ ok: true }));
+    vi.stubGlobal("fetch", fetcher);
+    await api.get(path);
+    await api.post(`${path}/advice`, {});
+    await api.get(path);
+    expect(fetcher.mock.calls.filter(([url, init]) => url === `/api${path}` && init.method === "GET")).toHaveLength(1);
+
+    await api.post(`${path}/review`, {});
+    expect(peekCache(path)).toBeUndefined();
+    await api.get(path);
+    await api.patch("/business-entities/cache-test", {});
+    expect(peekCache(path)).toBeUndefined();
+    await api.get(path);
+    await api.del("/documents/cache-test");
+    expect(peekCache(path)).toBeUndefined();
+  });
+
   it("keeps other modules after adding a note, but refreshes detached draft provenance after deleting its source", async () => {
     const fetcher = vi.fn(async (_url: string) => json([]));
     vi.stubGlobal("fetch", fetcher);
@@ -70,6 +89,19 @@ describe("session workspace cache", () => {
     await Promise.all(paths.map(path => api.get(path)));
     for (const path of paths.slice(0, 3)) expect(fetcher.mock.calls.filter(call => String(call[0]) === `/api${path}`)).toHaveLength(2);
     expect(fetcher.mock.calls.filter(call => String(call[0]) === "/api/documents")).toHaveLength(1);
+  });
+
+  it("drops document text after a committed removal even while file erasure awaits a retry", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json({ raw_content: "Private" })).mockResolvedValueOnce(
+      new Response(JSON.stringify({ detail: { code: "DOCUMENT_REMOVAL_PENDING" } }), {
+        status: 503, headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    const path = "/workspace/source/file/old-file";
+    await api.get(path);
+    await expect(api.del("/documents/old-file")).rejects.toMatchObject({ status: 503 });
+    expect(peekCache(path)).toBeUndefined();
   });
 
   it("clears private data and discards pending responses at an account boundary", async () => {

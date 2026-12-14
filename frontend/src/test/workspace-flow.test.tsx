@@ -62,8 +62,10 @@ describe("workspace login sync", () => {
     expect(await screen.findByText("⚠ Sync failed", { exact: true })).toBeInTheDocument();
     expect(screen.getByText(/Last successful sync:.*2026, \d{2}:\d{2}:\d{2}/)).toBeInTheDocument();
     expect(workspaceApi.syncCalendar).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole("button", { name: "Sync Now" }));
+    await user.click(screen.getByRole("button", { name: "Retry Gmail sync" }));
     await waitFor(() => expect(screen.queryByText(/Sync failed/)).not.toBeInTheDocument());
+    expect(workspaceApi.syncCalendar).toHaveBeenCalledOnce();
+    expect(gmailApi.syncNow).toHaveBeenCalledTimes(2);
   });
 });
 

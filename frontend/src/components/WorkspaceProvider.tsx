@@ -8,7 +8,8 @@ interface WorkspaceState {
   connections: IntegrationConnection[]; summary: WorkspaceSummary | null;
   syncing: boolean; loading: boolean; error: string | null;
   failures: Record<string, string>;
-  sync: () => Promise<void>; refresh: () => Promise<void>;
+  syncingId: string | null;
+  sync: (connectionId?: string) => Promise<void>; refresh: () => Promise<void>;
 }
 const Context = createContext<WorkspaceState | null>(null);
 export const useWorkspace = () => {
@@ -21,6 +22,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [connections, setConnections] = useState<IntegrationConnection[]>([]);
   const [summary, setSummary] = useState<WorkspaceSummary | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [syncingId, setSyncingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [failures, setFailures] = useState<Record<string, string>>({});
@@ -38,18 +40,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   }, []);
 
-  const sync = useCallback(async () => {
+  const sync = useCallback(async (connectionId?: string) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setSyncing(true);
     setError(null);
-    setFailures({});
+    setSyncingId(connectionId ?? null);
+    setFailures(previous => {
+      if (!connectionId) return {};
+      const next = { ...previous };
+      delete next[connectionId];
+      return next;
+    });
     let connectionError = false;
     try {
       invalidateApiCache(["/integrations"], false);
       const current = await integrationsApi.list();
       setConnections(current);
-      const active = current.filter(connection => connection.status === "CONNECTED");
+      const active = current.filter(connection => connection.status === "CONNECTED" && (!connectionId || connection.id === connectionId));
       await Promise.allSettled(active.map(async connection => {
         try {
           if (connection.service === "GMAIL") await gmailApi.syncNow(connection.id);
@@ -68,6 +76,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (connectionError) setError("Could not read Google connections for this sync. Retry with Sync Now.");
       inFlight.current = false;
       setSyncing(false);
+      setSyncingId(null);
       setLoading(false);
     }
   }, [refresh]);
@@ -82,5 +91,5 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     if (!inFlight.current && ["/integrations", "/workspace/summary"].some(path => matchesPaths(path, paths))) void refresh();
   }), [refresh]);
 
-  return <Context.Provider value={{ connections, summary, syncing, loading, error, failures, sync, refresh }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ connections, summary, syncing, syncingId, loading, error, failures, sync, refresh }}>{children}</Context.Provider>;
 }

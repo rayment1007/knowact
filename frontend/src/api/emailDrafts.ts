@@ -19,7 +19,9 @@ import type {
 } from "./types";
 
 export const emailDraftsApi = {
+  reconcile: (id: string) => api.post<EmailDraft>(`/email-drafts/${id}/reconcile`),
   /** Request an AI draft grounded in permitted context (`AI_SUGGESTED`). */
+  regenerate: (id: string) => api.post<EmailDraft>(`/email-drafts/${id}/regenerate`),
   request: (payload: EmailDraftRequest) =>
     api.post<EmailDraft>("/email-drafts", payload),
 
@@ -27,15 +29,15 @@ export const emailDraftsApi = {
   list: () => api.get<EmailDraft[]>("/email-drafts"),
 
   /** Fetch a single draft; a cross-org/missing id yields ApiError(404). */
-  get: (draftId: string) => api.get<EmailDraft>(`/email-drafts/${draftId}`),
+  get: (draftId: string) => api.get<EmailDraft>(`/email-drafts/${draftId}`, { cache: "no-store" }),
 
   /** Edit draft content before it is sent (Requirement 32.5). */
   edit: (draftId: string, edit: EmailDraftEdit) =>
     api.patch<EmailDraft>(`/email-drafts/${draftId}`, edit),
 
   /** Approve draft content → `USER_APPROVED` (Requirement 32.5). */
-  approve: (draftId: string) =>
-    api.post<EmailDraft>(`/email-drafts/${draftId}/approve`),
+  approve: (draftId: string, token?: string | null) =>
+    api.post<EmailDraft>(`/email-drafts/${draftId}/approve`, token ? { expected_review_token: token } : undefined),
 
   /** Reject the draft → `REJECTED` (Requirement 32.5). */
   reject: (draftId: string) =>
@@ -45,15 +47,15 @@ export const emailDraftsApi = {
    * Create a real Gmail draft from an approved draft (Requirement 32.6).
    * Requires the incremental `gmail.compose` scope; without it, ApiError(403).
    */
-  createGmailDraft: (draftId: string) =>
-    api.post<EmailDraft>(`/email-drafts/${draftId}/create-gmail-draft`),
+  createGmailDraft: (draftId: string, token?: string | null) =>
+    api.post<EmailDraft>(`/email-drafts/${draftId}/create-gmail-draft`, token ? { expected_review_token: token } : undefined),
 
   /**
    * Send the draft after a SEPARATE explicit confirmation (Requirement 32.7,
    * 32.8). `confirm` must be `true`; the send is idempotent under retry.
    */
-  send: (draftId: string, confirm: boolean) =>
-    api.post<EmailDraft>(`/email-drafts/${draftId}/send`, { confirm }),
+  send: (draftId: string, confirm: boolean, token?: string | null) =>
+    api.post<EmailDraft>(`/email-drafts/${draftId}/send`, { confirm, expected_review_token: token ?? undefined }),
 
   /**
    * Permanently delete the LOCAL draft only — this never calls Gmail, so any

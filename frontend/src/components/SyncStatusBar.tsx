@@ -5,7 +5,7 @@ import { formatTimestamp } from "@/utils/workspaceDates";
 import WorkspaceIcon from "./WorkspaceIcon";
 
 export default function SyncStatusBar() {
-  const { connections, syncing, loading, error, failures, sync } = useWorkspace();
+  const { connections, syncing, syncingId, loading, error, failures, sync } = useWorkspace();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -31,10 +31,12 @@ export default function SyncStatusBar() {
           const syncFailed = !!connection && !!(failures[connection.id] || connection.last_error);
           const active = connection?.status === "CONNECTED";
           const lastSync = formatTimestamp(connection?.last_sync_at);
-          const busy = syncing && active;
+          const busy = syncing && active && (!syncingId || syncingId === connection?.id);
           const good = active && !!lastSync && !syncFailed && !busy;
           const status = loading ? "Checking…" : busy ? "Syncing…" : syncFailed ? "⚠ Sync failed" : connection && ["EXPIRED", "ERROR"].includes(connection.status) ? "Reconnect needed" : !active ? "Connect account" : lastSync ? `✓ Last sync: ${lastSync}` : "Not synced yet";
-          return <Link key={connection?.id ?? service} to="/settings" onClick={() => setOpen(false)} className="flex items-start gap-2 rounded focus-visible:ring-2 focus-visible:ring-blue-500"><WorkspaceIcon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" /><span className="min-w-0"><span className="block text-xs font-semibold text-slate-800">{label}</span>{found.length > 1 && <span className="block break-all text-[11px] text-slate-500">{connection?.account_email}</span>}<span className={`mt-1 block text-xs ${good ? "text-emerald-700" : syncFailed ? "text-amber-700" : "text-slate-500"}`}>{status}</span>{!good && lastSync && <span className="mt-1 block text-[11px] text-slate-500">Last successful sync: {lastSync}</span>}{syncFailed && !lastSync && <span className="mt-1 block text-[11px] text-slate-500">No successful sync yet</span>}</span></Link>;
+          return <div key={connection?.id ?? service}><Link to="/settings" onClick={() => setOpen(false)} className="flex items-start gap-2 rounded focus-visible:ring-2 focus-visible:ring-blue-500"><WorkspaceIcon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" /><span className="min-w-0"><span className="block text-xs font-semibold text-slate-800">{label}</span>{found.length > 1 && <span className="block break-all text-[11px] text-slate-500">{connection?.account_email}</span>}<span className={`mt-1 block text-xs ${good ? "text-emerald-700" : syncFailed ? "text-amber-700" : "text-slate-500"}`}>{status}</span>{!good && lastSync && <span className="mt-1 block text-[11px] text-slate-500">Last successful sync: {lastSync}</span>}{syncFailed && !lastSync && <span className="mt-1 block text-[11px] text-slate-500">No successful sync yet</span>}</span></Link>
+            {syncFailed && active && connection && <button className="ml-6 mt-1 text-xs font-medium text-blue-700 underline" disabled={syncing} onClick={() => void sync(connection.id)}>Retry {label} sync</button>}
+          </div>;
         });
       })}</div>
       <p className="mt-4 border-t border-slate-100 pt-3 text-[10px] text-slate-400">Times shown in {Intl.DateTimeFormat().resolvedOptions().timeZone}.</p>

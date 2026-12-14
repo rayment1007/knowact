@@ -35,6 +35,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -236,6 +237,8 @@ class SourceItem(OrganizationScopedMixin, Base):
 
     __tablename__ = "source_items"
 
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default=text("1"))
+
     id: Mapped[uuid.UUID] = _uuid_pk()
     created_by: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
@@ -261,6 +264,19 @@ class SourceItem(OrganizationScopedMixin, Base):
     )
 
 
+class ManualNoteRevision(OrganizationScopedMixin, Base):
+    """Immutable content of a saved note edition. Editing never rewrites an edition."""
+
+    __tablename__ = "manual_note_revisions"
+
+    source_item_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("source_items.id", ondelete="CASCADE"), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    title: Mapped[str] = mapped_column(String(512), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = _created_at()
+
+
 class ClassificationResult(Base):
     """AI classification of a source item across three orthogonal axes.
 
@@ -275,6 +291,8 @@ class ClassificationResult(Base):
     """
 
     __tablename__ = "classification_results"
+
+    source_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default=text("1"))
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     source_item_id: Mapped[uuid.UUID] = mapped_column(
@@ -324,6 +342,8 @@ class KnowledgeItem(OrganizationScopedMixin, Base):
     """A structured, evidence-backed piece of knowledge."""
 
     __tablename__ = "knowledge_items"
+
+    source_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     workspace_owner_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id"), nullable=True, index=True,
@@ -386,6 +406,7 @@ class ActionItem(OrganizationScopedMixin, Base):
     """A task derived from a confirmed recommendation or created manually."""
 
     __tablename__ = "action_items"
+    dependency_manifest: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
 
     workspace_owner_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id"), nullable=True, index=True,

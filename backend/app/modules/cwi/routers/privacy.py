@@ -17,6 +17,7 @@ Routes:
 
 from __future__ import annotations
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response, status
@@ -48,6 +49,27 @@ from app.modules.cwi.services.privacy_service import PrivacyService
 from app.modules.cwi.services.storage import StorageBackend
 
 router = APIRouter(prefix="/privacy", tags=["privacy"])
+
+
+@router.get("/source-removals")
+def source_removals(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    from app.modules.cwi.models import SourceRemoval
+    from app.modules.cwi.services.source_removal import receipt_query
+    rows = db.scalars(receipt_query(user.organization_id, user.id).where(SourceRemoval.status != "PURGED")
+        .order_by(SourceRemoval.updated_at.desc(), SourceRemoval.source_id))
+    return [{"source_kind": row.source_kind, "source_id": row.source_id,
+             "status": row.status, "updated_at": row.updated_at} for row in rows]
+
+
+@router.delete("/sources/{kind}/{source_id}")
+def purge_local_source(kind: Literal["file", "email", "source", "calendar"], source_id: UUID,
+                       response: Response, db: Session = Depends(get_db), user: User = Depends(get_current_user),
+                       storage: StorageBackend = Depends(storage_backend)):
+    from app.modules.cwi.services.source_purge import purge_source
+    outcome = purge_source(db, user.organization_id, user.id, kind, source_id, storage)
+    if outcome["status"] == "STORAGE_PENDING":
+        response.status_code = 202
+    return outcome
 
 
 def _service(
@@ -189,6 +211,7 @@ def answer_provenance(
             for e in (log.evidence_json or [])
         ],
         created_at=log.created_at,
+        memory_context=log.memory_context_json or {},
     )
 
 
@@ -196,6 +219,7 @@ def _citation_payload(raw: dict) -> dict:
     """Coerce a persisted citation/evidence dict into the view's fields."""
 
     return {
+        **{key: raw.get(key) for key in ("memory_state", "fact_identity_id", "fact_version_id", "fact_proposal_id", "evidence_id", "source_snapshot_id", "source_fingerprint")},
         "source_type": raw.get("source_type", ""),
         "source_id": raw.get("source_id"),
         "title": raw.get("title", ""),

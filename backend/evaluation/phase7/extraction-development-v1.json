@@ -1,0 +1,817 @@
+{
+  "provider": "mock_fact_bundle",
+  "split": "development",
+  "corpus_sha256": "cb234f92d2d65f5304afe14ea08c9a508eafdcba49181c6d170f4d3c5625e96d",
+  "harness_sha256": "4a614afd219e5d73a504be83f4a2b9efa9c1b8bd0aa03abfdc9f7f28770c9a2d",
+  "provider_source_sha256": "69f64a236be73bb38e42210b9ee8d5a4e145de9df4cc01d0b1ac531756699726",
+  "wall_ms": 38.975,
+  "paid_calls": 0,
+  "provider_tokens": 0,
+  "provider_cost_usd": 0,
+  "retries": 0,
+  "counts": {
+    "gold_claims": 50,
+    "emitted_claims": 26,
+    "verbatim_claims": 26,
+    "supported_claims": 23,
+    "gold_rows_with_type_match": 25,
+    "gold_rows_with_value_match": 25,
+    "gold_rows_with_identity_match": 23,
+    "gold_rows_with_supported": 23
+  },
+  "sources_attempted": 54,
+  "controls_emitting_claims": {
+    "dev-juniper-rail": 1
+  },
+  "by_type": {
+    "DEADLINE": {
+      "gold_claims": 10,
+      "emitted_claims": 4,
+      "verbatim_claims": 4,
+      "supported_claims": 4,
+      "gold_rows_with_type_match": 4,
+      "gold_rows_with_value_match": 4,
+      "gold_rows_with_identity_match": 4,
+      "gold_rows_with_supported": 4
+    },
+    "DECISION": {
+      "gold_claims": 10,
+      "emitted_claims": 2,
+      "verbatim_claims": 2,
+      "supported_claims": 2,
+      "gold_rows_with_type_match": 2,
+      "gold_rows_with_value_match": 2,
+      "gold_rows_with_identity_match": 2,
+      "gold_rows_with_supported": 2
+    },
+    "MEETING_TIME": {
+      "gold_claims": 10,
+      "emitted_claims": 8,
+      "verbatim_claims": 8,
+      "supported_claims": 6,
+      "gold_rows_with_type_match": 8,
+      "gold_rows_with_value_match": 8,
+      "gold_rows_with_identity_match": 6,
+      "gold_rows_with_supported": 6
+    },
+    "PROJECT_STATUS": {
+      "gold_claims": 10,
+      "emitted_claims": 5,
+      "verbatim_claims": 5,
+      "supported_claims": 5,
+      "gold_rows_with_type_match": 5,
+      "gold_rows_with_value_match": 5,
+      "gold_rows_with_identity_match": 5,
+      "gold_rows_with_supported": 5
+    },
+    "RESPONSIBLE_PERSON": {
+      "gold_claims": 10,
+      "emitted_claims": 6,
+      "verbatim_claims": 6,
+      "supported_claims": 6,
+      "gold_rows_with_type_match": 6,
+      "gold_rows_with_value_match": 6,
+      "gold_rows_with_identity_match": 6,
+      "gold_rows_with_supported": 6
+    }
+  },
+  "cases": [
+    {
+      "id": "dev-meeting-01",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "UAT meeting",
+          "occurrence": null,
+          "value": "2026-12-10",
+          "evidence": "The Atlas UAT meeting is on 10 December 2026.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-meeting-02",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "UAT meeting",
+          "occurrence": null,
+          "value": "2026-12-10",
+          "evidence": "The Atlas UAT meeting remains on 10 December 2026.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-meeting-03",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "UAT meeting",
+          "occurrence": null,
+          "value": "2026-12-12",
+          "evidence": "The Atlas UAT meeting has moved from 10 to 12 December 2026.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-meeting-04",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "UAT meeting",
+          "occurrence": null,
+          "value": "2026-12-14",
+          "evidence": "The Atlas UAT meeting is on 14 December 2026.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-meeting-05",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "review meeting",
+          "occurrence": null,
+          "value": "2026-12-15",
+          "evidence": "A review meeting is on 15 December 2026.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-birch-field-brief-1",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "2027-01-13",
+          "evidence": "Starts: 2027-01-13",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ]
+    },
+    {
+      "id": "dev-birch-field-brief-2",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-birch-field-brief-3",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-birch-field-brief-4",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "2027-01-21",
+          "evidence": "Starts: 2027-01-21",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ]
+    },
+    {
+      "id": "dev-birch-field-brief-5",
+      "kind": "comparison",
+      "fact_type": "MEETING_TIME",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "team meeting",
+          "occurrence": null,
+          "value": "2027-01-22",
+          "evidence": "Starts: 2027-01-22",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-cedar-inventory-1",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "The Inventory audit",
+          "occurrence": null,
+          "value": "2027-02-03",
+          "evidence": "The Inventory audit is due on 3 February 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-cedar-inventory-2",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-cedar-inventory-3",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-cedar-inventory-4",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-cedar-inventory-5",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "The audit",
+          "occurrence": null,
+          "value": "2027-02-11",
+          "evidence": "The audit is due on 11 February 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-coral-caption-1",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Caption delivery",
+          "occurrence": null,
+          "value": "2027-03-09",
+          "evidence": "Caption delivery deadline: 9 March 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-coral-caption-2",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-coral-caption-3",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-coral-caption-4",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Caption delivery",
+          "occurrence": null,
+          "value": "2027-03-12",
+          "evidence": "Caption delivery is due on 12 March 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-coral-caption-5",
+      "kind": "comparison",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-dove-indexing-1",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Index rebuild",
+          "occurrence": null,
+          "value": "IN_PROGRESS",
+          "evidence": "Index rebuild is in progress.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-dove-indexing-2",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-dove-indexing-3",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-dove-indexing-4",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Index rebuild",
+          "occurrence": null,
+          "value": "BLOCKED",
+          "evidence": "Index rebuild is blocked.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-dove-indexing-5",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "The rebuild",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "The rebuild is completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-fern-colour-1",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Colour review",
+          "occurrence": null,
+          "value": "NOT_STARTED",
+          "evidence": "Colour review has not started.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-fern-colour-2",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-fern-colour-3",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-fern-colour-4",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Colour review",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "Colour review is completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-fern-colour-5",
+      "kind": "comparison",
+      "fact_type": "PROJECT_STATUS",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-gale-archive-1",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Archive format",
+          "occurrence": null,
+          "value": "ZIP",
+          "evidence": "Decision for Archive format: ZIP.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-gale-archive-2",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-gale-archive-3",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-gale-archive-4",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Archive format",
+          "occurrence": null,
+          "value": "7Z",
+          "evidence": "Decision for Archive format: 7Z.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-gale-archive-5",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-heath-badge-1",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-heath-badge-2",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-heath-badge-3",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-heath-badge-4",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-heath-badge-5",
+      "kind": "comparison",
+      "fact_type": "DECISION",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-iris-packaging-1",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Packaging",
+          "occurrence": null,
+          "value": [
+            "Maya Loh"
+          ],
+          "evidence": "Owner for Packaging: Maya Loh.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-iris-packaging-2",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Packaging",
+          "occurrence": null,
+          "value": [
+            "Maya Loh"
+          ],
+          "evidence": "Packaging is assigned to Maya Loh.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-iris-packaging-3",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-iris-packaging-4",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Packaging",
+          "occurrence": null,
+          "value": [
+            "Uma Ng"
+          ],
+          "evidence": "Owner for Packaging: Uma Ng.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-iris-packaging-5",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-jute-receipts-1",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Receipt checks",
+          "occurrence": null,
+          "value": [
+            "Anu Park",
+            "Ben Cho"
+          ],
+          "evidence": "Owners for Receipt checks: Ben Cho and Anu Park.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-jute-receipts-2",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Receipt checks",
+          "occurrence": null,
+          "value": [
+            "Anu Park",
+            "Ben Cho"
+          ],
+          "evidence": "Receipt checks is assigned to Anu Park and Ben Cho.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-jute-receipts-3",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-jute-receipts-4",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Receipt checks",
+          "occurrence": null,
+          "value": [
+            "Mira Lam"
+          ],
+          "evidence": "Mira Lam is responsible for Receipt checks.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ]
+    },
+    {
+      "id": "dev-jute-receipts-5",
+      "kind": "comparison",
+      "fact_type": "RESPONSIBLE_PERSON",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-mulch-stock-check",
+      "kind": "no_fact",
+      "fact_type": null,
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-orbit-cutoff",
+      "kind": "invalid",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-welkin-label",
+      "kind": "invalid",
+      "fact_type": "DEADLINE",
+      "status": "processed",
+      "claims": []
+    },
+    {
+      "id": "dev-brook-dock",
+      "kind": "failure",
+      "fact_type": "PROJECT_STATUS",
+      "status": "unavailable_input",
+      "claims": []
+    },
+    {
+      "id": "dev-juniper-rail",
+      "kind": "no_fact",
+      "fact_type": null,
+      "status": "processed",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Draft schedule ideas",
+          "occurrence": null,
+          "value": "2027-01-08",
+          "evidence": "Starts: 2027-01-08",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ]
+    }
+  ]
+}

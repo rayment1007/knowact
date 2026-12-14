@@ -11,6 +11,7 @@
 import { api } from "./client";
 import type {
   CalendarAddRequest,
+  CalendarPreview,
   CalendarDailyBriefBlockRequest,
   CalendarEventLink,
   CalendarUpdateRequest,
@@ -18,6 +19,14 @@ import type {
 } from "./types";
 
 export const calendarApi = {
+  previewAdd: (id: string, request: CalendarAddRequest) =>
+    api.post<CalendarPreview>(`/actions/${id}/calendar-preview`, request),
+  previewUpdate: (id: string, request: CalendarUpdateRequest) =>
+    api.post<CalendarPreview>(`/calendar/links/${id}/preview-update`, request),
+  previewDelete: (id: string) =>
+    api.post<CalendarPreview>(`/calendar/links/${id}/preview-delete`),
+  previewDailyBriefBlock: (request: CalendarDailyBriefBlockRequest) =>
+    api.post<CalendarPreview>("/calendar/daily-brief-block/calendar-preview", request),
   removeSource: (sourceId: string) => api.del<void>(`/calendar/sources/${sourceId}`),
   /** List the writable calendars for a connection (Requirement 28.3). */
   listCalendars: (connectionId: string) =>
@@ -46,12 +55,12 @@ export const calendarApi = {
     api.patch<CalendarEventLink>(`/calendar/links/${linkId}`, request),
 
   /** Cancel/delete a calendar event on Google (Requirement 28.6). */
-  cancelEvent: (linkId: string) =>
-    api.post<CalendarEventLink>(`/calendar/links/${linkId}/cancel`),
+  cancelEvent: (linkId: string, token?: string | null) =>
+    api.post<CalendarEventLink>(`/calendar/links/${linkId}/cancel`, token ? { expected_review_token: token } : undefined),
 
   /** Retry a failed calendar sync (Requirement 28.6). */
-  retry: (linkId: string) =>
-    api.post<CalendarEventLink>(`/calendar/links/${linkId}/retry`),
+  retry: (linkId: string, token?: string | null) =>
+    api.post<CalendarEventLink>(`/calendar/links/${linkId}/retry`, token ? { expected_review_token: token } : undefined),
 
   /** Create the optional recurring Daily Brief calendar block (Req 28.9). */
   createDailyBriefBlock: (request: CalendarDailyBriefBlockRequest) =>

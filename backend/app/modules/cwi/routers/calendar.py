@@ -35,11 +35,13 @@ from app.modules.cwi.schemas import (
     CalendarAddRequest,
     CalendarDailyBriefBlockRequest,
     CalendarEventLinkView,
+    CalendarPreviewView,
+    DependencyConfirmation,
     CalendarUpdateRequest,
     CalendarView,
 )
 from app.modules.cwi.services.calendar_client import CalendarClient, CalendarInfo, CalendarClientError
-from app.modules.cwi.services.calendar_service import CalendarService
+from app.modules.cwi.services.calendar_service import CalendarService, calendar_link_view
 from app.modules.cwi.services.google_oauth import (
     GoogleOAuthClient,
     GoogleOAuthError,
@@ -139,6 +141,34 @@ def list_calendars(
     return [_calendar_view(c) for c in calendars]
 
 
+@router.post("/actions/{action_id}/calendar-preview", response_model=CalendarPreviewView)
+def preview_add(
+    action_id: UUID, payload: CalendarAddRequest,
+    service: CalendarService = Depends(_service), user: User = Depends(get_current_user),
+) -> CalendarPreviewView:
+    return service.preview_add(user.organization_id, user.id, action_id, payload)
+
+
+@router.post("/calendar/links/{link_id}/preview-delete", response_model=CalendarPreviewView)
+def preview_delete(link_id: UUID, service: CalendarService = Depends(_service),
+                   user: User = Depends(get_current_user)) -> CalendarPreviewView:
+    return service.preview_delete(user.organization_id, user.id, link_id)
+
+
+@router.post("/calendar/daily-brief-block/calendar-preview", response_model=CalendarPreviewView)
+def preview_brief(payload: CalendarDailyBriefBlockRequest, service: CalendarService = Depends(_service),
+                  user: User = Depends(get_current_user)) -> CalendarPreviewView:
+    return service.preview_brief(user.organization_id, user.id, payload)
+
+
+@router.post("/calendar/links/{link_id}/preview-update", response_model=CalendarPreviewView)
+def preview_update(
+    link_id: UUID, payload: CalendarUpdateRequest,
+    service: CalendarService = Depends(_service), user: User = Depends(get_current_user),
+) -> CalendarPreviewView:
+    return service.preview_update(user.organization_id, user.id, link_id, payload)
+
+
 @router.post(
     "/actions/{action_id}/add-to-calendar",
     response_model=CalendarEventLinkView,
@@ -159,7 +189,7 @@ def add_action_to_calendar(
     link = service.add_action_to_calendar(
         user.organization_id, user.id, action_id, payload
     )
-    return CalendarEventLinkView.model_validate(link)
+    return calendar_link_view(service.db, link)
 
 
 @router.get("/calendar/links", response_model=list[CalendarEventLinkView])
@@ -170,7 +200,7 @@ def list_links(
     """List the user's calendar event links with their sync state (28.6)."""
 
     links = service.list_links(user.organization_id, user.id)
-    return [CalendarEventLinkView.model_validate(link) for link in links]
+    return [calendar_link_view(service.db, link) for link in links]
 
 
 @router.get(
@@ -184,7 +214,7 @@ def get_link(
     """Return one org-scoped Calendar link for a direct deep link."""
 
     link = service.get_link(user.organization_id, user.id, link_id)
-    return CalendarEventLinkView.model_validate(link)
+    return calendar_link_view(service.db, link)
 
 
 @router.patch(
@@ -201,7 +231,7 @@ def update_event(
     link = service.update_event(
         user.organization_id, user.id, link_id, payload
     )
-    return CalendarEventLinkView.model_validate(link)
+    return calendar_link_view(service.db, link)
 
 
 @router.post(
@@ -209,13 +239,15 @@ def update_event(
 )
 def cancel_event(
     link_id: UUID,
+    payload: DependencyConfirmation | None = None,
     service: CalendarService = Depends(_service),
     user: User = Depends(get_current_user),
 ) -> CalendarEventLinkView:
     """Cancel/delete a calendar event on Google (Requirement 28.6)."""
 
-    link = service.cancel_event(user.organization_id, user.id, link_id)
-    return CalendarEventLinkView.model_validate(link)
+    link = service.cancel_event(user.organization_id, user.id, link_id,
+                            expected_review_token=payload.expected_review_token if payload else None)
+    return calendar_link_view(service.db, link)
 
 
 @router.post(
@@ -223,13 +255,15 @@ def cancel_event(
 )
 def retry_sync(
     link_id: UUID,
+    payload: DependencyConfirmation | None = None,
     service: CalendarService = Depends(_service),
     user: User = Depends(get_current_user),
 ) -> CalendarEventLinkView:
     """Retry a failed calendar sync (Requirement 28.6)."""
 
-    link = service.retry(user.organization_id, user.id, link_id)
-    return CalendarEventLinkView.model_validate(link)
+    link = service.retry(user.organization_id, user.id, link_id,
+                            expected_review_token=payload.expected_review_token if payload else None)
+    return calendar_link_view(service.db, link)
 
 
 @router.post(
@@ -245,4 +279,4 @@ def create_daily_brief_block(
     link = service.create_daily_brief_block(
         user.organization_id, user.id, payload
     )
-    return CalendarEventLinkView.model_validate(link)
+    return calendar_link_view(service.db, link)

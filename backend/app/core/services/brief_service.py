@@ -52,6 +52,9 @@ persistence. When no generator is supplied the deterministic
 
 from __future__ import annotations
 
+from copy import deepcopy
+from hashlib import sha256
+import json
 from typing import Callable, Iterable
 from uuid import UUID
 
@@ -80,6 +83,7 @@ from app.core.services.ai_provider import (
 )
 from app.dependencies import not_found
 from app.core.ownership import PersonalScope
+from app.config import Settings
 
 # A daily-brief generator turns an assembled :class:`OrgContext` into a
 # structured :class:`DailyBriefOutput`. Routes wrap the provider call in
@@ -98,6 +102,7 @@ _OPEN_ACTION_STATUSES: frozenset[ActionStatus] = frozenset(
 
 #: How many of the newest decisions to include as "recent decisions" context.
 _RECENT_DECISIONS_LIMIT = 10
+_CONTEXT_ITEMS_LIMIT = 25
 
 #: Max length of a human-readable evidence snippet surfaced on a brief line.
 _EVIDENCE_SNIPPET_LIMIT = 200
@@ -125,7 +130,7 @@ def _looks_like_uuid(value: str) -> bool:
 class BriefService(PersonalScope):
     """Assemble confirmed context and produce daily / entity briefs (Req 10)."""
 
-    def __init__(self, db: Session, *, owner_id: UUID) -> None:
+    def __init__(self, db: Session, *, owner_id: UUID, settings: Settings | None = None) -> None:
         """Bind the service to a request-scoped session.
 
         Args:
@@ -139,6 +144,102 @@ class BriefService(PersonalScope):
             raise ValueError("A personal workspace owner is required.")
         self.owner_id = owner_id
         self.db = db
+        self.fact_memory_enabled = bool(settings and settings.fact_memory_available)
+
+    def _memory_bundle(self, org_id: UUID, project_id: UUID | None = None):
+        if not self.fact_memory_enabled:
+            return None
+        from app.core.services.memory_retrieval import MemoryRetrieval
+        return MemoryRetrieval(self.db, org_id, self.owner_id).retrieve(project_id=project_id, mode="current", limit=20)
+
+    @staticmethod
+    def _include_current_facts(context: OrgContext | EntityContext, bundle) -> None:
+        if bundle is None:
+            return
+        for legacy in context.confirmed_knowledge:
+            legacy.knowledge_type = "GENERAL_CONTEXT"
+            legacy.summary = "Saved general context: " + legacy.summary
+        for item in bundle.items:
+            if item.source_type != "FACT_VERSION" or item.state != "CURRENT":
+                continue
+            stored_value = item.value_json or {}
+            value = (stored_value.get("datetime") or stored_value.get("date") or stored_value.get("choice")
+                or (stored_value.get("status") or "").replace("_", " ").lower()
+                or ", ".join(stored_value.get("people") or []))
+            context.confirmed_knowledge.append(ContextKnowledgeItem(
+                id=item.id, summary=f"Current confirmed fact: {item.title}" + (f" = {value}" if value else ""),
+                key_points=["Human-confirmed current version; earlier versions are historical."],
+                evidence_text=_truncate(item.excerpt, 1200), knowledge_type="CURRENT_FACT",
+                business_entity_id=item.project_id))
+        context.confirmed_knowledge.sort(key=lambda item: item.knowledge_type != "CURRENT_FACT")
+
+    @staticmethod
+    def _context_digest(context: OrgContext | EntityContext) -> str:
+        return sha256(json.dumps(context.model_dump(mode="json"), sort_keys=True,
+            ensure_ascii=False, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+    def _context_record(self, context: OrgContext | EntityContext, bundle) -> dict:
+        """Content-free input manifest; never a second copy of raw source text."""
+        record = {"contract_version": "brief-context-v1", "context_hash": self._context_digest(context),
+            "bounded": True, "limits": {"legacy_knowledge": _CONTEXT_ITEMS_LIMIT,
+                "open_actions": _CONTEXT_ITEMS_LIMIT, "recent_decisions": _RECENT_DECISIONS_LIMIT, "current_facts": 20},
+            "legacy_ids": {"knowledge": [str(k.id) for k in context.confirmed_knowledge if k.knowledge_type != "CURRENT_FACT"],
+                "actions": [str(a.id) for a in context.open_actions], "decisions": [str(d.id) for d in context.recent_decisions]},
+            "fact_memory_enabled": bundle is not None}
+        if bundle is not None:
+            record.update(fact_manifest=bundle.manifest, fact_context_hash=bundle.context_hash,
+                warnings=bundle.warnings, fact_citations=[{
+                    "version_id": str(item.version_id) if item.version_id else None,
+                    "identity_id": str(item.identity_id), "project_id": str(item.project_id),
+                    "evidence_id": str(item.evidence_id) if item.evidence_id else None,
+                    "source_snapshot_id": str(item.source_snapshot_id) if item.source_snapshot_id else None,
+                    "source_fingerprint": item.source_fingerprint, "deep_link": item.deep_link,
+                    "state": item.state,
+                } for item in bundle.items])
+        return record
+
+    @staticmethod
+    def _warning_lines(bundle) -> list[dict]:
+        # Conflicts are shown even if the provider overlooks them. They are
+        # warnings, never added to the provider's confirmed-knowledge list.
+        if bundle is None:
+            return []
+        return [{"text": warning["message"], "evidence_ref": str(warning.get("proposal_id") or ""),
+            "evidence_text": "Unresolved proposal; the accepted current value has not been replaced.",
+            "deep_link": warning.get("deep_link"), "state": "UNRESOLVED"} for warning in bundle.warnings]
+
+    def saved_brief(self, org_id: UUID, brief_id: UUID) -> dict:
+        """Read a historical brief and compute staleness without regenerating it."""
+        brief = self.db.scalar(self._scope(select(Brief), Brief, org_id).where(Brief.id == brief_id))
+        if brief is None:
+            raise not_found("Brief not found.")
+        content = deepcopy(brief.content)
+        record = content.get("memory_context")
+        state: dict = {"stale": None, "reason": "This older brief has no saved context manifest."}
+        if isinstance(record, dict) and record.get("contract_version") == "brief-context-v1":
+            if record.get("fact_memory_enabled") and not self.fact_memory_enabled:
+                state = {"stale": True, "reason": "Fact memory is unavailable; this saved brief needs review."}
+            else:
+                if brief.scope == "ENTITY" and brief.scope_ref_id is not None:
+                    entity = self.db.scalar(self._scope(select(BusinessEntity), BusinessEntity, org_id)
+                        .where(BusinessEntity.id == brief.scope_ref_id))
+                    context = self._build_entity_context(org_id, entity) if entity else None
+                else:
+                    context = self._build_org_context(org_id) if brief.scope == "DAILY" else None
+                if context is None:
+                    stale = True
+                else:
+                    bundle = self._memory_bundle(org_id, brief.scope_ref_id)
+                    self._include_current_facts(context, bundle)
+                    stale = self._context_digest(context) != record.get("context_hash")
+                    if bundle is not None:
+                        from app.core.services.memory_retrieval import MemoryRetrieval
+                        stale = stale or MemoryRetrieval(self.db, org_id, self.owner_id).is_stale(record.get("fact_manifest", {}))
+                state = {"stale": stale, "reason": "Workspace context changed; generate a new brief to refresh it." if stale else "Saved context is unchanged."}
+        content["context_state"] = state
+        return {"id": brief.id, "organization_id": brief.organization_id, "scope": brief.scope,
+            "scope_ref_id": brief.scope_ref_id, "generated_for": brief.generated_for,
+            "created_at": brief.created_at, "content": content}
 
     # -- Context assembly (the Learn loop, Requirement 10.2) ----------------
 
@@ -155,9 +256,11 @@ class BriefService(PersonalScope):
         stmt = self._scope(select(KnowledgeItem), KnowledgeItem, org_id).where(
             KnowledgeItem.status == SuggestionStatus.CONFIRMED
         )
+        from app.core.services.memory_retrieval import general_knowledge_allowed
+        stmt = stmt.where(general_knowledge_allowed(org_id, self.owner_id))
         if entity_id is not None:
             stmt = stmt.where(KnowledgeItem.business_entity_id == entity_id)
-        stmt = stmt.order_by(KnowledgeItem.created_at.desc(), KnowledgeItem.id.desc())
+        stmt = stmt.order_by(KnowledgeItem.created_at.desc(), KnowledgeItem.id.desc()).limit(_CONTEXT_ITEMS_LIMIT)
         return list(self.db.execute(stmt).scalars().all())
 
     def _open_actions(
@@ -175,7 +278,7 @@ class BriefService(PersonalScope):
         )
         if entity_id is not None:
             stmt = stmt.where(ActionItem.business_entity_id == entity_id)
-        stmt = stmt.order_by(ActionItem.created_at.desc(), ActionItem.id.desc())
+        stmt = stmt.order_by(ActionItem.created_at.desc(), ActionItem.id.desc()).limit(_CONTEXT_ITEMS_LIMIT)
         return list(self.db.execute(stmt).scalars().all())
 
     def _recent_decisions(
@@ -203,9 +306,9 @@ class BriefService(PersonalScope):
 
         return ContextKnowledgeItem(
             id=item.id,
-            summary=item.summary,
-            key_points=list(item.key_points or []),
-            evidence_text=item.evidence_text,
+            summary=_truncate(item.summary, 1600),
+            key_points=[_truncate(str(point), 300) for point in (item.key_points or [])[:8]],
+            evidence_text=_truncate(item.evidence_text, 1200),
             knowledge_type=item.knowledge_type,
             business_entity_id=item.business_entity_id,
         )
@@ -216,7 +319,7 @@ class BriefService(PersonalScope):
 
         return ContextActionItem(
             id=action.id,
-            title=action.title,
+            title=_truncate(action.title, 300),
             status=action.status.value,
             due_date=action.due_date,
             business_entity_id=action.business_entity_id,
@@ -228,10 +331,10 @@ class BriefService(PersonalScope):
 
         return ContextDecision(
             id=decision.id,
-            title=decision.title,
-            decision=decision.decision,
-            rationale=decision.rationale,
-            evidence_text=decision.evidence_text,
+            title=_truncate(decision.title, 300),
+            decision=_truncate(decision.decision, 1200),
+            rationale=_truncate(decision.rationale, 1200),
+            evidence_text=_truncate(decision.evidence_text, 1200),
             business_entity_id=decision.business_entity_id,
             decided_at=decision.decided_at,
         )
@@ -272,7 +375,7 @@ class BriefService(PersonalScope):
             entity_id=entity.id,
             entity_type=entity.entity_type,
             entity_name=entity.name,
-            description=entity.description,
+            description=_truncate(entity.description or "", 1200),
             confirmed_knowledge=[
                 self._to_context_knowledge(k)
                 for k in self._confirmed_knowledge(org_id, entity.id)
@@ -390,21 +493,30 @@ class BriefService(PersonalScope):
         self._require_actor(user_id)
 
         context = self._build_org_context(org_id)
+        bundle = self._memory_bundle(org_id)
+        self._include_current_facts(context, bundle)
+        context_record = self._context_record(context, bundle)
         run = generator or MockAIProvider().generate_daily_brief
         output = run(context)
 
         # Resolve id-shaped evidence references into readable snippets so the UI
         # never shows a bare id (Requirement 10.4).
         snippets = self._evidence_snippets(org_id)
+        if bundle is not None:
+            snippets.update({str(item.id): _truncate(item.excerpt) for item in bundle.items})
         self._humanize_lines(output.priorities, snippets)
         self._humanize_lines(output.risks, snippets)
+        content = output.model_dump(mode="json")
+        content["memory_context"] = context_record
+        content["memory_warnings"] = self._warning_lines(bundle)
+        content["risks"].extend(content["memory_warnings"])
 
         brief = Brief(
             organization_id=org_id,
             scope="DAILY",
             scope_ref_id=None,
             generated_for=user_id,
-            content=output.model_dump(mode="json"),
+            content=content,
         )
         self.db.add(brief)
         self.db.flush()
@@ -449,21 +561,29 @@ class BriefService(PersonalScope):
         entity = self._get_entity(org_id, entity_id)
 
         context = self._build_entity_context(org_id, entity)
+        bundle = self._memory_bundle(org_id, entity.id)
+        self._include_current_facts(context, bundle)
+        context_record = self._context_record(context, bundle)
         run = generator or MockAIProvider().generate_entity_brief
         output = run(context)
 
         # Resolve id-shaped evidence references into readable snippets so the UI
         # never shows a bare id (Requirement 10.4).
         snippets = self._evidence_snippets(org_id, entity.id)
+        if bundle is not None:
+            snippets.update({str(item.id): _truncate(item.excerpt) for item in bundle.items})
         self._humanize_lines(output.recent_knowledge, snippets)
         self._humanize_lines(output.open_actions, snippets)
+        content = output.model_dump(mode="json")
+        content["memory_context"] = context_record
+        content["memory_warnings"] = self._warning_lines(bundle)
 
         brief = Brief(
             organization_id=org_id,
             scope="ENTITY",
             scope_ref_id=entity.id,
             generated_for=user_id,
-            content=output.model_dump(mode="json"),
+            content=content,
         )
         self.db.add(brief)
         self.db.flush()

@@ -28,6 +28,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import logging
+from copy import deepcopy
+from functools import lru_cache
+from urllib.parse import quote
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Protocol, runtime_checkable
@@ -109,6 +112,7 @@ class CalendarEventInput:
     reminder_minutes: list[int] = field(default_factory=list)
     # RFC 5545 RRULE (e.g. "RRULE:FREQ=DAILY") for the recurring brief block.
     recurrence: str | None = None
+    time_zone: str | None = None
 
 
 @runtime_checkable
@@ -125,6 +129,9 @@ class CalendarClient(Protocol):
     def list_calendars(self, *, access_token: str) -> list[CalendarInfo]:
         """Return the writable calendars for the authorized account."""
 
+    def get_event(self, *, access_token: str, calendar_id: str, event_id: str) -> dict | None:
+        """Return the provider resource and ETag, or None for an absent event."""
+
     def create_event(
         self,
         *,
@@ -132,6 +139,7 @@ class CalendarClient(Protocol):
         calendar_id: str,
         event: CalendarEventInput,
         idempotency_key: str,
+        approval_key: str | None = None,
     ) -> str:
         """Create an event and return its Google event id.
 
@@ -146,7 +154,8 @@ class CalendarClient(Protocol):
         access_token: str,
         calendar_id: str,
         event_id: str,
-        event: CalendarEventInput,
+        patch: dict,
+        etag: str,
     ) -> None:
         """Update an existing event in place."""
 
@@ -156,6 +165,7 @@ class CalendarClient(Protocol):
         access_token: str,
         calendar_id: str,
         event_id: str,
+        etag: str,
     ) -> None:
         """Delete/cancel an existing event."""
 
@@ -189,6 +199,7 @@ class FakeCalendarClient:
         ]
         # idempotency_key -> event_id, so repeated creates resolve identically.
         self._events_by_key: dict[str, str] = {}
+        self.events: dict[tuple[str, str], dict] = {}
         self._counter = 0
         # Recorded for assertions in tests.
         self.create_calls: int = 0
@@ -199,6 +210,9 @@ class FakeCalendarClient:
 
     def list_events(self, *, access_token: str, time_min: datetime | None = None, time_max: datetime | None = None) -> list[dict]:
         return list(self.source_events)
+
+    def get_event(self, *, access_token: str, calendar_id: str, event_id: str) -> dict | None:
+        return deepcopy(self.events.get((calendar_id, event_id)))
 
     def set_calendars(self, calendars: list[CalendarInfo]) -> None:
         """Replace the canned writable-calendar set."""
@@ -220,18 +234,25 @@ class FakeCalendarClient:
         calendar_id: str,
         event: CalendarEventInput,
         idempotency_key: str,
+        approval_key: str | None = None,
     ) -> str:
         # A repeated create with the same key resolves to the same event id —
         # the fake never fabricates a duplicate (Property 16).
         existing = self._events_by_key.get(idempotency_key)
         if existing is not None:
-            return existing
+            remote = self.events.get((calendar_id, existing))
+            if remote and _approval(remote) == approval_key:
+                return existing
+            raise CalendarClientError("Calendar event identity changed.", code="REMOTE_CONFLICT")
         if self.fail_next_create:
             self.fail_next_create = False
             raise CalendarClientError("Simulated Google Calendar create failure.")
         self.create_calls += 1
         self._counter += 1
-        event_id = f"evt-{idempotency_key[:12]}-{self._counter}"
+        event_id = _event_id_for_idempotency_key(idempotency_key)
+        self.events[calendar_id, event_id] = {**_event_body(event), "id": event_id, "etag": '"1"'}
+        if approval_key:
+            self.events[calendar_id, event_id].update(_approval_marker(approval_key))
         self._events_by_key[idempotency_key] = event_id
         return event_id
 
@@ -241,9 +262,16 @@ class FakeCalendarClient:
         access_token: str,
         calendar_id: str,
         event_id: str,
-        event: CalendarEventInput,
+        patch: dict,
+        etag: str,
     ) -> None:
+        remote = self.events.get((calendar_id, event_id))
+        if remote is None or remote["etag"] != etag:
+            raise CalendarClientError("Calendar event changed.", code="REMOTE_CONFLICT")
         self.update_calls += 1
+        remote.update(deepcopy(patch))
+        self._counter += 1
+        remote["etag"] = f'"{self._counter}"'
 
     def delete_event(
         self,
@@ -251,8 +279,13 @@ class FakeCalendarClient:
         access_token: str,
         calendar_id: str,
         event_id: str,
+        etag: str,
     ) -> None:
+        remote = self.events.get((calendar_id, event_id))
+        if remote is None or remote["etag"] != etag:
+            raise CalendarClientError("Calendar event changed.", code="REMOTE_CONFLICT")
         self.delete_calls += 1
+        del self.events[calendar_id, event_id]
 
 
 class CalendarClientError(Exception):
@@ -261,6 +294,35 @@ class CalendarClientError(Exception):
     The message is safe to surface to users / store in ``last_error``: it must
     never contain a token or key.
     """
+
+    def __init__(self, message: str, *, code: str = "PROVIDER_REJECTED", uncertain: bool = False):
+        super().__init__(message)
+        self.code = code
+        self.uncertain = uncertain
+
+
+def _approval_marker(key: str) -> dict:
+    return {"extendedProperties": {"private": {"knowactApproval": key}}}
+
+
+def _approval(resource: dict) -> str | None:
+    return ((resource.get("extendedProperties") or {}).get("private") or {}).get("knowactApproval")
+
+
+def _write_error(exc: Exception) -> CalendarClientError:
+    status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+    if status in (404, 409, 410, 412):
+        return CalendarClientError("The Google event changed. Preview it again.", code="REMOTE_CONFLICT")
+    if status in (401, 403):
+        return CalendarClientError("Reconnect Google Calendar.", code="AUTHORIZATION")
+    uncertain = status is None or status >= 500 or status == 408
+    return CalendarClientError("Google Calendar could not confirm this change.",
+                               code="OUTCOME_UNKNOWN" if uncertain else "PROVIDER_REJECTED", uncertain=uncertain)
+
+
+def _events_url(calendar_id: str, event_id: str | None = None) -> str:
+    path = f"/calendars/{quote(calendar_id, safe='')}/events"
+    return path if event_id is None else f"{path}/{quote(event_id, safe='')}"
 
 
 def _event_body(event: CalendarEventInput) -> dict:
@@ -288,14 +350,15 @@ def _event_body(event: CalendarEventInput) -> dict:
         if event.end is not None:
             body["end"] = {"dateTime": event.end.isoformat()}
 
-    if event.reminder_minutes:
-        body["reminders"] = {
-            "useDefault": False,
-            "overrides": [
-                {"method": "popup", "minutes": minutes}
-                for minutes in event.reminder_minutes
-            ],
-        }
+    body["reminders"] = {
+        "useDefault": False,
+        "overrides": [{"method": "popup", "minutes": minutes} for minutes in event.reminder_minutes],
+    }
+
+    if event.time_zone and not event.all_day:
+        for field in ("start", "end"):
+            if field in body:
+                body[field]["timeZone"] = event.time_zone
 
     if event.recurrence:
         body["recurrence"] = [event.recurrence]
@@ -337,6 +400,33 @@ class HttpCalendarClient:
         )
 
     # -- Public API ---------------------------------------------------------
+
+    def get_event(self, *, access_token: str, calendar_id: str, event_id: str) -> dict | None:
+        try:
+            with self._client(access_token) as http:
+                resp = http.get(_events_url(calendar_id, event_id))
+                if resp.status_code == 404:
+                    # Google can hide an inaccessible calendar behind a 404.
+                    # Confirm access to this calendar before interpreting a missing event.
+                    access = http.get(_events_url(calendar_id), params={"maxResults": 1, "fields": "kind"})
+                    access.raise_for_status()
+                    if access.json().get("kind") != "calendar#events":
+                        raise ValueError("Calendar access could not be verified")
+                    return None
+                if resp.status_code == 410:
+                    return None
+                resp.raise_for_status()
+                result = resp.json()
+                if result.get("id") != event_id:
+                    raise ValueError("Unexpected Calendar event identity")
+                if result.get("status") == "cancelled":
+                    return None
+                if not result.get("etag"):
+                    raise ValueError("Missing Calendar event version")
+                return result
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+            _log_calendar_error("get_event", exc)
+            raise CalendarClientError("The Google event could not be read. Retry or reconnect.") from exc
 
     def list_events(self, *, access_token: str, time_min: datetime | None = None, time_max: datetime | None = None) -> list[dict]:
         # Keep recurring masters (no unbounded recurrence expansion). A full
@@ -405,29 +495,33 @@ class HttpCalendarClient:
         calendar_id: str,
         event: CalendarEventInput,
         idempotency_key: str,
+        approval_key: str | None = None,
     ) -> str:
         event_id = _event_id_for_idempotency_key(idempotency_key)
         body = _event_body(event)
         body["id"] = event_id
+        if approval_key:
+            body.update(_approval_marker(approval_key))
         try:
             with self._client(access_token) as http:
                 resp = http.post(
-                    f"/calendars/{calendar_id}/events",
+                    _events_url(calendar_id),
                     json=body,
                 )
                 if resp.status_code == 409:
-                    existing = http.get(
-                        f"/calendars/{calendar_id}/events/{event_id}"
-                    )
-                    existing.raise_for_status()
-                    return str(existing.json()["id"])
+                    # Only this reviewed create may claim an existing provider event.
+                    existing = self.get_event(access_token=access_token, calendar_id=calendar_id, event_id=event_id)
+                    if not approval_key or not existing or _approval(existing) != approval_key:
+                        raise CalendarClientError("Google already has a different event at this ID.", code="REMOTE_CONFLICT")
+                    return event_id
                 resp.raise_for_status()
-                return str(resp.json()["id"])
+                returned_id = str(resp.json()["id"])
+                if approval_key and returned_id != event_id:
+                    raise ValueError("Unexpected Calendar event identity")
+                return returned_id
         except (httpx.HTTPError, KeyError, ValueError) as exc:
             _log_calendar_error("create_event", exc)
-            raise CalendarClientError(
-                "The Google Calendar event could not be created."
-            ) from exc
+            raise _write_error(exc) from exc
 
     def update_event(
         self,
@@ -435,20 +529,19 @@ class HttpCalendarClient:
         access_token: str,
         calendar_id: str,
         event_id: str,
-        event: CalendarEventInput,
+        patch: dict,
+        etag: str,
     ) -> None:
         try:
             with self._client(access_token) as http:
                 resp = http.patch(
-                    f"/calendars/{calendar_id}/events/{event_id}",
-                    json=_event_body(event),
+                    _events_url(calendar_id, event_id),
+                    headers={"If-Match": etag}, json=patch,
                 )
                 resp.raise_for_status()
         except (httpx.HTTPError, KeyError, ValueError) as exc:
             _log_calendar_error("update_event", exc)
-            raise CalendarClientError(
-                "The Google Calendar event could not be updated."
-            ) from exc
+            raise _write_error(exc) from exc
 
     def delete_event(
         self,
@@ -456,21 +549,22 @@ class HttpCalendarClient:
         access_token: str,
         calendar_id: str,
         event_id: str,
+        etag: str,
     ) -> None:
         try:
             with self._client(access_token) as http:
                 resp = http.delete(
-                    f"/calendars/{calendar_id}/events/{event_id}"
+                    _events_url(calendar_id, event_id), headers={"If-Match": etag}
                 )
-                # A 404/410 means the event is already gone — treat as success.
-                if resp.status_code in (404, 410):
-                    return
                 resp.raise_for_status()
         except (httpx.HTTPError, KeyError, ValueError) as exc:
             _log_calendar_error("delete_event", exc)
-            raise CalendarClientError(
-                "The Google Calendar event could not be deleted."
-            ) from exc
+            raise _write_error(exc) from exc
+
+
+@lru_cache(maxsize=1)
+def _local_calendar() -> FakeCalendarClient:
+    return FakeCalendarClient()
 
 
 def get_calendar_client(settings: Settings | None = None) -> CalendarClient:
@@ -486,7 +580,7 @@ def get_calendar_client(settings: Settings | None = None) -> CalendarClient:
     settings = settings or get_settings()
     if settings.google_oauth_client_id and settings.google_oauth_client_secret:
         return HttpCalendarClient(settings)
-    return FakeCalendarClient()
+    return _local_calendar()
 
 
 __all__ = [

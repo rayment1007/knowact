@@ -16,10 +16,41 @@ from app.core.fact_models import (
     FactProposal, FactResolution, FactSourceSnapshot,
 )
 from app.core.models import BusinessEntity
+from app.core.services.fact_identity_matching import name_key, reviewed_evidence_subject
 from app.core.services.fact_lifecycle import lock_fact_origin
-from app.core.services.fact_memory_service import FactMemoryService, _assertion_risk, _date_pattern, _fail, _hash, _time
+from app.core.services.fact_effective_period import MESSAGES as PERIOD_MESSAGES, period_problem
+from app.core.services.fact_modality import evidence_modality
+from app.core.services.fact_occurrence import occurrence_review_reason
+from app.core.services.fact_source_context import evidence_source_context
+from app.core.services.fact_memory_service import (
+    DATE_FACT_TYPES, SCOPED_SUBJECT_KEYS, FactMemoryService, _check_value_type,
+    _date_pattern, _fail, _hash, _time, scoped_attribution_reason,
+    temporal_attribution_reason, temporal_change_matches, temporal_occurrence_evidence,
+)
 
-RULE_VERSION = "m1-date-comparison-v1"
+from app.core.services.fact_deadline import deadline_previous_date
+from app.core.services.fact_evidence_attribution import rescheduled_meeting
+from app.core.services.fact_decision import parse_decision_statement
+from app.core.services.fact_project_status import parse_status_statement
+from app.core.services.fact_responsible_person import parse_responsible_person_statement
+
+RULE_VERSION = "project-fact-comparison-v13"
+
+
+def _stated_previous_value(kind, quote):
+    if kind == "PROJECT_STATUS":
+        assertion = parse_status_statement(quote)
+        if assertion and assertion.previous_status:
+            return {"status": assertion.previous_status}
+    if kind == "DECISION":
+        assertion = parse_decision_statement(quote)
+        if assertion and assertion.previous_choice:
+            return {"choice": assertion.previous_choice}
+    if kind == "RESPONSIBLE_PERSON":
+        assertion = parse_responsible_person_statement(quote)
+        if assertion and assertion.previous_people:
+            return {"people": assertion.previous_people}
+    return None
 
 
 def canonicalize(value: str) -> str:
@@ -96,11 +127,16 @@ class FactResolutionService(FactMemoryService):
         return project
 
     def resolve(self, candidate_id, *, expected_revision, expected_source_fingerprint,
-                project_id, request_key, identity_id=None, canonical_key=None, occurrence_key=""):
+                project_id, request_key, identity_id=None, canonical_key=None, occurrence_key="", confirm_alias=False):
         payload = dict(candidate_id=str(candidate_id), revision=expected_revision,
             fingerprint=expected_source_fingerprint, project_id=str(project_id),
             identity_id=str(identity_id) if identity_id else None,
             canonical_key=canonical_key, occurrence_key=occurrence_key)
+        # Preserve replay hashes of requests made before alias review existed.
+        if confirm_alias:
+            if not identity_id:
+                raise HTTPException(422, "Select the existing fact whose source name you want to confirm.")
+            payload["confirm_alias"] = True
         with self._mutation():
             self._request_lock(request_key)
             replay = self.db.scalar(self._scope(FactResolution).where(FactResolution.request_key == request_key))
@@ -120,6 +156,11 @@ class FactResolutionService(FactMemoryService):
             self._editable(candidate, expected_revision)
             if not (candidate.extraction_context or {}).get("identity_unverified"):
                 raise HTTPException(422, "Select the original extracted candidate to correct its identity.")
+            candidate_identity = self._get(FactIdentity, candidate.identity_id)
+            fact_type = candidate_identity.fact_type
+            _check_value_type(candidate.value_json, fact_type)
+            if fact_type != "MEETING_TIME" and occurrence_key:
+                raise HTTPException(422, "Use the named scope as the fact identity.")
             source, evidence, snapshot = self._fresh_source(candidate, expected_source_fingerprint)
             invalidate_candidate_resolutions(self, candidate)
             if identity_id:
@@ -128,24 +169,35 @@ class FactResolutionService(FactMemoryService):
                 identity = self._get(FactIdentity, identity_id, lock=True)
                 if identity.project_id != project_id:
                     raise HTTPException(422, "The selected fact belongs to a different project.")
-                if identity.fact_type != "MEETING_TIME" or identity.canonical_key.startswith("candidate:"):
-                    raise HTTPException(422, "Choose a reviewed meeting identity.")
+                if (identity.fact_type != fact_type or identity.canonical_key.startswith("candidate:")
+                        or (fact_type != "MEETING_TIME" and identity.occurrence_key)):
+                    raise HTTPException(422, "Choose a reviewed identity of the same fact type.")
             else:
                 key = canonicalize(canonical_key) if isinstance(canonical_key, str) else ""
                 occurrence = canonicalize(occurrence_key) if isinstance(occurrence_key, str) else ""
                 if not key or len(key) > 160 or key.startswith("candidate:") or len(occurrence) > 160:
-                    raise HTTPException(422, "Enter a meeting identity and occurrence of at most 160 characters.")
+                    raise HTTPException(422, "Enter a fact identity and, for a meeting, an occurrence of at most 160 characters.")
+                if fact_type in SCOPED_SUBJECT_KEYS:
+                    key = SCOPED_SUBJECT_KEYS[fact_type](key)
+                    if not key:
+                        raise HTTPException(422, "Enter the name of the scope described in the source.")
                 identity = self.db.scalar(self._scope(FactIdentity).where(FactIdentity.project_id == project_id,
-                    FactIdentity.fact_type == "MEETING_TIME", FactIdentity.canonical_key == key,
+                    FactIdentity.fact_type == fact_type, FactIdentity.canonical_key == key,
                     FactIdentity.occurrence_key == occurrence).with_for_update())
                 if identity is None:
                     identity = FactIdentity(organization_id=self.org_id, workspace_owner_id=self.owner_id,
-                        project_id=project_id, fact_type="MEETING_TIME", canonical_key=key, occurrence_key=occurrence)
+                        project_id=project_id, fact_type=fact_type, canonical_key=key, occurrence_key=occurrence)
                     self.db.add(identity)
                     self.db.flush()
             context = {**candidate.extraction_context, "identity_unverified": False,
                 "requires_revalidation": False, "resolved_candidate_id": str(candidate.id),
                 "resolved_candidate_revision": candidate.revision}
+            context.pop("reviewed_alias_key", None)
+            if confirm_alias:
+                alias = name_key(context.get("subject") or "")
+                if not alias or len(alias) > 160 or alias == name_key(identity.canonical_key):
+                    raise HTTPException(422, "Confirm a distinct source name for this fact.")
+                context["reviewed_alias_key"] = alias
             proposal = FactProposal(organization_id=self.org_id, workspace_owner_id=self.owner_id,
                 identity_id=identity.id, evidence_id=evidence.id, value_json=dict(candidate.value_json),
                 extraction_context=context, revision=1, relationship="UNCLEAR", comparison_ready=False,
@@ -201,6 +253,7 @@ class FactResolutionService(FactMemoryService):
         """Recomputable explanation; no trusted label comes from the browser."""
         context = proposal.extraction_context or {}
         identity = self._get(FactIdentity, proposal.identity_id)
+        _check_value_type(proposal.value_json, identity.fact_type)
         reasons, codes, warnings = [], [], []
         def result(relationship, code, reason, *, supported=True, manual=False):
             return dict(relationship=relationship, rule_version=RULE_VERSION,
@@ -209,32 +262,86 @@ class FactResolutionService(FactMemoryService):
                 evidence_supported=supported)
         quote = evidence.excerpt or ""
         start = self._quote(source, quote, proposal.value_json)
+        problem = period_problem(source.text, quote, proposal.value_json, kind=source.kind)
+        if problem:
+            return result("UNCLEAR", problem, PERIOD_MESSAGES[problem], supported=False)
         if head and head.redacted_at:
             return result("UNCLEAR", "CURRENT_EVIDENCE_DELETED", "The current fact's evidence was deleted.", supported=False)
         if context.get("identity_unverified"):
-            return result("UNCLEAR", "IDENTITY_UNVERIFIED", "Confirm which meeting occurrence this statement describes.", supported=False)
-        before = source.text[:start]
+            return result("UNCLEAR", "IDENTITY_UNVERIFIED", "Confirm the fact identity described by this statement.", supported=False)
         statement = source_statement(source.text, start, quote)
-        if context.get("source_context") not in {None, "DIRECT"} or re.search(
-                r"(?im)^\s*(?:>|-{2,}\s*(?:forwarded|original)\s+message|on .{1,160} wrote:)", before + quote):
-            return result("UNCLEAR", "NON_DIRECT_STATEMENT", "Quoted or forwarded text needs a fresh direct assertion.", supported=False)
-        if context.get("modality") not in {None, "ASSERTION"} or _assertion_risk(statement):
-            return result("UNCLEAR", "NON_ASSERTIVE_STATEMENT", "This passage is a question, negation or tentative proposal, not a confirmed statement.", supported=False)
-        subject = canonicalize(context.get("subject") or "")
-        if subject and subject not in canonicalize(statement):
-            return result("UNCLEAR", "SUBJECT_NOT_IN_STATEMENT", "The supporting statement does not identify the extracted meeting. Choose its complete passage.", supported=False)
-        if re.search(r"\b(?:every|weekly|daily|monthly|recurring|each)\b", statement, re.I) and not identity.occurrence_key:
-            return result("UNCLEAR", "OCCURRENCE_REQUIRED", "Specify the occurrence of this recurring meeting.", supported=False)
-        if re.search(r"\b(?:effective|starting|beginning)\s+(?:from|on|after)\b", statement, re.I):
-            return result("UNCLEAR", "EFFECTIVE_TIME_UNSUPPORTED", "The statement has a separate effective period that this date-only flow cannot interpret.", supported=False)
-        if re.search(r"\b(?:\d{1,2}:\d{2}|\d{1,2}\s*(?:am|pm))\b", statement, re.I):
-            return result("UNCLEAR", "TIME_PRECISION_UNSUPPORTED", "This statement includes a time; do not reduce it to an all-day date.", supported=False)
-        # A date found only on the old side of an explicit from/to cannot become
-        # the asserted new value simply because the user edited its date field.
-        value_pattern = _date_pattern(proposal.value_json)
-        from_value = re.search(r"\b(?:rescheduled|moved|changed)\s+from\s+" + value_pattern + r"\s+to\b", statement, re.I)
-        if from_value:
-            return result("UNCLEAR", "VALUE_IS_PREVIOUS_DATE", "The selected value is the previous date in this passage, not the proposed date.", supported=False)
+        if (context.get("source_context") not in {None, "DIRECT"}
+                or evidence_source_context(source.text, quote) != "DIRECT"):
+            return result("UNCLEAR", "NON_DIRECT_STATEMENT", "Quoted, forwarded or ambiguous source text needs a fresh direct assertion.", supported=False)
+        evidence_subject = reviewed_evidence_subject(
+            self.db, identity, context, SCOPED_SUBJECT_KEYS.get(identity.fact_type, name_key))
+        if evidence_subject is None:
+            return result("UNCLEAR", "IDENTITY_NAME_UNCONFIRMED",
+                "The source uses a different name. Check the identity and explicitly confirm the alias if it refers to this fact.",
+                supported=False)
+        if identity.fact_type in SCOPED_SUBJECT_KEYS:
+            if context.get("modality") not in {None, "ASSERTION"}:
+                return result("UNCLEAR", "NON_ASSERTIVE_STATEMENT",
+                    "Use a source that directly asserts the proposed value.", supported=False)
+            scoped_problem = scoped_attribution_reason(
+                identity.fact_type, source, quote, proposal.value_json, evidence_subject)
+            if scoped_problem:
+                return result("UNCLEAR", scoped_problem,
+                    "Use a source passage that directly supports this value for the selected scope.", supported=False)
+        elif "datetime" in proposal.value_json:
+            if context.get("modality") not in {None, "ASSERTION"}:
+                return result("UNCLEAR", "NON_ASSERTIVE_STATEMENT",
+                    "Use a direct assertion that establishes the timestamp.", supported=False)
+            timed_problem = temporal_attribution_reason(
+                identity.fact_type, source, quote, proposal.value_json, evidence_subject)
+            if timed_problem:
+                return result("UNCLEAR", timed_problem,
+                    "Choose evidence tying the timestamp and time zone to this work or meeting.", supported=False)
+            if identity.fact_type == "MEETING_TIME":
+                occurrence_problem = occurrence_review_reason(
+                    *temporal_occurrence_evidence(source, quote, proposal.value_json),
+                    context.get("subject") or identity.canonical_key, identity.occurrence_key,
+                    kind=source.kind, identity_name=identity.canonical_key,
+                    calendar_occurrence=source.locator.get("calendar_occurrence"))
+                if occurrence_problem:
+                    return result("UNCLEAR", occurrence_problem,
+                        "Match the meeting occurrence stated in the evidence.", supported=False)
+        else:
+            if (context.get("modality") not in {None, "ASSERTION"}
+                    or evidence_modality(source.text, quote, proposal.value_json["date"],
+                        kind=source.kind, fact_type=identity.fact_type) != "ASSERTION"):
+                return result("UNCLEAR", "NON_ASSERTIVE_STATEMENT",
+                    "This date is qualified by a question, negation, condition or tentative proposal. Use a direct assertion.", supported=False)
+            subject = canonicalize(context.get("subject") or "")
+            # Calendar attribution below verifies the title and all-day Starts
+            # as separate structured fields. Prose must name the meeting locally.
+            if identity.fact_type == "MEETING_TIME" and source.kind != "calendar" and subject and subject not in canonicalize(statement):
+                return result("UNCLEAR", "SUBJECT_NOT_IN_STATEMENT", "The supporting statement does not identify the extracted meeting. Choose its complete passage.", supported=False)
+            if re.search(r"\b(?:\d{1,2}:\d{2}|\d{1,2}\s*(?:am|pm))\b", statement, re.I):
+                return result("UNCLEAR", "TIME_PRECISION_UNSUPPORTED", "This statement includes a time; do not reduce it to an all-day date.", supported=False)
+            # A date found only on the old side of an explicit from/to cannot become
+            # the asserted new value simply because the user edited its date field.
+            value_pattern = _date_pattern(proposal.value_json)
+            from_value = re.search(r"\b(?:rescheduled|moved|changed)\s+from\s+" + value_pattern + r"\s+to\b", statement, re.I)
+            if from_value:
+                return result("UNCLEAR", "VALUE_IS_PREVIOUS_DATE", "The selected value is the previous date in this passage, not the proposed date.", supported=False)
+            attribution = temporal_attribution_reason(
+                identity.fact_type, source, quote, proposal.value_json, evidence_subject)
+            if attribution:
+                return result("UNCLEAR", attribution,
+                    "Choose a source passage that states this complete date for the selected fact.", supported=False)
+            if identity.fact_type == "MEETING_TIME":
+                occurrence_problem = occurrence_review_reason(
+                    source.text, quote, proposal.value_json["date"], context.get("subject") or identity.canonical_key,
+                    identity.occurrence_key, kind=source.kind, identity_name=identity.canonical_key,
+                    calendar_occurrence=source.locator.get("calendar_occurrence"))
+                if occurrence_problem:
+                    explanation = {
+                        "OCCURRENCE_REQUIRED": "Match the session named in the source, or choose a passage that identifies it.",
+                        "OCCURRENCE_NOT_GROUNDED": "The selected meeting occurrence does not match the supporting passage. Check the meeting and release.",
+                        "OCCURRENCE_AMBIGUOUS": "This passage could refer to multiple occurrences. Select evidence identifying one meeting occurrence.",
+                    }[occurrence_problem]
+                    return result("UNCLEAR", occurrence_problem, explanation, supported=False)
         # Same-source, same resolved identity and different values are not
         # independent corroboration. Surface pending alternatives explicitly.
         peers = self._scope(FactProposal).join(FactResolution,
@@ -244,21 +351,23 @@ class FactResolutionService(FactMemoryService):
                 FactResolution.active.is_(True), FactProposal.value_json != proposal.value_json)
         different_peers = self.db.scalar(select(func.count()).select_from(peers.subquery()))
         if different_peers:
-            warnings.append("Other pending proposals for this meeting have different dates. Review them before choosing.")
+            warnings.append("Other pending proposals for this fact have different values. Review them before choosing.")
             contradiction = self.db.scalar(peers.join(FactEvidence, FactEvidence.id == FactProposal.evidence_id)
                 .join(FactSourceSnapshot, FactSourceSnapshot.id == FactEvidence.snapshot_id).where(
                     FactSourceSnapshot.origin_key == snapshot.origin_key,
                     FactSourceSnapshot.source_fingerprint == snapshot.source_fingerprint).limit(1))
             if contradiction:
-                return result("UNCLEAR", "SOURCE_INTERNAL_CONTRADICTION", "This source has incompatible candidates for the same meeting occurrence.", supported=False)
+                return result("UNCLEAR", "SOURCE_INTERNAL_CONTRADICTION", "This source has incompatible candidates for the same fact.", supported=False)
         # Extraction siblings need review even before each one is identity-
         # matched. Different occurrences remain separate, and rejected siblings
         # no longer prevent a user from resolving a mistaken extraction.
         if context.get("extraction_run_id"):
             from app.core.fact_extraction_models import FactExtractionRun
             run = self._get(FactExtractionRun, UUID(context["extraction_run_id"]))
+            subject_key = SCOPED_SUBJECT_KEYS.get(identity.fact_type, canonicalize)
             for item in (run.output_json or {}).get("candidates", [])[:20]:
-                if (canonicalize(item.get("subject") or "") != canonicalize(context.get("subject") or "")
+                if (item.get("fact_type", "MEETING_TIME") != identity.fact_type
+                    or subject_key(item.get("subject") or "") != subject_key(context.get("subject") or "")
                     or canonicalize(item.get("occurrence") or "") != canonicalize(context.get("occurrence") or "")
                     or not item.get("proposal_id") or item["proposal_id"] == context.get("resolved_candidate_id")):
                     continue
@@ -272,31 +381,61 @@ class FactResolutionService(FactMemoryService):
                     if sibling.identity_id != proposal.identity_id:
                         continue
                 if sibling.status in {"PENDING", "UNRESOLVED"} and not sibling.redacted_at and sibling.value_json != proposal.value_json:
-                    return result("UNCLEAR", "SOURCE_INTERNAL_CONTRADICTION", "This source has incompatible extracted dates for the same meeting occurrence. Clarify or reject the mistaken candidate first.", supported=False)
+                    return result("UNCLEAR", "SOURCE_INTERNAL_CONTRADICTION", "This source has incompatible extracted values for the same fact. Clarify or reject the mistaken candidate first.", supported=False)
         if head is None:
             if different_peers:
                 return result("UNCLEAR", "COMPETING_NEW_PROPOSALS", "No accepted value exists, but pending alternatives disagree. Explain why this candidate should establish the first version.", manual=True)
             return result("NEW", "NO_CURRENT_VERSION", "This explicitly selected identity has no accepted current version.")
         if proposal.value_json == head.value_json:
-            return result("SAME", "NORMALIZED_VALUE_EQUAL", "The complete date matches the current value. Approval adds evidence without creating a version.")
+            return result("SAME", "NORMALIZED_VALUE_EQUAL", "This value matches the current version. Approval adds evidence without creating a version.")
         latest_time, known_count, total_count = self.db.execute(select(func.max(FactSourceSnapshot.source_time),
                 func.count(FactSourceSnapshot.source_time), func.count())
             .join(FactEvidence, FactEvidence.snapshot_id == FactSourceSnapshot.id)
             .join(FactEvidenceLink, FactEvidenceLink.evidence_id == FactEvidence.id).where(
                 FactEvidenceLink.version_id == head.id, FactEvidenceLink.organization_id == self.org_id,
                 FactEvidenceLink.workspace_owner_id == self.owner_id, FactEvidence.redacted_at.is_(None))).one()
-        is_change = bool(re.search(r"\b(?:rescheduled|moved|changed)\s+from\b", quote, re.I))
-        exact_change = bool(re.search(r"\b(?:rescheduled|moved|changed)\s+from\s+" + _date_pattern(head.value_json)
-            + r"\s+to\s+" + value_pattern + r"(?!\w)", quote, re.I))
-        if is_change and not exact_change:
-            return result("UNCLEAR", "REPLACEMENT_BASE_MISMATCH", "The stated previous date does not match the current version. A delayed notice must not silently replace it.", manual=True)
+        if identity.fact_type in DATE_FACT_TYPES:
+            is_change = bool(re.search(r"\b(?:rescheduled|moved|changed)\s+from\b", quote, re.I))
+            if identity.fact_type == "MEETING_TIME" and rescheduled_meeting(quote):
+                is_change = True
+            exact_change = temporal_change_matches(quote, head.value_json, proposal.value_json)
+            if identity.fact_type == "DEADLINE" and "date" in proposal.value_json:
+                previous_date = deadline_previous_date(quote)
+                if previous_date:
+                    is_change = True
+                    exact_change = head.value_json.get("date") == previous_date
+            if is_change and not exact_change:
+                return result("UNCLEAR", "REPLACEMENT_BASE_MISMATCH", "The stated previous value does not match the current version. A delayed notice needs manual review.", manual=True)
         if not snapshot.source_time or not total_count or known_count != total_count:
-            return result("UNCLEAR", "SOURCE_CHRONOLOGY_UNKNOWN", "Reliable authored times are missing. A human must resolve the differing dates with an explicit reason.", manual=True)
+            return result("UNCLEAR", "SOURCE_CHRONOLOGY_UNKNOWN", "Reliable authored times are missing. Explain why the proposed value should replace the current one.", manual=True)
         if _time(snapshot.source_time) <= _time(latest_time):
-            return result("UNCLEAR", "OLDER_OR_SIMULTANEOUS_STATEMENT", "This statement is older than or simultaneous with accepted evidence. It cannot automatically replace the current date.", manual=True)
+            return result("UNCLEAR", "OLDER_OR_SIMULTANEOUS_STATEMENT", "This statement is older than or simultaneous with accepted evidence. Review the chronology before replacing the current value.", manual=True)
+        value_fields = (proposal.value_json.keys() | head.value_json.keys()) - {"effective_from", "effective_until"}
+        if all(proposal.value_json.get(field) == head.value_json.get(field) for field in value_fields):
+            return result("CONFLICT", "DIFFERENT_EFFECTIVE_PERIOD",
+                "The value matches, but its effective period differs. Explain which period should apply.", manual=True)
+        previous = _stated_previous_value(identity.fact_type, quote)
+        if previous is not None:
+            if head.value_json != previous or len(proposal.value_json) != 1:
+                return result("UNCLEAR", "REPLACEMENT_BASE_MISMATCH",
+                    "Check the previous value and effective period before replacing the current fact.", manual=True)
+            return result("REVISION", "EXPLICIT_NEWER_REPLACEMENT",
+                "A newer direct statement explicitly replaces the current value.")
+        if identity.fact_type == "PROJECT_STATUS":
+            return result("CONFLICT", "INCOMPATIBLE_ASSERTED_STATUS",
+                "The source reports a different status for this scope. Choose a value and explain the decision.", manual=True)
+        if identity.fact_type == "DECISION":
+            return result("CONFLICT", "INCOMPATIBLE_ASSERTED_DECISION",
+                "The source records a different choice for this topic. Choose a value and explain the decision.", manual=True)
+        if identity.fact_type == "RESPONSIBLE_PERSON":
+            return result("CONFLICT", "INCOMPATIBLE_ASSERTED_RESPONSIBILITY",
+                "The source names a different set of people for this work. Explain the change before approving.", manual=True)
         if exact_change:
-            return result("REVISION", "EXPLICIT_NEWER_REPLACEMENT", "A newer direct statement explicitly replaces the current date with this date.")
-        return result("CONFLICT", "INCOMPATIBLE_ASSERTED_DATE", "The same meeting occurrence has incompatible asserted dates without an explicit replacement. Choose a value and explain the decision.", manual=True)
+            return result("REVISION", "EXPLICIT_NEWER_REPLACEMENT", "A newer direct statement explicitly replaces the current value.")
+        if "datetime" in proposal.value_json or "datetime" in head.value_json:
+            return result("CONFLICT", "INCOMPATIBLE_ASSERTED_TIME",
+                "The source gives a different date or time. Explain the change before approving.", manual=True)
+        return result("CONFLICT", "INCOMPATIBLE_ASSERTED_DATE", "The same fact has incompatible asserted dates without an explicit replacement. Choose a value and explain the decision.", manual=True)
 
     def check_approval(self, proposal, head, source, evidence, snapshot, resolution_reason):
         validate_lineage(self, proposal)

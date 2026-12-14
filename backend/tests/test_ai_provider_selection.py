@@ -115,10 +115,16 @@ def test_call_with_fallback_development_falls_back_with_warning(
     )
 
 
-def test_call_with_fallback_production_raises_503() -> None:
+@pytest.mark.parametrize("production_fact_memory_enabled", [False, True])
+def test_call_with_fallback_production_raises_503(production_fact_memory_enabled: bool) -> None:
     """PRODUCTION: an LLM failure surfaces as a retriable 503, no silent fallback."""
 
-    settings = Settings(mode="PRODUCTION", ai_provider="llm", llm_api_key="sk-present")
+    settings = Settings(
+        mode="PRODUCTION",
+        ai_provider="llm",
+        llm_api_key="sk-present",
+        production_fact_memory_enabled=production_fact_memory_enabled,
+    )
     primary = _make_failing_llm(settings)
 
     with pytest.raises(HTTPException) as exc_info:

@@ -45,6 +45,7 @@ deterministic fake and no real Gmail call — and no real email — ever occurs
 
 from __future__ import annotations
 from datetime import datetime, timezone
+from dataclasses import asdict, replace
 import logging
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -77,6 +78,10 @@ from app.core.services.ai_provider import (
     RecipientIdentity,
 )
 from app.core.services.audit_service import AuditService
+from app.core.services.memory_retrieval import (
+    MemoryRetrieval, digest, general_knowledge_allowed, source_allowed, terms,
+)
+from app.core.services.work_dependencies import WorkDependencies
 from app.dependencies import call_with_fallback, not_found, scope_select
 from app.modules.cwi.models import (
     ConnectionStatus,
@@ -87,7 +92,8 @@ from app.modules.cwi.models import (
     IntegrationProvider,
     IntegrationService as IntegrationServiceEnum,
 )
-from app.modules.cwi.schemas import EmailDraftEdit, EmailDraftRequest
+from app.modules.cwi.schemas import EmailDraftEdit, EmailDraftRequest, EmailDraftView
+from app.modules.cwi.services.external_operations import ExternalOperations
 from app.modules.cwi.services.gmail_client import (
     GmailClient,
     GmailClientError,
@@ -312,11 +318,91 @@ class EmailDraftService:
                 "scope from Integrations before creating or sending a draft."
             )
 
+    @property
+    def _track_new(self) -> bool:
+        return self.settings.fact_memory_available
+
+    @staticmethod
+    def _review_token(draft: EmailDraft) -> str:
+        # Cover the full reviewed content, including recipients from another tab.
+        return digest([draft.id, draft.dependency_manifest, draft.subject, draft.body_text,
+                       draft.tone, draft.purpose, draft.to_recipients_json,
+                       draft.integration_connection_id, draft.gmail_thread_id])
+
+    def view(self, draft: EmailDraft) -> EmailDraftView:
+        view = EmailDraftView.from_draft(draft)
+        view.review_token = self._review_token(draft)
+        view.approval_required = draft.status in _SENDABLE_STATUSES and draft.approved_review_token != view.review_token
+        op = self._ledger(draft).pending("GMAIL", draft.id)
+        view.pending_operation = op.operation if op else None
+        if draft.dependency_manifest is not None:
+            work = WorkDependencies(self.db, draft.organization_id, draft.user_id)
+            view.dependency_stale = work.is_stale(draft.dependency_manifest["work"])
+        return view
+
+    def _check_review(self, draft: EmailDraft, expected: str | None) -> None:
+        if draft.dependency_manifest is not None:
+            work = WorkDependencies(self.db, draft.organization_id, draft.user_id)
+            work.require_fresh(draft.dependency_manifest["work"])
+        if (expected or draft.dependency_manifest is not None) and self._review_token(draft) != expected:
+            raise _conflict("The draft changed. Open its latest review before confirming.")
+
+    def _ledger(self, draft: EmailDraft) -> ExternalOperations:
+        return ExternalOperations(self.db, draft.organization_id, draft.user_id)
+
+    def _require_no_pending(self, draft: EmailDraft) -> None:
+        if self._ledger(draft).pending("GMAIL", draft.id):
+            raise _conflict("Check the previous Gmail operation before changing this draft.")
+
+    def _require_approval(self, draft: EmailDraft) -> None:
+        if draft.approved_review_token != self._review_token(draft):
+            raise _conflict("Review and approve the current draft before continuing.")
+
+    def _begin_write(self, draft, operation, message, *, key, changes=None):
+        review = self._review_token(draft)
+        expected_status = draft.status
+        payload = {"message": asdict(message), "changes": changes or {}, "review_token": review}
+        ledger = self._ledger(draft)
+        op = ledger.begin(channel="GMAIL", operation=operation, target_id=draft.id,
+                          connection_id=draft.integration_connection_id, key=key, reviewed_payload=payload,
+                          provider_ref=draft.gmail_draft_id, dependencies=draft.dependency_manifest)
+        # begin() released the original locks. Lock the draft and its evidence
+        # again before the first outbound write, including a concurrent purge.
+        try:
+            current = self._get_scoped(ledger.org_id, ledger.user_id, op.target_id, for_update=True)
+            if ledger.pending("GMAIL", current.id, lock=True) != op or op.reviewed_payload is None:
+                raise _conflict("The operation changed. Open the latest review.")
+            self._check_review(current, review)
+            if current.status != expected_status:
+                raise _conflict("The draft status changed. Open the latest review.")
+            connection = self._get_connection(ledger.org_id, op.connection_id, ledger.user_id)
+            self.db.refresh(connection, with_for_update=True)
+            self._require_compose_scope(self._get_connection(ledger.org_id, op.connection_id, ledger.user_id))
+        except HTTPException:
+            if operation == "SEND" and draft.status == EmailDraftStatus.SENDING:
+                draft.status = EmailDraftStatus.USER_APPROVED if not draft.gmail_draft_id else EmailDraftStatus.GMAIL_DRAFT_CREATED
+            ledger.fail(op, "REVIEW_CHANGED", uncertain=False)
+            raise
+        return op, replace(message, message_id=f"<{op.id}@knowact.invalid>")
+
+    def regenerate(self, org_id: UUID, user_id: UUID, draft_id: UUID) -> EmailDraft:
+        original = self._get_scoped(org_id, user_id, draft_id)
+        if not original.dependency_manifest:
+            raise _conflict("This draft has no saved generation context.")
+        if not self._track_new:
+            raise _conflict("Dependency-aware draft generation is disabled.")
+        scope = original.dependency_manifest["request"]
+        recipients = original.to_recipients_json if original.dependency_manifest["explicit_recipients"] else []
+        req = EmailDraftRequest(connection_id=original.integration_connection_id,
+                               to_recipients=list(recipients or []),
+                               purpose=original.purpose, tone=original.tone, **scope)
+        return self.request_draft(org_id, user_id, req)
+
     # -- Context assembly ---------------------------------------------------
 
     def _thread_messages(
-        self, org_id: UUID, user_id: UUID, source_item_id: UUID | None
-    ) -> tuple[list[GmailMessageView], str | None]:
+        self, org_id: UUID, user_id: UUID, source_item_id: UUID | None, connection_id: UUID
+    ) -> tuple[list[GmailMessageView], str | None, list[UUID]]:
         """Build the Gmail thread view + thread id for a source item (bounded).
 
         Returns the thread messages (each grounded by ``source_id`` = the
@@ -326,7 +412,7 @@ class EmailDraftService:
         """
 
         if source_item_id is None:
-            return [], None
+            return [], None, []
 
         stmt = (
             scope_select(select(EmailMessageRecord), EmailMessageRecord, org_id)
@@ -335,7 +421,8 @@ class EmailDraftService:
                 IntegrationConnection.id
                 == EmailMessageRecord.integration_connection_id,
             )
-            .where(EmailMessageRecord.source_item_id == source_item_id)
+            .where(EmailMessageRecord.source_item_id == source_item_id,
+                   EmailMessageRecord.integration_connection_id == connection_id)
             .where(
                 IntegrationConnection.organization_id == org_id,
                 IntegrationConnection.user_id == user_id,
@@ -346,6 +433,8 @@ class EmailDraftService:
             )
             .limit(_MAX_THREAD_MESSAGES)
         )
+        if self._track_new:
+            stmt = stmt.with_for_update(of=EmailMessageRecord).execution_options(populate_existing=True)
         records = list(self.db.execute(stmt).scalars().all())
         views: list[GmailMessageView] = []
         thread_id: str | None = None
@@ -362,7 +451,7 @@ class EmailDraftService:
                     timestamp=record.received_at,
                 )
             )
-        return views, thread_id
+        return views, thread_id, [record.id for record in records]
 
     def _confirmed_knowledge(
         self, org_id: UUID, user_id: UUID, business_entity_id: UUID | None
@@ -379,6 +468,8 @@ class EmailDraftService:
             stmt = stmt.where(
                 KnowledgeItem.business_entity_id == business_entity_id
             )
+        if self._track_new:
+            stmt = stmt.where(general_knowledge_allowed(org_id, user_id)).with_for_update(of=KnowledgeItem).execution_options(populate_existing=True)
         rows = list(self.db.execute(stmt).scalars().all())
 
         knowledge: list[KnowledgeView] = []
@@ -409,7 +500,12 @@ class EmailDraftService:
         )
         if business_entity_id is not None:
             stmt = stmt.where(ActionItem.business_entity_id == business_entity_id)
+        if self._track_new:
+            stmt = stmt.with_for_update(of=ActionItem).execution_options(populate_existing=True)
         rows = list(self.db.execute(stmt).scalars().all())
+        if self._track_new:
+            work = WorkDependencies(self.db, org_id, user_id)
+            rows = [row for row in rows if row.dependency_manifest is None or not work.is_stale(row.dependency_manifest)]
         return [
             ActionView(
                 id=row.id,
@@ -432,6 +528,8 @@ class EmailDraftService:
             stmt = stmt.where(
                 DecisionRecord.business_entity_id == business_entity_id
             )
+        if self._track_new:
+            stmt = stmt.with_for_update(of=DecisionRecord).execution_options(populate_existing=True)
         rows = list(self.db.execute(stmt).scalars().all())
         return [
             DecisionView(
@@ -493,13 +591,15 @@ class EmailDraftService:
         for decision in context.relevant_confirmed_decisions:
             valid_ids.add(decision.id)
 
+        structured_ids = {item.id for item in context.confirmed_client_knowledge
+                          if item.knowledge_type == "FACT_VERSION"}
         grounded: list[dict] = []
         for fact in output.referenced_facts:
             if fact.source_id not in valid_ids:
                 continue
             grounded.append(
                 {
-                    "source_type": fact.source_type,
+                    "source_type": "FACT_VERSION" if fact.source_id in structured_ids else fact.source_type,
                     "source_id": str(fact.source_id),
                     "evidence": fact.evidence,
                     "timestamp": (
@@ -539,11 +639,13 @@ class EmailDraftService:
                 stmt = scope_owned_select(select(model.id), model, org_id, user_id).where(
                     model.id == reference
                 )
+                if self._track_new and model is SourceItem:
+                    stmt = stmt.where(source_allowed(SourceItem.id, org_id, user_id))
                 if self.db.execute(stmt).scalar_one_or_none() is None:
                     raise not_found("Draft source or project not found.")
 
-        thread_messages, thread_id = self._thread_messages(
-            org_id, user_id, req.source_item_id
+        thread_messages, thread_id, email_ids = self._thread_messages(
+            org_id, user_id, req.source_item_id, req.connection_id
         )
         knowledge, memories = self._confirmed_knowledge(
             org_id, user_id, req.business_entity_id
@@ -553,6 +655,33 @@ class EmailDraftService:
         recipients, identity = self._resolve_recipients(
             req.to_recipients, thread_messages
         )
+
+        manifest = None
+        if self._track_new:
+            facts = []
+            if req.business_entity_id or terms(req.purpose):
+                facts = MemoryRetrieval(self.db, org_id, user_id).retrieve(
+                    query="" if req.business_entity_id else req.purpose,
+                    project_id=req.business_entity_id, limit=_MAX_CONTEXT_ITEMS,
+                ).items
+            records = [("knowledge", item.id) for item in knowledge + memories]
+            records.extend(("action", item.id) for item in open_actions)
+            records.extend(("decision", item.id) for item in decisions)
+            sources = [("email", email_id) for email_id in email_ids]
+            if req.source_item_id:
+                sources.append(("source", req.source_item_id))
+            work = WorkDependencies(self.db, org_id, user_id)
+            dependencies = work.capture(sources=sources, records=records,
+                                        version_ids=[item.version_id for item in facts],
+                                        project_id=req.business_entity_id)
+            work.require_fresh(dependencies)
+            manifest = {"work": dependencies, "explicit_recipients": bool(req.to_recipients), "request": {
+                "source_item_id": str(req.source_item_id) if req.source_item_id else None,
+                "business_entity_id": str(req.business_entity_id) if req.business_entity_id else None,
+            }}
+            knowledge = [KnowledgeView(id=item.version_id, summary=item.excerpt,
+                                       evidence_text=item.excerpt, knowledge_type="FACT_VERSION",
+                                       timestamp=item.timestamp) for item in facts] + knowledge
 
         context = EmailDraftContext(
             thread_messages=thread_messages,
@@ -584,6 +713,7 @@ class EmailDraftService:
             tone=output.tone,
             purpose=output.purpose,
             referenced_facts_json=grounded_facts,
+            dependency_manifest=manifest,
             warnings_json=list(output.warnings),
             status=EmailDraftStatus.AI_SUGGESTED,
             gmail_draft_id=None,
@@ -605,6 +735,7 @@ class EmailDraftService:
         """
 
         draft = self._get_scoped(org_id, user_id, draft_id, for_update=True)
+        self._require_no_pending(draft)
         if draft.status in (
             EmailDraftStatus.SENDING,
             EmailDraftStatus.SENT,
@@ -614,6 +745,8 @@ class EmailDraftService:
             raise _conflict(
                 f"A draft in status {draft.status.value} can no longer be edited."
             )
+
+        self._check_review(draft, edits.expected_review_token)
 
         # Validate any user-supplied recipients *before* mutating the row so a
         # malformed address rejects the whole edit with 422 and never leaves a
@@ -633,6 +766,7 @@ class EmailDraftService:
         if not changes:
             return draft
 
+        op = None
         if draft.gmail_draft_id is not None:
             connection = self._get_connection(org_id, draft.integration_connection_id, user_id)
             self._require_compose_scope(connection)
@@ -644,27 +778,34 @@ class EmailDraftService:
             )
             try:
                 token = self._access_token(org_id, user_id, connection.id)
+                op, message = self._begin_write(draft, "UPDATE", message, key=uuid4().hex, changes=changes)
                 self.gmail.update_draft(
                     access_token=token, draft_id=draft.gmail_draft_id, message=message,
                 )
             except (GmailClientError, GoogleOAuthError) as exc:
-                # No send occurred. Keep local content unchanged; the next
-                # explicit send also resynchronizes it before sending.
+                if op is not None:
+                    self._ledger(draft).fail(op, "PROVIDER_REJECTED" if exc.rejected else "UPDATE_UNCONFIRMED",
+                                             uncertain=not exc.rejected)
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Could not update the Gmail draft. Check the connection and retry.",
+                    detail="Could not confirm the Gmail draft update. Check its outcome.",
                 ) from exc
         for key, value in changes.items():
             setattr(draft, key, value)
+        if "to_recipients_json" in changes and draft.dependency_manifest is not None:
+            draft.dependency_manifest = {**draft.dependency_manifest, "explicit_recipients": True}
         # Previous approval covered different content. Materialization is kept
         # via gmail_draft_id, but the edited draft needs fresh human approval.
         draft.status = EmailDraftStatus.AI_SUGGESTED
+        draft.approved_review_token = None
+        if op is not None:
+            self._ledger(draft).succeed(op, draft.gmail_draft_id)
         self.db.add(draft)
         self.db.flush()
         return draft
 
     def approve_draft(
-        self, org_id: UUID, user_id: UUID, draft_id: UUID
+        self, org_id: UUID, user_id: UUID, draft_id: UUID, *, expected_review_token: str | None = None
     ) -> EmailDraft:
         """Approve the draft content → ``USER_APPROVED`` (Requirement 32.5).
 
@@ -673,16 +814,17 @@ class EmailDraftService:
         """
 
         draft = self._get_scoped(org_id, user_id, draft_id, for_update=True)
-        if draft.status in (
-            EmailDraftStatus.USER_APPROVED,
-            EmailDraftStatus.GMAIL_DRAFT_CREATED,
-        ):
-            return draft
-        if draft.status != EmailDraftStatus.AI_SUGGESTED:
+        self._require_no_pending(draft)
+        self._check_review(draft, expected_review_token)
+        if expected_review_token != self._review_token(draft):
+            raise _conflict("Open the current review before approving this draft.")
+        if draft.status not in (*_SENDABLE_STATUSES, EmailDraftStatus.AI_SUGGESTED):
             raise _conflict(
                 f"A draft in status {draft.status.value} cannot be approved."
             )
-        draft.status = EmailDraftStatus.USER_APPROVED
+        if draft.status == EmailDraftStatus.AI_SUGGESTED:
+            draft.status = EmailDraftStatus.USER_APPROVED
+        draft.approved_review_token = expected_review_token
         self.db.add(draft)
         self.db.flush()
         return draft
@@ -697,6 +839,7 @@ class EmailDraftService:
         """
 
         draft = self._get_scoped(org_id, user_id, draft_id, for_update=True)
+        self._require_no_pending(draft)
         if draft.status == EmailDraftStatus.REJECTED:
             return draft
         if draft.status in (EmailDraftStatus.SENDING, EmailDraftStatus.SENT):
@@ -709,7 +852,7 @@ class EmailDraftService:
         return draft
 
     def create_gmail_draft(
-        self, org_id: UUID, user_id: UUID, draft_id: UUID
+        self, org_id: UUID, user_id: UUID, draft_id: UUID, *, expected_review_token: str | None = None
     ) -> EmailDraft:
         """Materialize a real Gmail draft → ``GMAIL_DRAFT_CREATED`` (Req 32.6).
 
@@ -723,11 +866,14 @@ class EmailDraftService:
         """
 
         draft = self._get_scoped(org_id, user_id, draft_id, for_update=True)
+        self._require_no_pending(draft)
         if (
             draft.status == EmailDraftStatus.GMAIL_DRAFT_CREATED
             and draft.gmail_draft_id is not None
         ):
             return draft
+        self._check_review(draft, expected_review_token)
+        self._require_approval(draft)
         if draft.status != EmailDraftStatus.USER_APPROVED:
             raise _conflict(
                 "The draft must be approved before a Gmail draft is created."
@@ -740,6 +886,9 @@ class EmailDraftService:
 
         token = self._access_token(org_id, user_id, connection.id)
         message = self._to_gmail_message(draft)
+        kind = "UPDATE" if draft.gmail_draft_id else "CREATE"
+        key = uuid4().hex if draft.gmail_draft_id else f"draft-{draft.send_idempotency_key}"
+        op, message = self._begin_write(draft, kind, message, key=key)
         if draft.gmail_draft_id is not None:
             # Re-approved edits reuse the existing provider draft, never create
             # a second draft merely because content approval was invalidated.
@@ -748,20 +897,26 @@ class EmailDraftService:
                     access_token=token, draft_id=draft.gmail_draft_id, message=message,
                 )
             except GmailClientError as exc:
+                self._ledger(draft).fail(op, "PROVIDER_REJECTED" if exc.rejected else "UPDATE_UNCONFIRMED",
+                                         uncertain=not exc.rejected)
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Could not update the Gmail draft. Please retry.",
+                    detail="Could not confirm the Gmail draft update. Check its outcome.",
                 ) from exc
             draft.status = EmailDraftStatus.GMAIL_DRAFT_CREATED
+            self._ledger(draft).succeed(op, draft.gmail_draft_id)
             self.db.flush()
             return draft
         try:
             gmail_draft_id = self.gmail.create_draft(
                 access_token=token,
                 message=message,
-                idempotency_key=f"draft-{draft.send_idempotency_key}",
+                idempotency_key=key,
             )
         except GmailClientError as exc:
+            if exc.rejected:
+                self._ledger(draft).fail(op, "PROVIDER_REJECTED", uncertain=False)
+                raise EmailDraftCreateError("Gmail rejected the draft. Check the account and its permissions.") from exc
             warning = (
                 "Gmail draft creation could not be confirmed. "
                 "Check Gmail Drafts before creating another draft."
@@ -771,12 +926,14 @@ class EmailDraftService:
             if warning not in current_warnings:
                 current_warnings.append(warning)
             draft.warnings_json = current_warnings
+            self._ledger(draft).fail(op, "CREATE_UNCONFIRMED", uncertain=True)
             self.db.add(draft)
             self.db.flush()
             raise EmailDraftCreateError(warning) from exc
 
         draft.gmail_draft_id = gmail_draft_id
         draft.status = EmailDraftStatus.GMAIL_DRAFT_CREATED
+        self._ledger(draft).succeed(op, gmail_draft_id)
         self.db.add(draft)
         self.db.flush()
 
@@ -812,6 +969,7 @@ class EmailDraftService:
         draft_id: UUID,
         *,
         confirm: bool,
+        expected_review_token: str | None = None,
     ) -> EmailDraft:
         """Send the draft after a separate explicit confirmation (32.7/8).
 
@@ -841,6 +999,9 @@ class EmailDraftService:
         # current local state WITHOUT calling Gmail again.
         if draft.status in (EmailDraftStatus.SENDING, EmailDraftStatus.SENT):
             return draft
+        self._require_no_pending(draft)
+        self._check_review(draft, expected_review_token)
+        self._require_approval(draft)
         if draft.status not in _SENDABLE_STATUSES:
             raise _conflict(
                 "The draft must be approved before it can be sent."
@@ -876,17 +1037,17 @@ class EmailDraftService:
         try:
             token = self._access_token(org_id, user_id, connection.id)
             message = self._to_gmail_message(draft)
+            op, message = self._begin_write(draft, "SEND", message, key=draft.send_idempotency_key)
             if draft.gmail_draft_id is not None:
                 try:
-                    # Gmail's drafts.send uses the saved provider draft and
-                    # ignores `message`. Make it match the approved local
-                    # recipients, subject and body before allowing that call.
+                    # Synchronize the materialized draft. The send itself
+                    # also carries these same approved bytes.
                     self.gmail.update_draft(
                         access_token=token, draft_id=draft.gmail_draft_id, message=message,
                     )
                 except GmailClientError as exc:
                     draft.status = prior_status
-                    self.db.flush()
+                    self._ledger(draft).fail(op, "PRE_SEND_UPDATE_FAILED", uncertain=False)
                     raise EmailDraftSendError(
                         "The Gmail draft could not be synchronized. Nothing was sent; please retry."
                     ) from exc
@@ -907,6 +1068,10 @@ class EmailDraftService:
                 "Gmail authorization expired. Please reconnect Gmail and retry."
             ) from exc
         except GmailClientError as exc:
+            if exc.rejected:
+                draft.status = prior_status
+                self._ledger(draft).fail(op, "PROVIDER_REJECTED", uncertain=False)
+                raise EmailDraftSendError("Gmail rejected the send. Check the account and its permissions.") from exc
             # The request may have reached Gmail even though the client received
             # an error (for example, a lost response). Treat this as terminal
             # locally and require reconciliation before another message is made.
@@ -919,12 +1084,14 @@ class EmailDraftService:
             if warning not in current_warnings:
                 current_warnings.append(warning)
             draft.warnings_json = current_warnings
+            self._ledger(draft).fail(op, "SEND_UNCONFIRMED", uncertain=True)
             self.db.add(draft)
             self.db.flush()
             raise EmailDraftSendError(warning) from exc
 
         draft.status = EmailDraftStatus.SENT
         draft.gmail_sent_message_id = sent_message_id
+        self._ledger(draft).succeed(op, sent_message_id)
         self.db.add(draft)
         self.db.flush()
 
@@ -958,6 +1125,56 @@ class EmailDraftService:
             },
         )
         self.db.flush()
+        return draft
+
+    def reconcile(self, org_id: UUID, user_id: UUID, draft_id: UUID) -> EmailDraft:
+        draft = self._get_scoped(org_id, user_id, draft_id, for_update=True)
+        ledger = self._ledger(draft)
+        op = ledger.pending("GMAIL", draft.id, lock=True)
+        if op is None:
+            return draft
+        if op.reviewed_payload is None:
+            raise _conflict("The reviewed content was removed. Check the connected Gmail account.")
+        connection = self._get_connection(org_id, op.connection_id, user_id)
+        message = GmailDraftMessage(**{**op.reviewed_payload["message"], "message_id": f"<{op.id}@knowact.invalid>"})
+        try:
+            token = self._access_token(org_id, user_id, connection.id)
+            ref = self.gmail.find_receipt(access_token=token, message=message, sent=op.operation == "SEND",
+                                         draft_id=op.provider_ref)
+        except (GoogleOAuthError, GmailClientError) as exc:
+            raise HTTPException(502, "Gmail could not be checked. Verify the connected account and its read access.") from exc
+        if ref is None:
+            ledger.fail(op, "NO_MATCHING_RECEIPT", uncertain=True)
+            raise _conflict("Gmail has no unique matching result yet. Check Gmail again later.")
+        if op.operation == "SEND":
+            draft.status = EmailDraftStatus.SENT
+            draft.gmail_sent_message_id = ref
+            self.audit.record(org_id=org_id, actor_id=user_id, target_type=_TARGET_TYPE,
+                             target_id=draft.id, action_type=SEND_EMAIL,
+                             detail={"gmail_sent_message_id": ref, "reconciled": True})
+        else:
+            draft.gmail_draft_id = ref
+            changes = op.reviewed_payload["changes"]
+            if changes:
+                for field in ("subject", "body_text", "tone", "purpose", "to_recipients_json"):
+                    if field in changes:
+                        setattr(draft, field, changes[field])
+                if "to_recipients_json" in changes and draft.dependency_manifest is not None:
+                    draft.dependency_manifest = {**draft.dependency_manifest, "explicit_recipients": True}
+                draft.status = EmailDraftStatus.AI_SUGGESTED
+                draft.approved_review_token = None
+            else:
+                draft.status = EmailDraftStatus.GMAIL_DRAFT_CREATED
+            if op.operation == "CREATE":
+                self.audit.record(org_id=org_id, actor_id=user_id, target_type=_TARGET_TYPE, target_id=draft.id,
+                                  action_type=CREATE_GMAIL_DRAFT, detail={"gmail_draft_id": ref, "reconciled": True})
+        # Remove only transport warnings superseded by the positive receipt.
+        draft.warnings_json = [warning for warning in (draft.warnings_json or [])
+                               if warning not in (
+                                   "The send outcome could not be confirmed. Check Gmail Sent before creating another message.",
+                                   "Gmail draft creation could not be confirmed. Check Gmail Drafts before creating another draft.",
+                               )]
+        ledger.succeed(op, ref)
         return draft
 
     # -- Reads --------------------------------------------------------------
@@ -1001,7 +1218,8 @@ class EmailDraftService:
             HTTPException: ``404`` if the draft does not exist for the org.
         """
 
-        draft = self._get_scoped(org_id, user_id, draft_id)
+        draft = self._get_scoped(org_id, user_id, draft_id, for_update=True)
+        self._require_no_pending(draft)
         deleted_id = draft.id
         self.db.delete(draft)
         self.db.flush()

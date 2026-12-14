@@ -1,0 +1,1816 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KnowAct | System diagrams</title><style>
+
+*{box-sizing:border-box}
+body{margin:0;background:#eee;color:black;font:16px Arial,sans-serif}
+nav,main,aside{max-width:1264px;margin:auto}
+nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 12px}
+nav strong{margin-right:auto}
+a{color:inherit;text-underline-offset:4px}
+section,aside{background:white;margin:0 auto 24px;padding:24px 32px;overflow:auto}
+svg{width:100%;min-width:920px;display:block;font:20px Arial,sans-serif;color:black;fill:black}
+.paper,.box,.bar{fill:white}
+.box,.wire,.dash,.heavy,.life,.fine,.bar{stroke:black;stroke-width:1.7}
+.wire,.dash,.heavy,.life,.fine{fill:none}
+.heavy{stroke-width:3}
+.fine,.life{stroke-width:1.2}
+.dash,.life{stroke-dasharray:7 5}
+.headline{font: bold 44px Cambria,Georgia,serif}
+.tag{font:bold 16px Arial,sans-serif;letter-spacing:2px}
+.strong{font:bold 20px Arial,sans-serif}
+.body{font:20px Arial,sans-serif}
+.code{font:18px Consolas,monospace}
+.key,.guard,.mult{font:bold 16px Arial,sans-serif}
+.small,.source{font:16px Arial,sans-serif}
+.note,.msg{font:18px Arial,sans-serif}
+.msg{paint-order:stroke;stroke:white;stroke-width:6;stroke-linejoin:round}
+aside{line-height:1.5}
+details{border-top:1px solid black;padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+summary small{font-weight:normal;float:right}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+td,th{text-align:left;border-bottom:1px solid #ccc;padding:6px 10px}
+code{font:15px Consolas,monospace;overflow-wrap:anywhere}
+aside h2{font: bold 32px Cambria,Georgia,serif}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+    body{background:white}
+    nav,aside{display:none}
+    main{max-width:none}
+    section{padding:0;margin:0;overflow:visible;break-inside:avoid;break-after:page}
+    section:last-child{break-after:auto}
+    svg{min-width:0;width:276mm;height:188mm}
+}
+
+</style></head><body>
+<nav aria-label="Diagram sections"><strong>KnowAct &nbsp; / &nbsp; System diagrams</strong><a href="#versions">ER diagrams</a><a href="#memory-classes">Classes</a><a href="#activity">Activity</a><a href="#fact-sequence">Sequences</a><a href="#catalog">Schema reference</a></nav><main>
+<section id="versions" aria-label="How evidence supports a fact version">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="versions-title versions-desc" viewBox="0 0 1200 816"><title id="versions-title">How evidence supports a fact version</title><desc id="versions-desc">A project can hold many fact identities. Each identity has at most one current version, and each version can cite several excerpts.</desc><defs>
+<marker id="versions-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="versions-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="versions-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     01</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">How evidence supports a fact version</text>
+<text x="12" y="124" class="body" text-anchor="start">A project can hold many fact identities. Each identity has at most one current version, and each version can cite several excerpts.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">PK  Primary key     /     FK  Foreign key     /     1  Exactly one     /     0..1  Optional     /     0..*  Zero or more     /     Selected fields and links</text>
+<text x="12" y="796" class="source" text-anchor="start">app/core/fact_models.py   ·   app/core/models.py   ·   Alembic 0025</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M440 264 L332 264" class="wire"/>
+<text x="414" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="358" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M868 264 L760 264" class="wire"/>
+<text x="842" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="786" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M440 552 L332 552" class="wire"/>
+<text x="414" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="358" y="542" class="mult" text-anchor="middle">1</text>
+<path d="M868 552 L760 552" class="wire"/>
+<text x="842" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="786" y="542" class="mult" text-anchor="middle">1</text>
+<path d="M1028 444 L1028 372" class="wire"/>
+<text x="1038" y="430" class="mult" text-anchor="start">0..*</text>
+<text x="1038" y="398" class="mult" text-anchor="start">1</text>
+<rect x="12" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="188" class="strong" text-anchor="middle">business_entities</text>
+<path d="M12 204 L332 204" class="fine"/>
+<text x="24" y="232" class="key" text-anchor="start">PK</text>
+<text x="76" y="232" class="code" text-anchor="start">id</text>
+<text x="24" y="262" class="key" text-anchor="start">FK</text>
+<text x="76" y="262" class="code" text-anchor="start">workspace_owner_id</text>
+<text x="24" y="292" class="key" text-anchor="start"></text>
+<text x="76" y="292" class="code" text-anchor="start">entity_type</text>
+<text x="24" y="322" class="key" text-anchor="start"></text>
+<text x="76" y="322" class="code" text-anchor="start">name</text>
+<text x="24" y="352" class="key" text-anchor="start">FK</text>
+<text x="76" y="352" class="code" text-anchor="start">organization_id</text>
+<rect x="440" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="188" class="strong" text-anchor="middle">fact_identities</text>
+<path d="M440 204 L760 204" class="fine"/>
+<text x="452" y="232" class="key" text-anchor="start">PK</text>
+<text x="504" y="232" class="code" text-anchor="start">id</text>
+<text x="452" y="262" class="key" text-anchor="start">FK</text>
+<text x="504" y="262" class="code" text-anchor="start">project_id</text>
+<text x="452" y="292" class="key" text-anchor="start"></text>
+<text x="504" y="292" class="code" text-anchor="start">fact_type</text>
+<text x="452" y="322" class="key" text-anchor="start"></text>
+<text x="504" y="322" class="code" text-anchor="start">canonical_key</text>
+<text x="452" y="352" class="key" text-anchor="start"></text>
+<text x="504" y="352" class="code" text-anchor="start">occurrence_key</text>
+<rect x="868" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="188" class="strong" text-anchor="middle">fact_versions</text>
+<path d="M868 204 L1188 204" class="fine"/>
+<text x="880" y="232" class="key" text-anchor="start">PK</text>
+<text x="932" y="232" class="code" text-anchor="start">id</text>
+<text x="880" y="262" class="key" text-anchor="start">FK</text>
+<text x="932" y="262" class="code" text-anchor="start">identity_id</text>
+<text x="880" y="292" class="key" text-anchor="start">FK</text>
+<text x="932" y="292" class="code" text-anchor="start">predecessor_id</text>
+<text x="880" y="322" class="key" text-anchor="start"></text>
+<text x="932" y="322" class="code" text-anchor="start">version_number</text>
+<text x="880" y="352" class="key" text-anchor="start"></text>
+<text x="932" y="352" class="code" text-anchor="start">status</text>
+<rect x="12" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="476" class="strong" text-anchor="middle">fact_source_snapshots</text>
+<path d="M12 492 L332 492" class="fine"/>
+<text x="24" y="520" class="key" text-anchor="start">PK</text>
+<text x="76" y="520" class="code" text-anchor="start">id</text>
+<text x="24" y="550" class="key" text-anchor="start"></text>
+<text x="76" y="550" class="code" text-anchor="start">source_kind</text>
+<text x="24" y="580" class="key" text-anchor="start"></text>
+<text x="76" y="580" class="code" text-anchor="start">source_id</text>
+<text x="24" y="610" class="key" text-anchor="start"></text>
+<text x="76" y="610" class="code" text-anchor="start">source_fingerprint</text>
+<text x="24" y="640" class="key" text-anchor="start"></text>
+<text x="76" y="640" class="code" text-anchor="start">captured_at</text>
+<rect x="440" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="476" class="strong" text-anchor="middle">fact_evidence</text>
+<path d="M440 492 L760 492" class="fine"/>
+<text x="452" y="520" class="key" text-anchor="start">PK</text>
+<text x="504" y="520" class="code" text-anchor="start">id</text>
+<text x="452" y="550" class="key" text-anchor="start">FK</text>
+<text x="504" y="550" class="code" text-anchor="start">snapshot_id</text>
+<text x="452" y="580" class="key" text-anchor="start"></text>
+<text x="504" y="580" class="code" text-anchor="start">excerpt</text>
+<text x="452" y="610" class="key" text-anchor="start"></text>
+<text x="504" y="610" class="code" text-anchor="start">excerpt_hash</text>
+<text x="452" y="640" class="key" text-anchor="start"></text>
+<text x="504" y="640" class="code" text-anchor="start">locator_json</text>
+<rect x="868" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="476" class="strong" text-anchor="middle">fact_evidence_links</text>
+<path d="M868 492 L1188 492" class="fine"/>
+<text x="880" y="520" class="key" text-anchor="start">PK</text>
+<text x="932" y="520" class="code" text-anchor="start">id</text>
+<text x="880" y="550" class="key" text-anchor="start">FK</text>
+<text x="932" y="550" class="code" text-anchor="start">evidence_id</text>
+<text x="880" y="580" class="key" text-anchor="start">FK</text>
+<text x="932" y="580" class="code" text-anchor="start">version_id</text>
+<text x="880" y="610" class="key" text-anchor="start">FK</text>
+<text x="932" y="610" class="code" text-anchor="start">identity_id</text>
+<text x="880" y="640" class="key" text-anchor="start"></text>
+<text x="932" y="640" class="code" text-anchor="start">evidence_key</text>
+<text x="12" y="706" class="note" text-anchor="start">The predecessor points to an earlier version of the same identity. Composite keys also enforce organization and workspace ownership.</text>
+</svg></section>
+<section id="reviews" aria-label="How a candidate becomes a reviewed proposal">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="reviews-title reviews-desc" viewBox="0 0 1200 816"><title id="reviews-title">How a candidate becomes a reviewed proposal</title><desc id="reviews-desc">A resolution connects the original candidate to a separate proposal for a verified identity. Both rows live in fact_proposals.</desc><defs>
+<marker id="reviews-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="reviews-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="reviews-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     02</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">How a candidate becomes a reviewed proposal</text>
+<text x="12" y="124" class="body" text-anchor="start">A resolution connects the original candidate to a separate proposal for a verified identity. Both rows live in fact_proposals.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">PK  Primary key     /     FK  Foreign key     /     1  Exactly one     /     0..1  Optional     /     0..*  Zero or more     /     Selected fields and links</text>
+<text x="12" y="796" class="source" text-anchor="start">app/core/fact_models.py   ·   app/core/services/fact_resolution_service.py   ·   Alembic 0025</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M332 236 L440 236" class="wire"/>
+<text x="358" y="226" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="226" class="mult" text-anchor="middle">1</text>
+<path d="M332 316 L440 316" class="wire"/>
+<text x="358" y="306" class="mult" text-anchor="middle">0..1</text>
+<text x="414" y="306" class="mult" text-anchor="middle">1</text>
+<path d="M868 264 L760 264" class="wire"/>
+<text x="842" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="786" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M600 444 L600 372" class="wire"/>
+<text x="610" y="430" class="mult" text-anchor="start">0..*</text>
+<text x="610" y="398" class="mult" text-anchor="start">1</text>
+<path d="M440 552 L332 552" class="wire"/>
+<text x="414" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="358" y="542" class="mult" text-anchor="middle">1</text>
+<path d="M760 552 L868 552" class="wire"/>
+<text x="786" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="842" y="542" class="mult" text-anchor="middle">0..1</text>
+<rect x="12" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="188" class="strong" text-anchor="middle">fact_resolutions</text>
+<path d="M12 204 L332 204" class="fine"/>
+<text x="24" y="232" class="key" text-anchor="start">PK</text>
+<text x="76" y="232" class="code" text-anchor="start">id</text>
+<text x="24" y="262" class="key" text-anchor="start">FK</text>
+<text x="76" y="262" class="code" text-anchor="start">candidate_id</text>
+<text x="24" y="292" class="key" text-anchor="start"></text>
+<text x="76" y="292" class="code" text-anchor="start">candidate_revision</text>
+<text x="24" y="322" class="key" text-anchor="start">FK</text>
+<text x="76" y="322" class="code" text-anchor="start">resolved_proposal_id</text>
+<text x="24" y="352" class="key" text-anchor="start"></text>
+<text x="76" y="352" class="code" text-anchor="start">active</text>
+<rect x="440" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="188" class="strong" text-anchor="middle">fact_proposals</text>
+<path d="M440 204 L760 204" class="fine"/>
+<text x="452" y="232" class="key" text-anchor="start">PK</text>
+<text x="504" y="232" class="code" text-anchor="start">id</text>
+<text x="452" y="262" class="key" text-anchor="start">FK</text>
+<text x="504" y="262" class="code" text-anchor="start">identity_id</text>
+<text x="452" y="292" class="key" text-anchor="start">FK</text>
+<text x="504" y="292" class="code" text-anchor="start">evidence_id</text>
+<text x="452" y="322" class="key" text-anchor="start"></text>
+<text x="504" y="322" class="code" text-anchor="start">relationship</text>
+<text x="452" y="352" class="key" text-anchor="start"></text>
+<text x="504" y="352" class="code" text-anchor="start">status</text>
+<rect x="868" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="188" class="strong" text-anchor="middle">fact_comparison_requests</text>
+<path d="M868 204 L1188 204" class="fine"/>
+<text x="880" y="232" class="key" text-anchor="start">PK</text>
+<text x="932" y="232" class="code" text-anchor="start">id</text>
+<text x="880" y="262" class="key" text-anchor="start">FK</text>
+<text x="932" y="262" class="code" text-anchor="start">proposal_id</text>
+<text x="880" y="292" class="key" text-anchor="start"></text>
+<text x="932" y="292" class="code" text-anchor="start">proposal_revision</text>
+<text x="880" y="322" class="key" text-anchor="start"></text>
+<text x="932" y="322" class="code" text-anchor="start">request_key</text>
+<text x="880" y="352" class="key" text-anchor="start"></text>
+<text x="932" y="352" class="code" text-anchor="start">request_hash</text>
+<rect x="12" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="476" class="strong" text-anchor="middle">fact_identities</text>
+<path d="M12 492 L332 492" class="fine"/>
+<text x="24" y="520" class="key" text-anchor="start">PK</text>
+<text x="76" y="520" class="code" text-anchor="start">id</text>
+<text x="24" y="550" class="key" text-anchor="start">FK</text>
+<text x="76" y="550" class="code" text-anchor="start">project_id</text>
+<text x="24" y="580" class="key" text-anchor="start"></text>
+<text x="76" y="580" class="code" text-anchor="start">fact_type</text>
+<text x="24" y="610" class="key" text-anchor="start"></text>
+<text x="76" y="610" class="code" text-anchor="start">canonical_key</text>
+<text x="24" y="640" class="key" text-anchor="start"></text>
+<text x="76" y="640" class="code" text-anchor="start">occurrence_key</text>
+<rect x="440" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="476" class="strong" text-anchor="middle">fact_reviews</text>
+<path d="M440 492 L760 492" class="fine"/>
+<text x="452" y="520" class="key" text-anchor="start">PK</text>
+<text x="504" y="520" class="code" text-anchor="start">id</text>
+<text x="452" y="550" class="key" text-anchor="start">FK</text>
+<text x="504" y="550" class="code" text-anchor="start">proposal_id</text>
+<text x="452" y="580" class="key" text-anchor="start">FK</text>
+<text x="504" y="580" class="code" text-anchor="start">identity_id</text>
+<text x="452" y="610" class="key" text-anchor="start">FK</text>
+<text x="504" y="610" class="code" text-anchor="start">result_version_id</text>
+<text x="452" y="640" class="key" text-anchor="start"></text>
+<text x="504" y="640" class="code" text-anchor="start">decision</text>
+<rect x="868" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="476" class="strong" text-anchor="middle">fact_versions</text>
+<path d="M868 492 L1188 492" class="fine"/>
+<text x="880" y="520" class="key" text-anchor="start">PK</text>
+<text x="932" y="520" class="code" text-anchor="start">id</text>
+<text x="880" y="550" class="key" text-anchor="start">FK</text>
+<text x="932" y="550" class="code" text-anchor="start">identity_id</text>
+<text x="880" y="580" class="key" text-anchor="start"></text>
+<text x="932" y="580" class="code" text-anchor="start">version_number</text>
+<text x="880" y="610" class="key" text-anchor="start"></text>
+<text x="932" y="610" class="code" text-anchor="start">status</text>
+<text x="880" y="640" class="key" text-anchor="start"></text>
+<text x="932" y="640" class="code" text-anchor="start">approved_by</text>
+<text x="12" y="706" class="note" text-anchor="start">The upper resolution link identifies the candidate. The lower link identifies its resolved proposal. Only one resolution per candidate can be active.</text>
+</svg></section>
+<section id="sources" aria-label="From source material to action items">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sources-title sources-desc" viewBox="0 0 1200 816"><title id="sources-title">From source material to action items</title><desc id="sources-desc">A source can have several revisions and classifications. The links from knowledge to sources and projects are optional.</desc><defs>
+<marker id="sources-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="sources-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="sources-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     03</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">From source material to action items</text>
+<text x="12" y="124" class="body" text-anchor="start">A source can have several revisions and classifications. The links from knowledge to sources and projects are optional.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">PK  Primary key     /     FK  Foreign key     /     1  Exactly one     /     0..1  Optional     /     0..*  Zero or more     /     Selected fields and links</text>
+<text x="12" y="796" class="source" text-anchor="start">app/core/models.py   ·   SourceItem, ManualNoteRevision, ClassificationResult, KnowledgeItem, ActionItem</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M332 264 L440 264" class="wire"/>
+<text x="358" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M868 264 L760 264" class="wire"/>
+<text x="842" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="786" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M600 444 L600 372" class="wire"/>
+<text x="610" y="430" class="mult" text-anchor="start">0..*</text>
+<text x="610" y="398" class="mult" text-anchor="start">0..1</text>
+<path d="M332 552 L440 552" class="wire"/>
+<text x="358" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="542" class="mult" text-anchor="middle">0..1</text>
+<path d="M760 552 L868 552" class="wire"/>
+<text x="786" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="842" y="542" class="mult" text-anchor="middle">0..1</text>
+<rect x="12" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="188" class="strong" text-anchor="middle">manual_note_revisions</text>
+<path d="M12 204 L332 204" class="fine"/>
+<text x="24" y="232" class="key" text-anchor="start">PK/FK</text>
+<text x="76" y="232" class="code" text-anchor="start">source_item_id</text>
+<text x="24" y="262" class="key" text-anchor="start">PK</text>
+<text x="76" y="262" class="code" text-anchor="start">revision</text>
+<text x="24" y="292" class="key" text-anchor="start">FK</text>
+<text x="76" y="292" class="code" text-anchor="start">owner_id</text>
+<text x="24" y="322" class="key" text-anchor="start"></text>
+<text x="76" y="322" class="code" text-anchor="start">title</text>
+<text x="24" y="352" class="key" text-anchor="start"></text>
+<text x="76" y="352" class="code" text-anchor="start">content</text>
+<rect x="440" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="188" class="strong" text-anchor="middle">source_items</text>
+<path d="M440 204 L760 204" class="fine"/>
+<text x="452" y="232" class="key" text-anchor="start">PK</text>
+<text x="504" y="232" class="code" text-anchor="start">id</text>
+<text x="452" y="262" class="key" text-anchor="start">FK</text>
+<text x="504" y="262" class="code" text-anchor="start">created_by</text>
+<text x="452" y="292" class="key" text-anchor="start"></text>
+<text x="504" y="292" class="code" text-anchor="start">source_type</text>
+<text x="452" y="322" class="key" text-anchor="start"></text>
+<text x="504" y="322" class="code" text-anchor="start">revision</text>
+<text x="452" y="352" class="key" text-anchor="start"></text>
+<text x="504" y="352" class="code" text-anchor="start">title</text>
+<rect x="868" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="188" class="strong" text-anchor="middle">classification_results</text>
+<path d="M868 204 L1188 204" class="fine"/>
+<text x="880" y="232" class="key" text-anchor="start">PK</text>
+<text x="932" y="232" class="code" text-anchor="start">id</text>
+<text x="880" y="262" class="key" text-anchor="start">FK</text>
+<text x="932" y="262" class="code" text-anchor="start">source_item_id</text>
+<text x="880" y="292" class="key" text-anchor="start"></text>
+<text x="932" y="292" class="code" text-anchor="start">source_revision</text>
+<text x="880" y="322" class="key" text-anchor="start"></text>
+<text x="932" y="322" class="code" text-anchor="start">sensitivity</text>
+<text x="880" y="352" class="key" text-anchor="start"></text>
+<text x="932" y="352" class="code" text-anchor="start">status</text>
+<rect x="12" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="476" class="strong" text-anchor="middle">action_items</text>
+<path d="M12 492 L332 492" class="fine"/>
+<text x="24" y="520" class="key" text-anchor="start">PK</text>
+<text x="76" y="520" class="code" text-anchor="start">id</text>
+<text x="24" y="550" class="key" text-anchor="start">FK</text>
+<text x="76" y="550" class="code" text-anchor="start">knowledge_item_id</text>
+<text x="24" y="580" class="key" text-anchor="start">FK</text>
+<text x="76" y="580" class="code" text-anchor="start">business_entity_id</text>
+<text x="24" y="610" class="key" text-anchor="start"></text>
+<text x="76" y="610" class="code" text-anchor="start">due_date</text>
+<text x="24" y="640" class="key" text-anchor="start"></text>
+<text x="76" y="640" class="code" text-anchor="start">status</text>
+<rect x="440" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="476" class="strong" text-anchor="middle">knowledge_items</text>
+<path d="M440 492 L760 492" class="fine"/>
+<text x="452" y="520" class="key" text-anchor="start">PK</text>
+<text x="504" y="520" class="code" text-anchor="start">id</text>
+<text x="452" y="550" class="key" text-anchor="start">FK</text>
+<text x="504" y="550" class="code" text-anchor="start">source_item_id</text>
+<text x="452" y="580" class="key" text-anchor="start">FK</text>
+<text x="504" y="580" class="code" text-anchor="start">business_entity_id</text>
+<text x="452" y="610" class="key" text-anchor="start"></text>
+<text x="504" y="610" class="code" text-anchor="start">source_revision</text>
+<text x="452" y="640" class="key" text-anchor="start"></text>
+<text x="504" y="640" class="code" text-anchor="start">status</text>
+<rect x="868" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="476" class="strong" text-anchor="middle">business_entities</text>
+<path d="M868 492 L1188 492" class="fine"/>
+<text x="880" y="520" class="key" text-anchor="start">PK</text>
+<text x="932" y="520" class="code" text-anchor="start">id</text>
+<text x="880" y="550" class="key" text-anchor="start">FK</text>
+<text x="932" y="550" class="code" text-anchor="start">workspace_owner_id</text>
+<text x="880" y="580" class="key" text-anchor="start"></text>
+<text x="932" y="580" class="code" text-anchor="start">entity_type</text>
+<text x="880" y="610" class="key" text-anchor="start"></text>
+<text x="932" y="610" class="code" text-anchor="start">name</text>
+<text x="880" y="640" class="key" text-anchor="start">FK</text>
+<text x="932" y="640" class="code" text-anchor="start">organization_id</text>
+<text x="12" y="706" class="note" text-anchor="start">An action can also reference a business entity directly. The source revision records which edition the reviewer saw.</text>
+</svg></section>
+<section id="integrations" aria-label="Google accounts, messages and events">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="integrations-title integrations-desc" viewBox="0 0 1200 816"><title id="integrations-title">Google accounts, messages and events</title><desc id="integrations-desc">Each connection belongs to a user. Gmail messages, drafts and Calendar records refer to their service connection.</desc><defs>
+<marker id="integrations-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="integrations-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="integrations-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     04</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Google accounts, messages and events</text>
+<text x="12" y="124" class="body" text-anchor="start">Each connection belongs to a user. Gmail messages, drafts and Calendar records refer to their service connection.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">PK  Primary key     /     FK  Foreign key     /     1  Exactly one     /     0..1  Optional     /     0..*  Zero or more     /     Selected fields and links</text>
+<text x="12" y="796" class="source" text-anchor="start">app/modules/cwi/models.py   ·   app/core/models.py   ·   Alembic 0025</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M332 264 L440 264" class="wire"/>
+<text x="358" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M868 264 L760 264" class="wire"/>
+<text x="842" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="786" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M600 372 L600 444" class="wire"/>
+<text x="610" y="398" class="mult" text-anchor="start">0..*</text>
+<text x="610" y="430" class="mult" text-anchor="start">1</text>
+<path d="M332 552 L440 552" class="wire"/>
+<text x="358" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="542" class="mult" text-anchor="middle">1</text>
+<path d="M868 552 L760 552" class="wire"/>
+<text x="842" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="786" y="542" class="mult" text-anchor="middle">1</text>
+<rect x="12" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="188" class="strong" text-anchor="middle">email_message_records</text>
+<path d="M12 204 L332 204" class="fine"/>
+<text x="24" y="232" class="key" text-anchor="start">PK</text>
+<text x="76" y="232" class="code" text-anchor="start">id</text>
+<text x="24" y="262" class="key" text-anchor="start">FK</text>
+<text x="76" y="262" class="code" text-anchor="start">integration_connection_id</text>
+<text x="24" y="292" class="key" text-anchor="start">FK</text>
+<text x="76" y="292" class="code" text-anchor="start">source_item_id</text>
+<text x="24" y="322" class="key" text-anchor="start"></text>
+<text x="76" y="322" class="code" text-anchor="start">gmail_message_id</text>
+<text x="24" y="352" class="key" text-anchor="start"></text>
+<text x="76" y="352" class="code" text-anchor="start">received_at</text>
+<rect x="440" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="188" class="strong" text-anchor="middle">integration_connections</text>
+<path d="M440 204 L760 204" class="fine"/>
+<text x="452" y="232" class="key" text-anchor="start">PK</text>
+<text x="504" y="232" class="code" text-anchor="start">id</text>
+<text x="452" y="262" class="key" text-anchor="start">FK</text>
+<text x="504" y="262" class="code" text-anchor="start">user_id</text>
+<text x="452" y="292" class="key" text-anchor="start"></text>
+<text x="504" y="292" class="code" text-anchor="start">provider</text>
+<text x="452" y="322" class="key" text-anchor="start"></text>
+<text x="504" y="322" class="code" text-anchor="start">service</text>
+<text x="452" y="352" class="key" text-anchor="start"></text>
+<text x="504" y="352" class="code" text-anchor="start">status</text>
+<rect x="868" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="188" class="strong" text-anchor="middle">calendar_sources</text>
+<path d="M868 204 L1188 204" class="fine"/>
+<text x="880" y="232" class="key" text-anchor="start">PK</text>
+<text x="932" y="232" class="code" text-anchor="start">id</text>
+<text x="880" y="262" class="key" text-anchor="start">FK</text>
+<text x="932" y="262" class="code" text-anchor="start">integration_connection_id</text>
+<text x="880" y="292" class="key" text-anchor="start"></text>
+<text x="932" y="292" class="code" text-anchor="start">google_calendar_id</text>
+<text x="880" y="322" class="key" text-anchor="start"></text>
+<text x="932" y="322" class="code" text-anchor="start">google_event_id</text>
+<text x="880" y="352" class="key" text-anchor="start"></text>
+<text x="932" y="352" class="code" text-anchor="start">starts_at</text>
+<rect x="12" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="476" class="strong" text-anchor="middle">email_drafts</text>
+<path d="M12 492 L332 492" class="fine"/>
+<text x="24" y="520" class="key" text-anchor="start">PK</text>
+<text x="76" y="520" class="code" text-anchor="start">id</text>
+<text x="24" y="550" class="key" text-anchor="start">FK</text>
+<text x="76" y="550" class="code" text-anchor="start">user_id</text>
+<text x="24" y="580" class="key" text-anchor="start">FK</text>
+<text x="76" y="580" class="code" text-anchor="start">integration_connection_id</text>
+<text x="24" y="610" class="key" text-anchor="start"></text>
+<text x="76" y="610" class="code" text-anchor="start">gmail_draft_id</text>
+<text x="24" y="640" class="key" text-anchor="start"></text>
+<text x="76" y="640" class="code" text-anchor="start">status</text>
+<rect x="440" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="476" class="strong" text-anchor="middle">users</text>
+<path d="M440 492 L760 492" class="fine"/>
+<text x="452" y="520" class="key" text-anchor="start">PK</text>
+<text x="504" y="520" class="code" text-anchor="start">id</text>
+<text x="452" y="550" class="key" text-anchor="start">FK</text>
+<text x="504" y="550" class="code" text-anchor="start">organization_id</text>
+<text x="452" y="580" class="key" text-anchor="start"></text>
+<text x="504" y="580" class="code" text-anchor="start">email</text>
+<text x="452" y="610" class="key" text-anchor="start"></text>
+<text x="504" y="610" class="code" text-anchor="start">full_name</text>
+<text x="452" y="640" class="key" text-anchor="start"></text>
+<text x="504" y="640" class="code" text-anchor="start">role</text>
+<rect x="868" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="476" class="strong" text-anchor="middle">calendar_event_links</text>
+<path d="M868 492 L1188 492" class="fine"/>
+<text x="880" y="520" class="key" text-anchor="start">PK</text>
+<text x="932" y="520" class="code" text-anchor="start">id</text>
+<text x="880" y="550" class="key" text-anchor="start">FK</text>
+<text x="932" y="550" class="code" text-anchor="start">user_id</text>
+<text x="880" y="580" class="key" text-anchor="start">FK</text>
+<text x="932" y="580" class="code" text-anchor="start">integration_connection_id</text>
+<text x="880" y="610" class="key" text-anchor="start"></text>
+<text x="932" y="610" class="code" text-anchor="start">google_event_id</text>
+<text x="880" y="640" class="key" text-anchor="start"></text>
+<text x="932" y="640" class="code" text-anchor="start">sync_status</text>
+<text x="12" y="706" class="note" text-anchor="start">Calendar links track writes. Calendar sources hold event details. Google event IDs alone do not form a database foreign key between them.</text>
+</svg></section>
+<section id="extraction" aria-label="Extraction requests and uploaded documents">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="extraction-title extraction-desc" viewBox="0 0 1200 816"><title id="extraction-title">Extraction requests and uploaded documents</title><desc id="extraction-desc">Each request points to a run for a project. A document stores its processing status separately from the passages used as evidence.</desc><defs>
+<marker id="extraction-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="extraction-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="extraction-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     ENTITY RELATIONSHIP DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     05</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Extraction requests and uploaded documents</text>
+<text x="12" y="124" class="body" text-anchor="start">Each request points to a run for a project. A document stores its processing status separately from the passages used as evidence.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">PK  Primary key     /     FK  Foreign key     /     1  Exactly one     /     0..1  Optional     /     0..*  Zero or more     /     Selected fields and links</text>
+<text x="12" y="796" class="source" text-anchor="start">app/core/fact_extraction_models.py   ·   app/modules/cwi/models.py   ·   app/core/models.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M332 264 L440 264" class="wire"/>
+<text x="358" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M760 264 L868 264" class="wire"/>
+<text x="786" y="254" class="mult" text-anchor="middle">0..*</text>
+<text x="842" y="254" class="mult" text-anchor="middle">1</text>
+<path d="M1028 372 L1028 444" class="wire"/>
+<text x="1038" y="398" class="mult" text-anchor="start">0..*</text>
+<text x="1038" y="430" class="mult" text-anchor="start">0..1</text>
+<path d="M332 552 L440 552" class="wire"/>
+<text x="358" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="414" y="542" class="mult" text-anchor="middle">1</text>
+<path d="M760 552 L868 552" class="wire"/>
+<text x="786" y="542" class="mult" text-anchor="middle">0..*</text>
+<text x="842" y="542" class="mult" text-anchor="middle">1</text>
+<rect x="12" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="188" class="strong" text-anchor="middle">fact_extraction_requests</text>
+<path d="M12 204 L332 204" class="fine"/>
+<text x="24" y="232" class="key" text-anchor="start">PK</text>
+<text x="76" y="232" class="code" text-anchor="start">id</text>
+<text x="24" y="262" class="key" text-anchor="start">FK</text>
+<text x="76" y="262" class="code" text-anchor="start">extraction_run_id</text>
+<text x="24" y="292" class="key" text-anchor="start"></text>
+<text x="76" y="292" class="code" text-anchor="start">request_key</text>
+<text x="24" y="322" class="key" text-anchor="start"></text>
+<text x="76" y="322" class="code" text-anchor="start">request_hash</text>
+<text x="24" y="352" class="key" text-anchor="start"></text>
+<text x="76" y="352" class="code" text-anchor="start">created_at</text>
+<rect x="440" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="188" class="strong" text-anchor="middle">fact_extraction_runs</text>
+<path d="M440 204 L760 204" class="fine"/>
+<text x="452" y="232" class="key" text-anchor="start">PK</text>
+<text x="504" y="232" class="code" text-anchor="start">id</text>
+<text x="452" y="262" class="key" text-anchor="start">FK</text>
+<text x="504" y="262" class="code" text-anchor="start">project_id</text>
+<text x="452" y="292" class="key" text-anchor="start"></text>
+<text x="504" y="292" class="code" text-anchor="start">source_kind</text>
+<text x="452" y="322" class="key" text-anchor="start"></text>
+<text x="504" y="322" class="code" text-anchor="start">source_id</text>
+<text x="452" y="352" class="key" text-anchor="start"></text>
+<text x="504" y="352" class="code" text-anchor="start">status</text>
+<rect x="868" y="156" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="188" class="strong" text-anchor="middle">business_entities</text>
+<path d="M868 204 L1188 204" class="fine"/>
+<text x="880" y="232" class="key" text-anchor="start">PK</text>
+<text x="932" y="232" class="code" text-anchor="start">id</text>
+<text x="880" y="262" class="key" text-anchor="start">FK</text>
+<text x="932" y="262" class="code" text-anchor="start">workspace_owner_id</text>
+<text x="880" y="292" class="key" text-anchor="start"></text>
+<text x="932" y="292" class="code" text-anchor="start">entity_type</text>
+<text x="880" y="322" class="key" text-anchor="start"></text>
+<text x="932" y="322" class="code" text-anchor="start">name</text>
+<text x="880" y="352" class="key" text-anchor="start">FK</text>
+<text x="932" y="352" class="code" text-anchor="start">organization_id</text>
+<rect x="12" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="172" y="476" class="strong" text-anchor="middle">document_chunks</text>
+<path d="M12 492 L332 492" class="fine"/>
+<text x="24" y="520" class="key" text-anchor="start">PK</text>
+<text x="76" y="520" class="code" text-anchor="start">id</text>
+<text x="24" y="550" class="key" text-anchor="start">FK</text>
+<text x="76" y="550" class="code" text-anchor="start">document_asset_id</text>
+<text x="24" y="580" class="key" text-anchor="start"></text>
+<text x="76" y="580" class="code" text-anchor="start">chunk_index</text>
+<text x="24" y="610" class="key" text-anchor="start"></text>
+<text x="76" y="610" class="code" text-anchor="start">page_number</text>
+<text x="24" y="640" class="key" text-anchor="start"></text>
+<text x="76" y="640" class="code" text-anchor="start">text</text>
+<rect x="440" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="600" y="476" class="strong" text-anchor="middle">document_assets</text>
+<path d="M440 492 L760 492" class="fine"/>
+<text x="452" y="520" class="key" text-anchor="start">PK</text>
+<text x="504" y="520" class="code" text-anchor="start">id</text>
+<text x="452" y="550" class="key" text-anchor="start">FK</text>
+<text x="504" y="550" class="code" text-anchor="start">uploaded_by</text>
+<text x="452" y="580" class="key" text-anchor="start"></text>
+<text x="504" y="580" class="code" text-anchor="start">filename</text>
+<text x="452" y="610" class="key" text-anchor="start"></text>
+<text x="504" y="610" class="code" text-anchor="start">storage_key</text>
+<text x="452" y="640" class="key" text-anchor="start"></text>
+<text x="504" y="640" class="code" text-anchor="start">processing_status</text>
+<rect x="868" y="444" width="320" height="216" rx="6" class="box"/>
+<text x="1028" y="476" class="strong" text-anchor="middle">users</text>
+<path d="M868 492 L1188 492" class="fine"/>
+<text x="880" y="520" class="key" text-anchor="start">PK</text>
+<text x="932" y="520" class="code" text-anchor="start">id</text>
+<text x="880" y="550" class="key" text-anchor="start">FK</text>
+<text x="932" y="550" class="code" text-anchor="start">organization_id</text>
+<text x="880" y="580" class="key" text-anchor="start"></text>
+<text x="932" y="580" class="code" text-anchor="start">email</text>
+<text x="880" y="610" class="key" text-anchor="start"></text>
+<text x="932" y="610" class="code" text-anchor="start">full_name</text>
+<text x="880" y="640" class="key" text-anchor="start"></text>
+<text x="932" y="640" class="code" text-anchor="start">role</text>
+<text x="12" y="706" class="note" text-anchor="start">The service reads a source by kind and ID. A file is one possible source, so source_id has no fixed foreign key to document_assets.</text>
+</svg></section>
+<section id="memory-classes" aria-label="Fact extraction and review services">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="memory-classes-title memory-classes-desc" viewBox="0 0 1200 816"><title id="memory-classes-title">Fact extraction and review services</title><desc id="memory-classes-desc">The extraction module proposes candidates. The resolution service extends the review service with identity checks.</desc><defs>
+<marker id="memory-classes-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="memory-classes-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="memory-classes-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     UML CLASS DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     06</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Fact extraction and review services</text>
+<text x="12" y="124" class="body" text-anchor="start">The extraction module proposes candidates. The resolution service extends the review service with identity checks.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">Solid hollow triangle  Inheritance      /      Dashed hollow triangle  Protocol implementation      /      Dashed open arrow  Dependency</text>
+<text x="12" y="796" class="source" text-anchor="start">app/core/services/   ·   ai_provider.py, fact_extraction_service.py, fact_memory_service.py, fact_resolution_service.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M440 248 L332 248" class="dash" marker-end="url(#memory-classes-open)"/>
+<path d="M760 248 L868 248" class="dash" marker-end="url(#memory-classes-open)"/>
+<path d="M172 504 L172 348" class="dash" marker-end="url(#memory-classes-base)"/>
+<path d="M1028 468 L1028 436" class="wire" marker-end="url(#memory-classes-base)"/>
+<path d="M868 572 L760 572" class="dash" marker-end="url(#memory-classes-open)"/>
+<path d="M600 340 L600 444" class="dash" marker-end="url(#memory-classes-open)"/>
+<rect x="12" y="176" width="320" height="172" rx="6" class="box"/>
+<text x="172" y="198" class="small" text-anchor="middle">«protocol»</text>
+<text x="172" y="224" class="strong" text-anchor="middle">AIProvider</text>
+<path d="M12 240 L332 240" class="fine"/>
+<text x="28" y="270" class="code" text-anchor="start">+ prepare_fact_bundle()</text>
+<text x="28" y="298" class="code" text-anchor="start">+ advise_fact_comparison()</text>
+<text x="28" y="326" class="code" text-anchor="start">+ generate_email_draft()</text>
+<rect x="440" y="176" width="320" height="164" rx="6" class="box"/>
+<text x="600" y="198" class="small" text-anchor="middle">«module»</text>
+<text x="600" y="224" class="strong" text-anchor="middle">fact_extraction_service</text>
+<path d="M440 240 L760 240" class="fine"/>
+<text x="456" y="270" class="code" text-anchor="start">+ MAX_FACTS: int</text>
+<path d="M440 290 L760 290" class="fine"/>
+<text x="456" y="318" class="code" text-anchor="start">+ generate()</text>
+<rect x="868" y="148" width="320" height="288" rx="6" class="box"/>
+<text x="1028" y="180" class="strong" text-anchor="middle">FactMemoryService</text>
+<path d="M868 196 L1188 196" class="fine"/>
+<text x="884" y="226" class="code" text-anchor="start">+ db: Session</text>
+<text x="884" y="254" class="code" text-anchor="start">+ owner_id: UUID</text>
+<text x="884" y="282" class="code" text-anchor="start">+ org_id: UUID</text>
+<path d="M868 302 L1188 302" class="fine"/>
+<text x="884" y="330" class="code" text-anchor="start">+ propose()</text>
+<text x="884" y="358" class="code" text-anchor="start">+ edit()</text>
+<text x="884" y="386" class="code" text-anchor="start">+ review()</text>
+<text x="884" y="414" class="code" text-anchor="start">+ record_comparison()</text>
+<rect x="12" y="504" width="320" height="156" rx="6" class="box"/>
+<text x="172" y="536" class="strong" text-anchor="middle">LLMProvider</text>
+<path d="M12 552 L332 552" class="fine"/>
+<text x="28" y="582" class="code" text-anchor="start">+ prepare_fact_bundle()</text>
+<text x="28" y="610" class="code" text-anchor="start">+ advise_fact_comparison()</text>
+<text x="28" y="638" class="code" text-anchor="start">+ generate_email_draft()</text>
+<rect x="440" y="444" width="320" height="212" rx="6" class="box"/>
+<text x="600" y="476" class="strong" text-anchor="middle">FactProposal</text>
+<path d="M440 492 L760 492" class="fine"/>
+<text x="456" y="522" class="code" text-anchor="start">+ identity_id: UUID</text>
+<text x="456" y="550" class="code" text-anchor="start">+ evidence_id: UUID</text>
+<text x="456" y="578" class="code" text-anchor="start">+ revision: int</text>
+<text x="456" y="606" class="code" text-anchor="start">+ relationship: str</text>
+<text x="456" y="634" class="code" text-anchor="start">+ status: str</text>
+<rect x="868" y="468" width="320" height="184" rx="6" class="box"/>
+<text x="1028" y="500" class="strong" text-anchor="middle">FactResolutionService</text>
+<path d="M868 516 L1188 516" class="fine"/>
+<text x="884" y="546" class="code" text-anchor="start">+ resolve()</text>
+<text x="884" y="574" class="code" text-anchor="start">+ compare()</text>
+<text x="884" y="602" class="code" text-anchor="start">+ assess()</text>
+<text x="884" y="630" class="code" text-anchor="start">+ check_approval()</text>
+<text x="12" y="706" class="note" text-anchor="start">The comparison labels each proposal as NEW, SAME, REVISION, CONFLICT or UNCLEAR. The reviewer decides whether to accept it.</text>
+</svg></section>
+<section id="google-classes" aria-label="Services behind Google writes">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="google-classes-title google-classes-desc" viewBox="0 0 1200 816"><title id="google-classes-title">Services behind Google writes</title><desc id="google-classes-desc">Gmail and Calendar use different client protocols. Both services record each write attempt through ExternalOperations.</desc><defs>
+<marker id="google-classes-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="google-classes-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="google-classes-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     UML CLASS DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     07</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Services behind Google writes</text>
+<text x="12" y="124" class="body" text-anchor="start">Gmail and Calendar use different client protocols. Both services record each write attempt through ExternalOperations.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">Solid line  Held client      /      Dashed open arrow  Dependency      /      Dashed hollow triangle  Protocol implementation</text>
+<text x="12" y="796" class="source" text-anchor="start">app/modules/cwi/services/   ·   email_draft_service.py, calendar_service.py, external_operations.py, gmail_client.py, calendar_client.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<path d="M332 268 L440 268" class="dash" marker-end="url(#google-classes-open)"/>
+<path d="M868 268 L760 268" class="dash" marker-end="url(#google-classes-open)"/>
+<path d="M172 416 L172 480" class="wire"/>
+<path d="M1028 416 L1028 480" class="wire"/>
+<path d="M440 520 L332 520" class="dash" marker-end="url(#google-classes-base)"/>
+<path d="M760 636 L868 636" class="dash" marker-end="url(#google-classes-base)"/>
+<rect x="12" y="156" width="320" height="260" rx="6" class="box"/>
+<text x="172" y="188" class="strong" text-anchor="middle">EmailDraftService</text>
+<path d="M12 204 L332 204" class="fine"/>
+<text x="28" y="234" class="code" text-anchor="start">+ gmail: GmailClient</text>
+<path d="M12 254 L332 254" class="fine"/>
+<text x="28" y="282" class="code" text-anchor="start">+ request_draft()</text>
+<text x="28" y="310" class="code" text-anchor="start">+ edit_draft()</text>
+<text x="28" y="338" class="code" text-anchor="start">+ approve_draft()</text>
+<text x="28" y="366" class="code" text-anchor="start">+ create_gmail_draft()</text>
+<text x="28" y="394" class="code" text-anchor="start">+ reconcile()</text>
+<rect x="440" y="156" width="320" height="260" rx="6" class="box"/>
+<text x="600" y="188" class="strong" text-anchor="middle">ExternalOperations</text>
+<path d="M440 204 L760 204" class="fine"/>
+<text x="456" y="234" class="code" text-anchor="start">+ user_id: UUID</text>
+<text x="456" y="262" class="code" text-anchor="start">+ org_id: UUID</text>
+<path d="M440 282 L760 282" class="fine"/>
+<text x="456" y="310" class="code" text-anchor="start">+ pending()</text>
+<text x="456" y="338" class="code" text-anchor="start">+ begin()</text>
+<text x="456" y="366" class="code" text-anchor="start">+ succeed()</text>
+<text x="456" y="394" class="code" text-anchor="start">+ fail()</text>
+<rect x="868" y="156" width="320" height="260" rx="6" class="box"/>
+<text x="1028" y="188" class="strong" text-anchor="middle">CalendarService</text>
+<path d="M868 204 L1188 204" class="fine"/>
+<text x="884" y="234" class="code" text-anchor="start">+ calendar: CalendarClient</text>
+<path d="M868 254 L1188 254" class="fine"/>
+<text x="884" y="282" class="code" text-anchor="start">+ preview_add()</text>
+<text x="884" y="310" class="code" text-anchor="start">+ add_action_to_calendar()</text>
+<text x="884" y="338" class="code" text-anchor="start">+ update_event()</text>
+<text x="884" y="366" class="code" text-anchor="start">+ cancel_event()</text>
+<text x="884" y="394" class="code" text-anchor="start">+ retry()</text>
+<rect x="12" y="480" width="320" height="200" rx="6" class="box"/>
+<text x="172" y="502" class="small" text-anchor="middle">«protocol»</text>
+<text x="172" y="528" class="strong" text-anchor="middle">GmailClient</text>
+<path d="M12 544 L332 544" class="fine"/>
+<text x="28" y="574" class="code" text-anchor="start">+ create_draft()</text>
+<text x="28" y="602" class="code" text-anchor="start">+ update_draft()</text>
+<text x="28" y="630" class="code" text-anchor="start">+ find_receipt()</text>
+<text x="28" y="658" class="code" text-anchor="start">+ send_draft()</text>
+<rect x="868" y="480" width="320" height="200" rx="6" class="box"/>
+<text x="1028" y="502" class="small" text-anchor="middle">«protocol»</text>
+<text x="1028" y="528" class="strong" text-anchor="middle">CalendarClient</text>
+<path d="M868 544 L1188 544" class="fine"/>
+<text x="884" y="574" class="code" text-anchor="start">+ get_event()</text>
+<text x="884" y="602" class="code" text-anchor="start">+ create_event()</text>
+<text x="884" y="630" class="code" text-anchor="start">+ update_event()</text>
+<text x="884" y="658" class="code" text-anchor="start">+ delete_event()</text>
+<rect x="440" y="464" width="320" height="100" rx="6" class="box"/>
+<text x="600" y="496" class="strong" text-anchor="middle">HttpGmailClient</text>
+<path d="M440 512 L760 512" class="fine"/>
+<text x="456" y="542" class="code" text-anchor="start">+ create_draft()</text>
+<rect x="440" y="588" width="320" height="100" rx="6" class="box"/>
+<text x="600" y="620" class="strong" text-anchor="middle">HttpCalendarClient</text>
+<path d="M440 636 L760 636" class="fine"/>
+<text x="456" y="666" class="code" text-anchor="start">+ create_event()</text>
+<text x="12" y="710" class="note" text-anchor="start">Selected public methods are shown. The same protocols also support fake clients for tests. Sending a draft requires its own confirmation.</text>
+</svg></section>
+<section id="activity" aria-label="Reviewing a proposed fact">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="activity-title activity-desc" viewBox="0 0 1200 816"><title id="activity-title">Reviewing a proposed fact</title><desc id="activity-desc">For each candidate, the reviewer checks the identity, source excerpt and current value before deciding what to do.</desc><defs>
+<marker id="activity-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="activity-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="activity-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     UML ACTIVITY DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     08</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Reviewing a proposed fact</text>
+<text x="12" y="124" class="body" text-anchor="start">For each candidate, the reviewer checks the identity, source excerpt and current value before deciding what to do.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">Approval checks the revision, current version, source fingerprint and support for the value. Some disagreements also require a reason.</text>
+<text x="12" y="796" class="source" text-anchor="start">app/core/services/   ·   fact_extraction_service.py, fact_resolution_service.py, fact_memory_service.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<circle cx="20" cy="196" r="10"/>
+<path d="M30 196 H56" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M336 196 H372" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M404 196 H440" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M600 232 V268" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M468 308 H332" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M172 344 V362" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M732 308 H868" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M1028 272 V154 Q1028 146 1020 146 H396 Q388 146 388 154 V180" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M600 348 V388" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M468 428 H332" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M172 464 V482" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M600 468 V508" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M468 548 H332" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M732 548 H868" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M172 584 V612 Q172 620 180 620 H584" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M1028 584 V612 Q1028 620 1020 620 H616" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M600 636 V656" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M808 688 H868" class="wire" marker-end="url(#activity-arrow)"/>
+<path d="M372 196 L388 180 L404 196 L388 212 Z" class="box"/>
+<path d="M584 620 L600 604 L616 620 L600 636 Z" class="box"/>
+<rect x="56.0" y="160" width="280" height="72" rx="8" class="box"/>
+<text x="196" y="192" class="strong" text-anchor="middle">Select source and project</text>
+<text x="196" y="216" class="note" text-anchor="middle">Request fact extraction</text>
+<rect x="440.0" y="160" width="320" height="72" rx="8" class="box"/>
+<text x="600" y="192" class="strong" text-anchor="middle">Review the comparison</text>
+<text x="600" y="216" class="note" text-anchor="middle">Resolve identity on first review</text>
+<path d="M468.0 308 L600 268 L732.0 308 L600 348 Z" class="box"/>
+<text x="600" y="314" class="strong" text-anchor="middle">Decision?</text>
+<rect x="12.0" y="272" width="320" height="72" rx="8" class="box"/>
+<text x="172" y="304" class="strong" text-anchor="middle">Record the decision</text>
+<text x="172" y="328" class="note" text-anchor="middle">Keep the current version</text>
+<rect x="868.0" y="272" width="320" height="72" rx="8" class="box"/>
+<text x="1028" y="304" class="strong" text-anchor="middle">Edit the proposal</text>
+<text x="1028" y="328" class="note" text-anchor="middle">Run comparison again</text>
+<path d="M468.0 428 L600 388 L732.0 428 L600 468 Z" class="box"/>
+<text x="600" y="434" class="strong" text-anchor="middle">Checks pass?</text>
+<rect x="12.0" y="392" width="320" height="72" rx="8" class="box"/>
+<text x="172" y="424" class="strong" text-anchor="middle">Block approval</text>
+<text x="172" y="448" class="note" text-anchor="middle">Explain what needs attention</text>
+<path d="M468.0 548 L600 508 L732.0 548 L600 588 Z" class="box"/>
+<text x="600" y="554" class="strong" text-anchor="middle">Same value?</text>
+<rect x="12.0" y="512" width="320" height="72" rx="8" class="box"/>
+<text x="172" y="544" class="strong" text-anchor="middle">Use the current version</text>
+<text x="172" y="568" class="note" text-anchor="middle">Keep its version number</text>
+<rect x="868.0" y="512" width="320" height="72" rx="8" class="box"/>
+<text x="1028" y="544" class="strong" text-anchor="middle">Create a current version</text>
+<text x="1028" y="568" class="note" text-anchor="middle">Supersede the prior one, if any</text>
+<rect x="392" y="656" width="416" height="60" rx="8" class="box"/>
+<text x="600" y="680" class="strong" text-anchor="middle">Link evidence and record approval</text>
+<text x="600" y="704" class="note" text-anchor="middle">Show current value and history</text>
+<text x="400" y="296" class="guard" text-anchor="middle">Reject / defer</text>
+<text x="800" y="296" class="guard" text-anchor="middle">Edit</text>
+<text x="648" y="374" class="guard" text-anchor="middle">Approve</text>
+<text x="400" y="416" class="guard" text-anchor="middle">No</text>
+<text x="628" y="494" class="guard" text-anchor="middle">Yes</text>
+<text x="400" y="536" class="guard" text-anchor="middle">Yes</text>
+<text x="800" y="536" class="guard" text-anchor="middle">No</text>
+<circle cx="172" cy="376" r="13" class="box"/><circle cx="172" cy="376" r="8"/>
+<circle cx="172" cy="496" r="13" class="box"/><circle cx="172" cy="496" r="8"/>
+<circle cx="882" cy="688" r="13" class="box"/><circle cx="882" cy="688" r="8"/>
+</svg></section>
+<section id="fact-sequence" aria-label="From selected source to approved revision">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fact-sequence-title fact-sequence-desc" viewBox="0 0 1200 816"><title id="fact-sequence-title">From selected source to approved revision</title><desc id="fact-sequence-desc">In development mode, a reviewer replaces an existing value. This example follows a fresh extraction and a supported revision.</desc><defs>
+<marker id="fact-sequence-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="fact-sequence-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="fact-sequence-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     UML SEQUENCE DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     09</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">From selected source to approved revision</text>
+<text x="12" y="124" class="body" text-anchor="start">In development mode, a reviewer replaces an existing value. This example follows a fresh extraction and a supported revision.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">The feature flag must be enabled. The service validates each segment and checks the source fingerprint before publishing candidates.</text>
+<text x="12" y="796" class="source" text-anchor="start">app/modules/cwi/routers/source_proposals.py   ·   app/core/routers/fact_memory.py   ·   app/core/services/fact_extraction_service.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<rect x="12" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="132" y="184" class="strong" text-anchor="middle">Reviewer in React</text>
+<path d="M132 200 L132 688" class="life"/>
+<rect x="324" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="444" y="184" class="strong" text-anchor="middle">FastAPI services</text>
+<path d="M444 200 L444 688" class="life"/>
+<rect x="636" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="756" y="184" class="strong" text-anchor="middle">SQL database</text>
+<path d="M756 200 L756 688" class="life"/>
+<rect x="948" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="1068" y="184" class="strong" text-anchor="middle">AI provider</text>
+<path d="M1068 200 L1068 688" class="life"/>
+<rect x="439" y="232" width="10" height="230" rx="0" class="bar"/>
+<rect x="751" y="269" width="10" height="45" rx="0" class="bar"/>
+<rect x="1063" y="343" width="10" height="45" rx="0" class="bar"/>
+<rect x="439" y="491" width="10" height="82" rx="0" class="bar"/>
+<rect x="439" y="602" width="10" height="82" rx="0" class="bar"/>
+<path d="M132 236 L439 236" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="288.0" y="226" class="msg" text-anchor="middle">Add to Knowledge</text>
+<path d="M449 273 L751 273" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="600.0" y="263" class="msg" text-anchor="middle">Read owned source and project</text>
+<path d="M751 310 L449 310" class="dash" marker-end="url(#fact-sequence-arrow)"/>
+<text x="600.0" y="300" class="msg" text-anchor="middle">Source text and edition</text>
+<rect x="738.0" y="319" width="36" height="24" rx="0" class="paper"/>
+<path d="M449 347 L1063 347" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="756.0" y="337" class="msg" text-anchor="middle">prepare_fact_bundle() for each non-empty segment</text>
+<rect x="738.0" y="356" width="36" height="24" rx="0" class="paper"/>
+<path d="M1063 384 L449 384" class="dash" marker-end="url(#fact-sequence-arrow)"/>
+<text x="756.0" y="374" class="msg" text-anchor="middle">Summary and proposed facts with supporting excerpts</text>
+<path d="M449 421 L756 421" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="600.0" y="411" class="msg" text-anchor="middle">Store summary and candidates</text>
+<path d="M439 458 L132 458" class="dash" marker-end="url(#fact-sequence-arrow)"/>
+<text x="288.0" y="448" class="msg" text-anchor="middle">Show candidates for review</text>
+<path d="M132 495 L439 495" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="288.0" y="485" class="msg" text-anchor="middle">Choose identity and resolve</text>
+<path d="M449 532 L756 532" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="600.0" y="522" class="msg" text-anchor="middle">Read version, save comparison</text>
+<path d="M439 569 L132 569" class="dash" marker-end="url(#fact-sequence-arrow)"/>
+<text x="288.0" y="559" class="msg" text-anchor="middle">Show revision and evidence</text>
+<path d="M132 606 L439 606" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="288.0" y="596" class="msg" text-anchor="middle">Approve the reviewed value</text>
+<path d="M449 643 L756 643" class="wire" marker-end="url(#fact-sequence-arrow)"/>
+<text x="600.0" y="633" class="msg" text-anchor="middle">Store version and review</text>
+<path d="M439 680 L132 680" class="dash" marker-end="url(#fact-sequence-arrow)"/>
+<text x="288.0" y="670" class="msg" text-anchor="middle">Return the review decision</text>
+<text x="1188" y="714" class="small" text-anchor="end">Solid arrows show requests. Dashed arrows show responses.</text>
+</svg></section>
+<section id="gmail-sequence" aria-label="Creating an approved Gmail draft">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gmail-sequence-title gmail-sequence-desc" viewBox="0 0 1200 816"><title id="gmail-sequence-title">Creating an approved Gmail draft</title><desc id="gmail-sequence-desc">After approval, the service checks the review token and Gmail compose permission before the first write to Gmail.</desc><defs>
+<marker id="gmail-sequence-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="gmail-sequence-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="gmail-sequence-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     UML SEQUENCE DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     10</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Creating an approved Gmail draft</text>
+<text x="12" y="124" class="body" text-anchor="start">After approval, the service checks the review token and Gmail compose permission before the first write to Gmail.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">An uncertain result blocks another write. Reconcile the provider receipt first. Sending needs a separate user confirmation.</text>
+<text x="12" y="796" class="source" text-anchor="start">app/modules/cwi/services/   ·   email_draft_service.py, external_operations.py, gmail_client.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<rect x="12" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="132" y="184" class="strong" text-anchor="middle">Reviewer in React</text>
+<path d="M132 200 L132 688" class="life"/>
+<rect x="324" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="444" y="184" class="strong" text-anchor="middle">EmailDraftService</text>
+<path d="M444 200 L444 688" class="life"/>
+<rect x="636" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="756" y="184" class="strong" text-anchor="middle">SQL database</text>
+<path d="M756 200 L756 688" class="life"/>
+<rect x="948" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="1068" y="184" class="strong" text-anchor="middle">Gmail API</text>
+<path d="M1068 200 L1068 688" class="life"/>
+<rect x="439" y="232" width="10" height="82" rx="0" class="bar"/>
+<rect x="439" y="343" width="10" height="82" rx="0" class="bar"/>
+<rect x="439" y="454" width="10" height="230" rx="0" class="bar"/>
+<rect x="1063" y="565" width="10" height="45" rx="0" class="bar"/>
+<path d="M132 236 L439 236" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="288.0" y="226" class="msg" text-anchor="middle">Request a local draft</text>
+<path d="M449 273 L756 273" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="600.0" y="263" class="msg" text-anchor="middle">Store the generated text</text>
+<path d="M439 310 L132 310" class="dash" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="288.0" y="300" class="msg" text-anchor="middle">Show draft and review token</text>
+<path d="M132 347 L439 347" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="288.0" y="337" class="msg" text-anchor="middle">Approve the displayed content</text>
+<path d="M449 384 L756 384" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="600.0" y="374" class="msg" text-anchor="middle">Save approval and token</text>
+<path d="M439 421 L132 421" class="dash" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="288.0" y="411" class="msg" text-anchor="middle">Return approved draft</text>
+<path d="M132 458 L439 458" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="288.0" y="448" class="msg" text-anchor="middle">Create Gmail draft</text>
+<path d="M449 495 L756 495" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="600.0" y="485" class="msg" text-anchor="middle">Commit DISPATCHED receipt</text>
+<path d="M449 532 L756 532" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="600.0" y="522" class="msg" text-anchor="middle">Lock and recheck dependencies</text>
+<rect x="738.0" y="541" width="36" height="24" rx="0" class="paper"/>
+<path d="M449 569 L1063 569" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="756.0" y="559" class="msg" text-anchor="middle">Create a draft with the approved recipients, subject and body</text>
+<rect x="738.0" y="578" width="36" height="24" rx="0" class="paper"/>
+<path d="M1063 606 L449 606" class="dash" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="756.0" y="596" class="msg" text-anchor="middle">Return the Gmail draft ID</text>
+<path d="M449 643 L756 643" class="wire" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="600.0" y="633" class="msg" text-anchor="middle">Store ID, audit and success</text>
+<path d="M439 680 L132 680" class="dash" marker-end="url(#gmail-sequence-arrow)"/>
+<text x="288.0" y="670" class="msg" text-anchor="middle">Show saved Gmail draft</text>
+<text x="1188" y="714" class="small" text-anchor="end">Solid arrows show requests. Dashed arrows show responses.</text>
+</svg></section>
+<section id="calendar-sequence" aria-label="Adding a confirmed action to Calendar">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="calendar-sequence-title calendar-sequence-desc" viewBox="0 0 1200 816"><title id="calendar-sequence-title">Adding a confirmed action to Calendar</title><desc id="calendar-sequence-desc">A user inspects the proposed event, then confirms that exact preview. The service checks the action again before calling Google.</desc><defs>
+<marker id="calendar-sequence-arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
+<marker id="calendar-sequence-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.4"/></marker>
+<marker id="calendar-sequence-base" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" viewBox="0 0 10 10" refX="9" refY="5" orient="auto"><path d="M1 1 L9 5 L1 9 Z" fill="white" stroke="black"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="816" rx="0" class="paper"/>
+<text x="12" y="26" class="tag" text-anchor="start">KNOWACT     /     UML SEQUENCE DIAGRAM</text>
+<text x="1188" y="26" class="tag" text-anchor="end">IMPLEMENTATION     /     11</text>
+<path d="M12 40 L1188 40" class="heavy"/>
+<text x="12" y="90" class="headline" text-anchor="start">Adding a confirmed action to Calendar</text>
+<text x="12" y="124" class="body" text-anchor="start">A user inspects the proposed event, then confirms that exact preview. The service checks the action again before calling Google.</text>
+<path d="M12 732 L1188 732" class="fine"/>
+<text x="12" y="760" class="note" text-anchor="start">Updates and deletions require their own previews and use the event ETag. If the outcome is uncertain, check the remote event before retrying.</text>
+<text x="12" y="796" class="source" text-anchor="start">app/modules/cwi/services/   ·   calendar_service.py, external_operations.py, calendar_client.py</text>
+<text x="1188" y="796" class="source" text-anchor="end">09 DEC 2026</text>
+<rect x="12" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="132" y="184" class="strong" text-anchor="middle">Reviewer in React</text>
+<path d="M132 200 L132 688" class="life"/>
+<rect x="324" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="444" y="184" class="strong" text-anchor="middle">CalendarService</text>
+<path d="M444 200 L444 688" class="life"/>
+<rect x="636" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="756" y="184" class="strong" text-anchor="middle">SQL database</text>
+<path d="M756 200 L756 688" class="life"/>
+<rect x="948" y="152" width="240" height="48" rx="5" class="box"/>
+<text x="1068" y="184" class="strong" text-anchor="middle">Google Calendar</text>
+<path d="M1068 200 L1068 688" class="life"/>
+<rect x="439" y="232" width="10" height="119" rx="0" class="bar"/>
+<rect x="751" y="269" width="10" height="45" rx="0" class="bar"/>
+<rect x="439" y="380" width="10" height="304" rx="0" class="bar"/>
+<rect x="1063" y="528" width="10" height="45" rx="0" class="bar"/>
+<path d="M132 236 L439 236" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="288.0" y="226" class="msg" text-anchor="middle">Preview a confirmed action</text>
+<path d="M449 273 L751 273" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="263" class="msg" text-anchor="middle">Read action and connection</text>
+<path d="M751 310 L449 310" class="dash" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="300" class="msg" text-anchor="middle">Return scoped records</text>
+<path d="M439 347 L132 347" class="dash" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="288.0" y="337" class="msg" text-anchor="middle">Show preview and review token</text>
+<path d="M132 384 L439 384" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="288.0" y="374" class="msg" text-anchor="middle">Confirm with the review token</text>
+<path d="M449 421 L756 421" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="411" class="msg" text-anchor="middle">Read data for preview check</text>
+<path d="M449 458 L756 458" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="448" class="msg" text-anchor="middle">Commit link and DISPATCHED</text>
+<path d="M449 495 L756 495" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="485" class="msg" text-anchor="middle">Lock and recheck dependencies</text>
+<rect x="738.0" y="504" width="36" height="24" rx="0" class="paper"/>
+<path d="M449 532 L1063 532" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="756.0" y="522" class="msg" text-anchor="middle">Create event with the reviewed payload and idempotency key</text>
+<rect x="738.0" y="541" width="36" height="24" rx="0" class="paper"/>
+<path d="M1063 569 L449 569" class="dash" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="756.0" y="559" class="msg" text-anchor="middle">Return the Google event ID</text>
+<path d="M449 606 L756 606" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="596" class="msg" text-anchor="middle">Save event and SYNCED link</text>
+<path d="M449 643 L756 643" class="wire" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="600.0" y="633" class="msg" text-anchor="middle">Record success and audit</text>
+<path d="M439 680 L132 680" class="dash" marker-end="url(#calendar-sequence-arrow)"/>
+<text x="288.0" y="670" class="msg" text-anchor="middle">Show the linked event</text>
+<text x="1188" y="714" class="small" text-anchor="end">Solid arrows show requests. Dashed arrows show responses.</text>
+</svg></section>
+</main>
+<aside id="catalog"><h2>Schema reference</h2>
+<p>KnowAct working tree based on 5f516a1, 9 December 2026. The diagrams show selected relationships from the implementation. This reference includes every table mapped by SQLAlchemy at migration head 0025_source_removal_org_index. Open a table to see its columns and the full key mappings. The printed pages contain the figures only.</p>
+<p><b>40 mapped tables &nbsp; / &nbsp; 445 columns &nbsp; / &nbsp; 111 foreign key constraints</b></p>
+<details id="table-action_items"><summary>action_items<small>ActionItem &nbsp; / &nbsp; 15 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>dependency_manifest</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>business_entity_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>knowledge_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>source_meeting_id</code></td><td><code>UUID</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>description</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>due_date</code></td><td><code>DATE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>status</code></td><td><code>action_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_text</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>ai_generated</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(business_entity_id) → <a href="#table-business_entities">business_entities</a> (id)</code></li>
+<li><code>(knowledge_item_id) → <a href="#table-knowledge_items">knowledge_items</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(owner_id) → <a href="#table-users">users</a> (id)</code></li>
+<li><code>(workspace_owner_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-audit_logs"><summary>audit_logs<small>AuditLog &nbsp; / &nbsp; 8 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>actor_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>action_type</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>target_type</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>target_id</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>detail</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(actor_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-briefs"><summary>briefs<small>Brief &nbsp; / &nbsp; 7 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>scope</code></td><td><code>VARCHAR(32)</code></td><td></td><td>No</td></tr>
+<tr><td><code>scope_ref_id</code></td><td><code>UUID</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>generated_for</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>content</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(generated_for) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-business_entities"><summary>business_entities<small>BusinessEntity &nbsp; / &nbsp; 9 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>entity_type</code></td><td><code>business_entity_type</code></td><td></td><td>No</td></tr>
+<tr><td><code>name</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>description</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>attributes</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-calendar_event_links"><summary>calendar_event_links<small>CalendarEventLink &nbsp; / &nbsp; 15 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>dependency_manifest</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>pending_event_json</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>action_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>integration_connection_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>google_calendar_id</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>google_event_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>idempotency_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>sync_status</code></td><td><code>calendar_sync_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>last_synced_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>last_error</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(action_item_id) → <a href="#table-action_items">action_items</a> (id)</code></li>
+<li><code>(integration_connection_id) → <a href="#table-integration_connections">integration_connections</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-calendar_sources"><summary>calendar_sources<small>CalendarSource &nbsp; / &nbsp; 13 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>google_calendar_id</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>integration_connection_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>google_event_id</code></td><td><code>VARCHAR(1024)</code></td><td></td><td>No</td></tr>
+<tr><td><code>is_recurring_instance</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>title</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>description</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>location</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>starts_at</code></td><td><code>VARCHAR(80)</code></td><td></td><td>No</td></tr>
+<tr><td><code>ends_at</code></td><td><code>VARCHAR(80)</code></td><td></td><td>No</td></tr>
+<tr><td><code>html_link</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(integration_connection_id) → <a href="#table-integration_connections">integration_connections</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-classification_results"><summary>classification_results<small>ClassificationResult &nbsp; / &nbsp; 11 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>source_revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>source_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>relevance</code></td><td><code>relevance</code></td><td></td><td>No</td></tr>
+<tr><td><code>business_category</code></td><td><code>business_category</code></td><td></td><td>No</td></tr>
+<tr><td><code>sensitivity</code></td><td><code>sensitivity</code></td><td></td><td>No</td></tr>
+<tr><td><code>confidence</code></td><td><code>FLOAT</code></td><td></td><td>No</td></tr>
+<tr><td><code>reasons</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_spans</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>suggestion_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(source_item_id) → <a href="#table-source_items">source_items</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-copilot_answer_logs"><summary>copilot_answer_logs<small>CopilotAnswerLog &nbsp; / &nbsp; 11 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>question</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>answer</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>intent</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>insufficient_evidence</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>citations_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>memory_context_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-copilot_artifacts"><summary>copilot_artifacts<small>CopilotArtifact &nbsp; / &nbsp; 9 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>payload_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>manifest_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>result_id</code></td><td><code>UUID</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-decision_records"><summary>decision_records<small>DecisionRecord &nbsp; / &nbsp; 9 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>business_entity_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>decision</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>rationale</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_text</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>decided_by</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>decided_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(business_entity_id) → <a href="#table-business_entities">business_entities</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(decided_by) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-document_assets"><summary>document_assets<small>DocumentAsset &nbsp; / &nbsp; 12 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>uploaded_by</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>filename</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>mime_type</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>storage_key</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>checksum</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>processing_status</code></td><td><code>document_processing_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>failure_reason</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>sensitivity</code></td><td><code>sensitivity</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_deleted</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(uploaded_by) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-document_chunks"><summary>document_chunks<small>DocumentChunk &nbsp; / &nbsp; 9 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>document_asset_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>chunk_index</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>text</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>page_number</code></td><td><code>INTEGER</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>metadata_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>embedding</code></td><td><code>VECTOR(1536)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(document_asset_id) → <a href="#table-document_assets">document_assets</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-email_drafts"><summary>email_drafts<small>EmailDraft &nbsp; / &nbsp; 22 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>approved_review_token</code></td><td><code>VARCHAR(64)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>dependency_manifest</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>integration_connection_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>business_entity_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>gmail_thread_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>to_recipients_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>subject</code></td><td><code>VARCHAR(1024)</code></td><td></td><td>No</td></tr>
+<tr><td><code>body_text</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>tone</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>purpose</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>referenced_facts_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>warnings_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>email_draft_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>gmail_draft_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>gmail_sent_message_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>send_idempotency_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(business_entity_id) → <a href="#table-business_entities">business_entities</a> (id)</code></li>
+<li><code>(integration_connection_id) → <a href="#table-integration_connections">integration_connections</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(source_item_id) → <a href="#table-source_items">source_items</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-email_message_records"><summary>email_message_records<small>EmailMessageRecord &nbsp; / &nbsp; 15 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>integration_connection_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>gmail_message_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>gmail_thread_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>sender</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>recipients_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>subject</code></td><td><code>VARCHAR(1024)</code></td><td></td><td>No</td></tr>
+<tr><td><code>received_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>labels_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>content_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>has_attachments</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>stored_raw</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(integration_connection_id) → <a href="#table-integration_connections">integration_connections</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(source_item_id) → <a href="#table-source_items">source_items</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-email_sender_signals"><summary>email_sender_signals<small>EmailSenderSignal &nbsp; / &nbsp; 7 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>integration_connection_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>created_by</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>pattern</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>signal_type</code></td><td><code>sender_signal_type</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(integration_connection_id) → <a href="#table-integration_connections">integration_connections</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(created_by) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-email_task_suggestions"><summary>email_task_suggestions<small>EmailTaskSuggestion &nbsp; / &nbsp; 17 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>email_message_record_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>business_entity_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>description</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>suggested_due_date</code></td><td><code>DATE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>suggested_owner</code></td><td><code>VARCHAR(320)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>related_entity_name</code></td><td><code>VARCHAR(255)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>gmail_message_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_text</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>ai_provider</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>ai_model</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>suggestion_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(business_entity_id) → <a href="#table-business_entities">business_entities</a> (id)</code></li>
+<li><code>(email_message_record_id) → <a href="#table-email_message_records">email_message_records</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(source_item_id) → <a href="#table-source_items">source_items</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-external_operations"><summary>external_operations<small>ExternalOperation &nbsp; / &nbsp; 15 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>connection_id</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>target_id</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>channel</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>operation</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_key</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>reviewed_payload</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>dependencies</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>provider_ref</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>error_code</code></td><td><code>VARCHAR(64)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>approved_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>completed_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-fact_comparison_requests"><summary>fact_comparison_requests<small>FactComparisonRequest &nbsp; / &nbsp; 8 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>proposal_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>proposal_revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(proposal_id, organization_id, workspace_owner_id) → <a href="#table-fact_proposals">fact_proposals</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_evidence"><summary>fact_evidence<small>FactEvidence &nbsp; / &nbsp; 9 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>snapshot_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>excerpt</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>excerpt_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>locator_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>redacted_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(snapshot_id, organization_id, workspace_owner_id) → <a href="#table-fact_source_snapshots">fact_source_snapshots</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_evidence_links"><summary>fact_evidence_links<small>FactEvidenceLink &nbsp; / &nbsp; 8 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>identity_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>version_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>evidence_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>evidence_key</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(evidence_id, organization_id, workspace_owner_id) → <a href="#table-fact_evidence">fact_evidence</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_identities">fact_identities</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(version_id, identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_versions">fact_versions</a> (id, identity_id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_extraction_requests"><summary>fact_extraction_requests<small>FactExtractionRequest &nbsp; / &nbsp; 7 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>request_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>extraction_run_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(extraction_run_id, organization_id, workspace_owner_id) → <a href="#table-fact_extraction_runs">fact_extraction_runs</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_extraction_runs"><summary>fact_extraction_runs<small>FactExtractionRun &nbsp; / &nbsp; 23 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>project_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_kind</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_id</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>origin_key</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_fingerprint</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>cache_key</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>generation</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>extractor_version</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>provider</code></td><td><code>VARCHAR(32)</code></td><td></td><td>No</td></tr>
+<tr><td><code>model</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>coverage_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>output_json</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>error_code</code></td><td><code>VARCHAR(64)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>source_proposal_id</code></td><td><code>UUID</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>proposal_ids</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>redacted_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(project_id, organization_id, workspace_owner_id) → <a href="#table-business_entities">business_entities</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_identities"><summary>fact_identities<small>FactIdentity &nbsp; / &nbsp; 8 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>project_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>fact_type</code></td><td><code>VARCHAR(32)</code></td><td></td><td>No</td></tr>
+<tr><td><code>canonical_key</code></td><td><code>VARCHAR(160)</code></td><td></td><td>No</td></tr>
+<tr><td><code>occurrence_key</code></td><td><code>VARCHAR(160)</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(project_id, organization_id, workspace_owner_id) → <a href="#table-business_entities">business_entities</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_proposals"><summary>fact_proposals<small>FactProposal &nbsp; / &nbsp; 17 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>identity_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>evidence_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>value_json</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>extraction_context</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>comparison_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>relationship</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>comparison_ready</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>expected_head_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>result_version_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>redacted_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(evidence_id, organization_id, workspace_owner_id) → <a href="#table-fact_evidence">fact_evidence</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_identities">fact_identities</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(expected_head_id, identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_versions">fact_versions</a> (id, identity_id, organization_id, workspace_owner_id)</code></li>
+<li><code>(result_version_id, identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_versions">fact_versions</a> (id, identity_id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_resolutions"><summary>fact_resolutions<small>FactResolution &nbsp; / &nbsp; 10 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>candidate_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>candidate_revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>resolved_proposal_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>request_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>active</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(candidate_id, organization_id, workspace_owner_id) → <a href="#table-fact_proposals">fact_proposals</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(resolved_proposal_id, organization_id, workspace_owner_id) → <a href="#table-fact_proposals">fact_proposals</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_reviews"><summary>fact_reviews<small>FactReview &nbsp; / &nbsp; 13 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>identity_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>proposal_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>proposal_revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>decision</code></td><td><code>VARCHAR(24)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_key</code></td><td><code>VARCHAR(128)</code></td><td></td><td>No</td></tr>
+<tr><td><code>request_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>result_version_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>detail</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>redacted_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_identities">fact_identities</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(proposal_id, identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_proposals">fact_proposals</a> (id, identity_id, organization_id, workspace_owner_id)</code></li>
+<li><code>(result_version_id, identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_versions">fact_versions</a> (id, identity_id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_source_snapshots"><summary>fact_source_snapshots<small>FactSourceSnapshot &nbsp; / &nbsp; 12 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_kind</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_id</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>origin_key</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_fingerprint</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_title</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>source_time</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>captured_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>available</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>purged_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-fact_versions"><summary>fact_versions<small>FactVersion &nbsp; / &nbsp; 12 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>identity_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>version_number</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>value_json</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>normalization_version</code></td><td><code>VARCHAR(32)</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>predecessor_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>approved_by</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>approved_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>redacted_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_identities">fact_identities</a> (id, organization_id, workspace_owner_id)</code></li>
+<li><code>(predecessor_id, identity_id, organization_id, workspace_owner_id) → <a href="#table-fact_versions">fact_versions</a> (id, identity_id, organization_id, workspace_owner_id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(workspace_owner_id, organization_id) → <a href="#table-users">users</a> (id, organization_id)</code></li>
+</ul>
+</details>
+<details id="table-integration_connections"><summary>integration_connections<small>IntegrationConnection &nbsp; / &nbsp; 17 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>provider</code></td><td><code>integration_provider</code></td><td></td><td>No</td></tr>
+<tr><td><code>service</code></td><td><code>integration_service</code></td><td></td><td>No</td></tr>
+<tr><td><code>external_account_id</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>account_email</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>granted_scopes_json</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>access_token_encrypted</code></td><td><code>BYTEA</code></td><td></td><td>No</td></tr>
+<tr><td><code>refresh_token_encrypted</code></td><td><code>BYTEA</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>token_expires_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>status</code></td><td><code>connection_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>last_sync_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>sync_cursor</code></td><td><code>VARCHAR(512)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>last_error</code></td><td><code>TEXT</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-knowledge_items"><summary>knowledge_items<small>KnowledgeItem &nbsp; / &nbsp; 14 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>source_revision</code></td><td><code>INTEGER</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>workspace_owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>business_entity_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>source_item_id</code></td><td><code>UUID</code></td><td>FK</td><td>Yes</td></tr>
+<tr><td><code>source_meeting_id</code></td><td><code>UUID</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>summary</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>key_points</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_text</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>knowledge_type</code></td><td><code>VARCHAR(32)</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>suggestion_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(business_entity_id) → <a href="#table-business_entities">business_entities</a> (id)</code></li>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(source_item_id) → <a href="#table-source_items">source_items</a> (id)</code></li>
+<li><code>(workspace_owner_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-manual_note_revisions"><summary>manual_note_revisions<small>ManualNoteRevision &nbsp; / &nbsp; 7 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>source_item_id</code></td><td><code>UUID</code></td><td>PK / FK</td><td>No</td></tr>
+<tr><td><code>revision</code></td><td><code>INTEGER</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>owner_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>content</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(source_item_id) → <a href="#table-source_items">source_items</a> (id)</code></li>
+<li><code>(owner_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-organizations"><summary>organizations<small>Organization &nbsp; / &nbsp; 3 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>name</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+</tbody></table>
+</details>
+<details id="table-raw_email_retention_policies"><summary>raw_email_retention_policies<small>RawEmailRetentionPolicy &nbsp; / &nbsp; 7 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>mode</code></td><td><code>raw_email_retention_mode</code></td><td></td><td>No</td></tr>
+<tr><td><code>retention_window_days</code></td><td><code>INTEGER</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-source_items"><summary>source_items<small>SourceItem &nbsp; / &nbsp; 10 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>revision</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>created_by</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_type</code></td><td><code>source_type</code></td><td></td><td>No</td></tr>
+<tr><td><code>title</code></td><td><code>VARCHAR(512)</code></td><td></td><td>No</td></tr>
+<tr><td><code>content</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>source_status</code></td><td></td><td>No</td></tr>
+<tr><td><code>received_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(created_by) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-source_proposals"><summary>source_proposals<small>SourceProposal &nbsp; / &nbsp; 21 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>source_revision</code></td><td><code>INTEGER</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>dependency_manifest</code></td><td><code>JSONB</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>source_kind</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_id</code></td><td><code>UUID</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_title</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>source_fingerprint</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>target</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>payload</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>evidence_text</code></td><td><code>TEXT</code></td><td></td><td>No</td></tr>
+<tr><td><code>analysis_truncated</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>sensitivity_acknowledged</code></td><td><code>BOOLEAN</code></td><td></td><td>No</td></tr>
+<tr><td><code>provider</code></td><td><code>VARCHAR(16)</code></td><td></td><td>No</td></tr>
+<tr><td><code>version</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>result_id</code></td><td><code>UUID</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>active_key</code></td><td><code>VARCHAR(64)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-source_removals"><summary>source_removals<small>SourceRemoval &nbsp; / &nbsp; 10 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>PK / FK</td><td>No</td></tr>
+<tr><td><code>source_kind</code></td><td><code>VARCHAR(16)</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>source_id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>origin_key</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>content_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>related_ids</code></td><td><code>JSONB</code></td><td></td><td>No</td></tr>
+<tr><td><code>pending_storage_key</code></td><td><code>VARCHAR(512)</code></td><td></td><td>Yes</td></tr>
+<tr><td><code>status</code></td><td><code>VARCHAR(24)</code></td><td></td><td>No</td></tr>
+<tr><td><code>updated_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-sync_exclusions"><summary>sync_exclusions<small>SyncExclusion &nbsp; / &nbsp; 5 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+<tr><td><code>account_email</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>external_id_hash</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-sync_preferences"><summary>sync_preferences<small>SyncPreference &nbsp; / &nbsp; 5 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>user_id</code></td><td><code>UUID</code></td><td>PK / FK</td><td>No</td></tr>
+<tr><td><code>email_days</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>calendar_past_days</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>calendar_future_days</code></td><td><code>INTEGER</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(user_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-users"><summary>users<small>User &nbsp; / &nbsp; 7 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>UUID</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>email</code></td><td><code>VARCHAR(320)</code></td><td></td><td>No</td></tr>
+<tr><td><code>full_name</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>password_hash</code></td><td><code>VARCHAR(255)</code></td><td></td><td>No</td></tr>
+<tr><td><code>role</code></td><td><code>VARCHAR(32)</code></td><td></td><td>No</td></tr>
+<tr><td><code>created_at</code></td><td><code>TIMESTAMP WITH TIME ZONE</code></td><td></td><td>No</td></tr>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>FK</td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+</ul>
+</details>
+<details id="table-workspace_search_vectors"><summary>workspace_search_vectors<small>WorkspaceSearchVector &nbsp; / &nbsp; 8 columns</small></summary>
+<table><thead><tr><th>Column</th><th>PostgreSQL type</th><th>Key</th><th>Nullable</th></tr></thead><tbody>
+<tr><td><code>organization_id</code></td><td><code>UUID</code></td><td>PK / FK</td><td>No</td></tr>
+<tr><td><code>owner_id</code></td><td><code>UUID</code></td><td>PK / FK</td><td>No</td></tr>
+<tr><td><code>kind</code></td><td><code>VARCHAR(16)</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>entry_id</code></td><td><code>VARCHAR(36)</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>part</code></td><td><code>INTEGER</code></td><td>PK</td><td>No</td></tr>
+<tr><td><code>model_key</code></td><td><code>VARCHAR(160)</code></td><td></td><td>No</td></tr>
+<tr><td><code>fingerprint</code></td><td><code>VARCHAR(64)</code></td><td></td><td>No</td></tr>
+<tr><td><code>embedding</code></td><td><code>VECTOR(1536)</code></td><td></td><td>No</td></tr>
+</tbody></table>
+<b>Foreign keys</b><ul>
+<li><code>(organization_id) → <a href="#table-organizations">organizations</a> (id)</code></li>
+<li><code>(owner_id) → <a href="#table-users">users</a> (id)</code></li>
+</ul>
+</details>
+</aside>
+</body></html>

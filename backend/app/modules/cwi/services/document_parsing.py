@@ -60,19 +60,25 @@ def parse_document(data: bytes, mime_type: str, filename: str) -> str:
     """
 
     del filename  # Dispatch only on the validated effective MIME type.
+    return "\n\n".join(text for _, text in parse_document_sections(data, mime_type))
+
+
+def parse_document_sections(data: bytes, mime_type: str) -> list[tuple[int | None, str]]:
+    """Keep real one-based PDF pages, including gaps from blank pages."""
     normalized_type = mime_type.split(";", 1)[0].strip().lower()
     if normalized_type == "application/pdf":
-        text = _parse_pdf(data)
+        sections = list(enumerate(_parse_pdf(data), start=1))
     elif normalized_type == _DOCX_MIME:
-        text = _parse_docx(data)
+        sections = [(None, _parse_docx(data))]
     elif normalized_type in _TEXT_MIME_TYPES:
-        text = _parse_text(data)
+        sections = [(None, _parse_text(data))]
     else:
         raise DocumentParseError("Unsupported document type.")
 
-    if len(text) > _MAX_EXTRACTED_CHARS:
+    length = sum(len(text) for _, text in sections) + 2 * max(len(sections) - 1, 0)
+    if length > _MAX_EXTRACTED_CHARS:
         raise DocumentParseError("The extracted document text is too large.")
-    return text
+    return sections
 
 
 def _parse_text(data: bytes) -> str:
@@ -97,7 +103,7 @@ def _parse_text(data: bytes) -> str:
     return text
 
 
-def _parse_pdf(data: bytes) -> str:
+def _parse_pdf(data: bytes) -> list[str]:
     try:
         from pypdf import PdfReader
     except ImportError as exc:  # pragma: no cover - depends on environment
@@ -114,7 +120,7 @@ def _parse_pdf(data: bytes) -> str:
         raise
     except Exception as exc:  # pypdf raises a variety of read errors
         raise DocumentParseError("Could not parse the PDF document.") from exc
-    return "\n\n".join(pages)
+    return pages
 
 
 def _parse_docx(data: bytes) -> str:
@@ -179,9 +185,21 @@ def chunk_text(
     ]
 
 
+def chunk_document_sections(sections: list[tuple[int | None, str]]) -> list[ParsedChunk]:
+    """Chunk each section independently so evidence can identify a real page."""
+    chunks: list[ParsedChunk] = []
+    for page_number, text in sections:
+        for chunk in chunk_text(text):
+            chunks.append(ParsedChunk(text=chunk.text, chunk_index=len(chunks),
+                page_number=page_number))
+    return chunks
+
+
 __all__ = [
     "DocumentParseError",
     "ParsedChunk",
     "parse_document",
+    "parse_document_sections",
+    "chunk_document_sections",
     "chunk_text",
 ]

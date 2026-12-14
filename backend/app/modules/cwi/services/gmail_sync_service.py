@@ -76,6 +76,7 @@ from app.modules.cwi.models import (
     SenderSignalType,
 )
 from app.modules.cwi.schemas import InitialSyncOptions
+from app.modules.cwi.services.email_retention import apply_retention, retention_policy
 from app.modules.cwi.services.gmail_client import GmailClient, GmailMessage, GmailClientError
 from app.modules.cwi.services.google_oauth import GMAIL_READONLY_SCOPE, GoogleOAuthError
 from app.modules.cwi.services.integration_service import IntegrationService
@@ -352,6 +353,15 @@ class GmailSyncService:
         run.records_created += 1
         run.record_ids.append(record.id)
 
+        # A sync may bring back a deleted Google original under a fresh local
+        # UUID. Keep the original available without generating duplicate tasks.
+        from app.modules.cwi.models import SourceRemoval
+        from app.modules.cwi.services.source_removal import provider_origin, receipt_query
+        origin_key = provider_origin(self.db, org_id, connection.user_id, "email", record)
+        if self.db.scalar(receipt_query(org_id, connection.user_id).with_only_columns(SourceRemoval.source_id)
+                .where(SourceRemoval.origin_key == origin_key, SourceRemoval.content_hash == content_hash).limit(1)):
+            return record
+
         # A sent draft was already reviewed and explicitly sent by its owner.
         # Store the provider evidence, without reclassifying it as incoming work.
         own_draft = self.db.scalar(select(EmailDraft.id).where(
@@ -511,6 +521,7 @@ class GmailSyncService:
 
         connection = self._get_connection(org_id, connection_id, user_id)
         self.db.execute(select(IntegrationConnection).where(IntegrationConnection.id == connection.id).with_for_update()).scalar_one()
+        policy = retention_policy(self.db, org_id, user_id)
         label_ids = list(opts.labels) if opts.labels else None
         messages = self._read_messages(org_id, user_id, connection, label_ids, opts.date_range_days)
 
@@ -525,6 +536,7 @@ class GmailSyncService:
                 org_id, connection, message, opts, run
             )
 
+        apply_retention(self.db, org_id, user_id, policy)
         run.suggestions_created = self._count_suggestions(org_id, run.record_ids)
         connection.last_sync_at = now
         connection.last_error = None
@@ -545,6 +557,7 @@ class GmailSyncService:
 
         connection = self._get_connection(org_id, connection_id, user_id)
         self.db.execute(select(IntegrationConnection).where(IntegrationConnection.id == connection.id).with_for_update()).scalar_one()
+        policy = retention_policy(self.db, org_id, user_id)
         window = preferences(self.db, org_id, user_id)
         messages = self._read_messages(org_id, user_id, connection, days=window.email_days)
 
@@ -554,7 +567,7 @@ class GmailSyncService:
             labels=None,
             include_sent=True,
             attachment_handling="METADATA_ONLY",
-            storage_policy="EXTRACTED_ONLY",
+            storage_policy=policy.mode.value if policy else "EXTRACTED_ONLY",
         )
         now = datetime.now(timezone.utc)
         run = SyncRun()
@@ -567,6 +580,7 @@ class GmailSyncService:
                 org_id, connection, message, opts, run
             )
 
+        apply_retention(self.db, org_id, user_id, policy)
         run.suggestions_created = self._count_suggestions(org_id, run.record_ids)
         connection.last_sync_at = now
         connection.last_error = None
@@ -603,6 +617,7 @@ class GmailSyncService:
         connection_id: UUID | None = None,
     ) -> list[EmailMessageRecord]:
         """Return the user's ingested email records, newest first (Req 27.9)."""
+        apply_retention(self.db, org_id, user_id, retention_policy(self.db, org_id, user_id))
 
         stmt = (
             scope_select(select(EmailMessageRecord), EmailMessageRecord, org_id)
@@ -630,6 +645,7 @@ class GmailSyncService:
         self, org_id: UUID, user_id: UUID, record_id: UUID
     ) -> EmailMessageRecord:
         """Return one org-and-user-scoped record or ``404``."""
+        apply_retention(self.db, org_id, user_id, retention_policy(self.db, org_id, user_id))
 
         stmt = (
             scope_select(select(EmailMessageRecord), EmailMessageRecord, org_id)
@@ -707,9 +723,15 @@ class GmailSyncService:
                 IntegrationConnection.user_id == user_id,
             )
         )
-        suggestion = self.db.execute(stmt).scalar_one_or_none()
+        suggestion = self.db.execute(stmt.with_for_update(of=EmailTaskSuggestion).execution_options(populate_existing=True)).scalar_one_or_none()
         if suggestion is None:
             raise not_found("Email task suggestion not found.")
+        return suggestion
+
+    def _pending_task_suggestion(self, org_id, user_id, suggestion_id):
+        suggestion = self._get_task_suggestion(org_id, user_id, suggestion_id)
+        if suggestion.status != SuggestionStatus.SUGGESTED:
+            raise HTTPException(409, "This suggestion was already reviewed. Refresh the action list.")
         return suggestion
 
     def confirm_task_suggestion(
@@ -724,7 +746,17 @@ class GmailSyncService:
         Property 20).
         """
 
-        suggestion = self._get_task_suggestion(org_id, user_id, suggestion_id)
+        suggestion = self._pending_task_suggestion(org_id, user_id, suggestion_id)
+        from app.core.services.work_dependencies import WorkDependencies
+        deps = WorkDependencies(self.db, org_id, user_id)
+        manifest = deps.capture(sources=[("email", suggestion.email_message_record_id)], include_source_facts=False)
+        deps.require_fresh(manifest)
+        original = self.db.scalar(select(SourceItem.content).join(EmailMessageRecord,
+            EmailMessageRecord.source_item_id == SourceItem.id).where(
+                EmailMessageRecord.id == suggestion.email_message_record_id, EmailMessageRecord.organization_id == org_id,
+                SourceItem.created_by == user_id, SourceItem.organization_id == org_id))
+        if not suggestion.evidence_text.strip() or suggestion.evidence_text.strip() not in (original or ""):
+            raise HTTPException(409, "This suggestion's evidence changed. Review the original email before creating an action.")
         self._validate_entity(org_id, user_id, suggestion.business_entity_id)
         suggestion.status = SuggestionStatus.CONFIRMED
 
@@ -738,6 +770,7 @@ class GmailSyncService:
             due_date=suggestion.suggested_due_date,
             status=ActionStatus.OPEN,
             evidence_text=suggestion.evidence_text,
+            dependency_manifest=manifest,
             ai_generated=True,
         )
         self.db.add_all([suggestion, action])
@@ -784,7 +817,7 @@ class GmailSyncService:
         confirm/reject.
         """
 
-        suggestion = self._get_task_suggestion(org_id, user_id, suggestion_id)
+        suggestion = self._pending_task_suggestion(org_id, user_id, suggestion_id)
         fields = _fields_set or set()
         if "business_entity_id" in fields:
             self._validate_entity(org_id, user_id, business_entity_id)
@@ -809,7 +842,7 @@ class GmailSyncService:
     ) -> EmailTaskSuggestion:
         """Reject a task suggestion, retaining it as a negative signal (27.7)."""
 
-        suggestion = self._get_task_suggestion(org_id, user_id, suggestion_id)
+        suggestion = self._pending_task_suggestion(org_id, user_id, suggestion_id)
         suggestion.status = SuggestionStatus.REJECTED
         self.db.add(suggestion)
         self.db.flush()

@@ -203,6 +203,7 @@ def test_create_event_http_error_raises_secret_free_error() -> None:
 
 def test_create_event_reconciles_duplicate_idempotency_key() -> None:
     captured_ids: list[str] = []
+    marker = "reviewed-operation"
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.method == "POST":
@@ -211,14 +212,14 @@ def test_create_event_reconciles_duplicate_idempotency_key() -> None:
             return httpx.Response(409, json={"error": "duplicate"})
         assert request.method == "GET"
         assert request.url.path.endswith(f"/events/{captured_ids[0]}")
-        return httpx.Response(200, json={"id": captured_ids[0]})
+        return httpx.Response(200, json={"id": captured_ids[0], "etag": '"1"', "extendedProperties": {"private": {"knowactApproval": marker}}})
 
     client = _client(handler)
     event_id = client.create_event(
         access_token=_ACCESS_TOKEN,
         calendar_id="primary",
         event=CalendarEventInput(summary="Retry-safe event"),
-        idempotency_key="stable-operation-key",
+        idempotency_key="stable-operation-key", approval_key=marker,
     )
     assert event_id == captured_ids[0]
 
@@ -233,6 +234,7 @@ def test_update_event_patches_endpoint() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.method == "PATCH"
+        assert request.headers["If-Match"] == '"9"'
         assert request.url.path.endswith("/calendars/primary/events/evt-9")
         captured["body"] = json.loads(request.content)
         return httpx.Response(200, json={"id": "evt-9"})
@@ -242,7 +244,7 @@ def test_update_event_patches_endpoint() -> None:
         access_token=_ACCESS_TOKEN,
         calendar_id="primary",
         event_id="evt-9",
-        event=CalendarEventInput(summary="Renamed"),
+        patch={"summary": "Renamed"}, etag='"9"',
     )
     assert captured["body"]["summary"] == "Renamed"
 
@@ -258,23 +260,19 @@ def test_delete_event_deletes_endpoint() -> None:
 
     client = _client(handler)
     client.delete_event(
-        access_token=_ACCESS_TOKEN, calendar_id="primary", event_id="evt-9"
+        access_token=_ACCESS_TOKEN, calendar_id="primary", event_id="evt-9", etag='"9"'
     )
     assert captured["hit"] is True
 
 
-def test_delete_event_treats_404_and_410_as_success() -> None:
+def test_delete_event_rejects_unreviewed_remote_removal() -> None:
     for code in (404, 410):
         def handler(request: httpx.Request, _code: int = code) -> httpx.Response:
             return httpx.Response(_code)
 
         client = _client(handler)
-        # No exception raised: already-deleted is success.
-        client.delete_event(
-            access_token=_ACCESS_TOKEN,
-            calendar_id="primary",
-            event_id="gone",
-        )
+        with pytest.raises(CalendarClientError, match="event changed"):
+            client.delete_event(access_token=_ACCESS_TOKEN, calendar_id="primary", event_id="gone", etag='"1"')
 
 
 def test_delete_event_http_error_raises_secret_free_error() -> None:
@@ -284,6 +282,6 @@ def test_delete_event_http_error_raises_secret_free_error() -> None:
     client = _client(handler)
     with pytest.raises(CalendarClientError) as exc_info:
         client.delete_event(
-            access_token=_ACCESS_TOKEN, calendar_id="primary", event_id="e"
+            access_token=_ACCESS_TOKEN, calendar_id="primary", event_id="e", etag='"9"'
         )
     assert _ACCESS_TOKEN not in str(exc_info.value)

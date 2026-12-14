@@ -40,7 +40,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
@@ -51,6 +51,7 @@ from app.core.schemas import (
     InboxFilter,
     KnowledgeExtractRequest,
     KnowledgeItemResponse,
+    ManualNoteEdit,
     SourceItemCreate,
     SourceItemDetailResponse,
     SourceItemResponse,
@@ -60,6 +61,7 @@ from app.core.services.ai_provider import (
     EntityContext,
     KnowledgeOutput,
 )
+from app.core.services import manual_notes
 from app.core.services.classification_service import ClassificationService
 from app.core.services.ingestion_service import IngestionService
 from app.core.services.knowledge_service import KnowledgeService
@@ -142,6 +144,23 @@ def get_source_item(
             else None
         ),
     )
+
+
+@router.patch("/{item_id}", response_model=SourceItemResponse)
+def edit_manual_note(item_id: UUID, payload: ManualNoteEdit, db: Session = Depends(get_db),
+                     user: User = Depends(get_current_user)):
+    return manual_notes.edit(db, user, item_id, payload)
+
+
+@router.get("/{item_id}/revisions")
+def manual_note_history(item_id: UUID, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0),
+                        db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return manual_notes.history(db, user, item_id, offset, limit)
+
+
+@router.get("/{item_id}/revisions/{revision}")
+def manual_note_edition(item_id: UUID, revision: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return manual_notes.edition(db, user, item_id, revision)
 
 
 @router.post("/{item_id}/dismiss", response_model=SourceItemResponse)

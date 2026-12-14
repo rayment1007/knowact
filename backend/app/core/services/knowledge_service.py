@@ -144,7 +144,7 @@ class KnowledgeService(PersonalScope):
 
         stmt = self._scope(select(SourceItem), SourceItem, org_id).where(
             SourceItem.id == item_id
-        )
+        ).with_for_update().execution_options(populate_existing=True)
         item = self.db.execute(stmt).scalar_one_or_none()
         if item is None:
             raise not_found("Source item not found.")
@@ -286,6 +286,9 @@ class KnowledgeService(PersonalScope):
                 "Source item has no confirmed classification to extract from."
             )
 
+        if classification.source_revision != item.revision:
+            raise _conflict("Classify the edited note and confirm its current revision before extracting knowledge.")
+
         # Privacy gate (Requirement 6.3) — refuse before any AI call/persistence.
         if classification.relevance in _EXCLUDED_RELEVANCE:
             raise _conflict(
@@ -320,6 +323,7 @@ class KnowledgeService(PersonalScope):
             workspace_owner_id=self.owner_id,
             business_entity_id=entity.id if entity is not None else None,
             source_item_id=item.id,
+            source_revision=item.revision if item.source_type == "MANUAL" else None,
             summary=output.summary,
             key_points=list(output.key_points),
             evidence_text=evidence_text,

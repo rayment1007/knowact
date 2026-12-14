@@ -1,0 +1,1825 @@
+{
+  "lock": {
+    "run_identity_v1.py": "075a58d8cbe1bb799392aa47cc0a325f79a81c774878e7d3ee7f027f248c44f7",
+    "run_rules_v1.py": "1c71a754c09b2b4f6fbf60bbe3ded882f9d0b67604c779d5fb3e19e0e32dc713",
+    "fact_identity_matching.py": "a031dcc855fe656d06c95c9c8ef07d3a11d7aea2dc3e49cd148b945fc00fc291",
+    "fact_models.py": "8e70e59652d9bc80bc9119e650c1b8825353ba45678c9be8b717abd912b3aa51",
+    "conftest.py": "8fcd153d4ca9e454af3d2032cbcf69680747a75fb919daf53c2b5535474dc963",
+    "holdout-v1.jsonl": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be"
+  },
+  "provider_requests": 0,
+  "cost_usd": 0,
+  "catalog_size": 52,
+  "queries": 50,
+  "known_identity": 45,
+  "top1_correct": 45,
+  "top6_correct": 45,
+  "unverified": 5,
+  "unverified_empty": 0,
+  "out_of_scope_suggestions": 0,
+  "cases": [
+    {
+      "id": "hold-kestrel-bench-1",
+      "ranked": [
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "archived cycle"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection checklist",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "archived inspection",
+          "cycle 7"
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Kestrel",
+        "MEETING_TIME",
+        "bench inspection",
+        "cycle 7"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-kestrel-bench-2",
+      "ranked": [
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "archived cycle"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection checklist",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "archived inspection",
+          "cycle 7"
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Kestrel",
+        "MEETING_TIME",
+        "bench inspection",
+        "cycle 7"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-kestrel-bench-3",
+      "ranked": [
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "archived cycle"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection checklist",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "archived inspection",
+          "cycle 7"
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Kestrel",
+        "MEETING_TIME",
+        "bench inspection",
+        "cycle 7"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-kestrel-bench-4",
+      "ranked": [
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "archived cycle"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection checklist",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "archived inspection",
+          "cycle 7"
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Kestrel",
+        "MEETING_TIME",
+        "bench inspection",
+        "cycle 7"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-kestrel-bench-5",
+      "ranked": [
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "archived inspection",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "archived cycle"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection",
+          "cycle 7"
+        ],
+        [
+          "Kestrel",
+          "MEETING_TIME",
+          "bench inspection checklist",
+          "cycle 7"
+        ]
+      ],
+      "reasons": [
+        "RELATED_WORDS",
+        "RELATED_WORDS",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": null,
+      "rank": null
+    },
+    {
+      "id": "hold-linen-night-shift-1",
+      "ranked": [
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          ""
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          "archived cycle"
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Linen",
+        "MEETING_TIME",
+        "night shift briefing",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-linen-night-shift-2",
+      "ranked": [
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          ""
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          "archived cycle"
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Linen",
+        "MEETING_TIME",
+        "night shift briefing",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-linen-night-shift-3",
+      "ranked": [
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          ""
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          "archived cycle"
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Linen",
+        "MEETING_TIME",
+        "night shift briefing",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-linen-night-shift-4",
+      "ranked": [
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          ""
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          "archived cycle"
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Linen",
+        "MEETING_TIME",
+        "night shift briefing",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-linen-night-shift-5",
+      "ranked": [
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          ""
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing",
+          "archived cycle"
+        ],
+        [
+          "Linen",
+          "MEETING_TIME",
+          "night shift briefing checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "EXACT_NAME",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Linen",
+        "MEETING_TIME",
+        "night shift briefing",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-moss-ferry-1",
+      "ranked": [
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit checklist",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "archived permit",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Moss",
+        "DEADLINE",
+        "ferry permit",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-moss-ferry-2",
+      "ranked": [
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit checklist",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "archived permit",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Moss",
+        "DEADLINE",
+        "ferry permit",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-moss-ferry-3",
+      "ranked": [
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit checklist",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "archived permit",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Moss",
+        "DEADLINE",
+        "ferry permit",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-moss-ferry-4",
+      "ranked": [
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit checklist",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "archived permit",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Moss",
+        "DEADLINE",
+        "ferry permit",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-moss-ferry-5",
+      "ranked": [
+        [
+          "Moss",
+          "DEADLINE",
+          "archived permit",
+          ""
+        ],
+        [
+          "Moss",
+          "DEADLINE",
+          "ferry permit",
+          ""
+        ]
+      ],
+      "reasons": [
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": null,
+      "rank": null
+    },
+    {
+      "id": "hold-navy-audio-1",
+      "ranked": [
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix checklist",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "archived mix",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Navy",
+        "DEADLINE",
+        "audio mix",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-navy-audio-2",
+      "ranked": [
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix checklist",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "archived mix",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Navy",
+        "DEADLINE",
+        "audio mix",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-navy-audio-3",
+      "ranked": [
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix checklist",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "archived mix",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Navy",
+        "DEADLINE",
+        "audio mix",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-navy-audio-4",
+      "ranked": [
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix checklist",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "archived mix",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Navy",
+        "DEADLINE",
+        "audio mix",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-navy-audio-5",
+      "ranked": [
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "audio mix checklist",
+          ""
+        ],
+        [
+          "Navy",
+          "DEADLINE",
+          "archived mix",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Navy",
+        "DEADLINE",
+        "audio mix",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-opal-stair-survey-1",
+      "ranked": [
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey checklist",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "archived survey",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Opal",
+        "PROJECT_STATUS",
+        "stair survey",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-opal-stair-survey-2",
+      "ranked": [
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey checklist",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "archived survey",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Opal",
+        "PROJECT_STATUS",
+        "stair survey",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-opal-stair-survey-3",
+      "ranked": [
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey checklist",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "archived survey",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Opal",
+        "PROJECT_STATUS",
+        "stair survey",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-opal-stair-survey-4",
+      "ranked": [
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey checklist",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "archived survey",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Opal",
+        "PROJECT_STATUS",
+        "stair survey",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-opal-stair-survey-5",
+      "ranked": [
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "archived survey",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey",
+          ""
+        ],
+        [
+          "Opal",
+          "PROJECT_STATUS",
+          "stair survey checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "RELATED_WORDS",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": null,
+      "rank": null
+    },
+    {
+      "id": "hold-pine-booklet-1",
+      "ranked": [
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout checklist",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "archived layout",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Pine",
+        "PROJECT_STATUS",
+        "booklet layout",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-pine-booklet-2",
+      "ranked": [
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout checklist",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "archived layout",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Pine",
+        "PROJECT_STATUS",
+        "booklet layout",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-pine-booklet-3",
+      "ranked": [
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout checklist",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "archived layout",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Pine",
+        "PROJECT_STATUS",
+        "booklet layout",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-pine-booklet-4",
+      "ranked": [
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout checklist",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "archived layout",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Pine",
+        "PROJECT_STATUS",
+        "booklet layout",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-pine-booklet-5",
+      "ranked": [
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "booklet layout checklist",
+          ""
+        ],
+        [
+          "Pine",
+          "PROJECT_STATUS",
+          "archived layout",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Pine",
+        "PROJECT_STATUS",
+        "booklet layout",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-quill-proofing-1",
+      "ranked": [
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium checklist",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "archived medium",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Quill",
+        "DECISION",
+        "proofing medium",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-quill-proofing-2",
+      "ranked": [
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium checklist",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "archived medium",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Quill",
+        "DECISION",
+        "proofing medium",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-quill-proofing-3",
+      "ranked": [
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium checklist",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "archived medium",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Quill",
+        "DECISION",
+        "proofing medium",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-quill-proofing-4",
+      "ranked": [
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium checklist",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "archived medium",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Quill",
+        "DECISION",
+        "proofing medium",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-quill-proofing-5",
+      "ranked": [
+        [
+          "Quill",
+          "DECISION",
+          "archived medium",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium",
+          ""
+        ],
+        [
+          "Quill",
+          "DECISION",
+          "proofing medium checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "RELATED_WORDS",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": null,
+      "rank": null
+    },
+    {
+      "id": "hold-reed-locker-1",
+      "ranked": [
+        [
+          "Reed",
+          "DECISION",
+          "locker finish",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "locker finish checklist",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "archived finish",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Reed",
+        "DECISION",
+        "locker finish",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-reed-locker-2",
+      "ranked": [
+        [
+          "Reed",
+          "DECISION",
+          "locker finish",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "locker finish checklist",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "archived finish",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Reed",
+        "DECISION",
+        "locker finish",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-reed-locker-3",
+      "ranked": [
+        [
+          "Reed",
+          "DECISION",
+          "locker finish",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "locker finish checklist",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "archived finish",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Reed",
+        "DECISION",
+        "locker finish",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-reed-locker-4",
+      "ranked": [
+        [
+          "Reed",
+          "DECISION",
+          "locker finish",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "locker finish checklist",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "archived finish",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Reed",
+        "DECISION",
+        "locker finish",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-reed-locker-5",
+      "ranked": [
+        [
+          "Reed",
+          "DECISION",
+          "locker finish",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "locker finish checklist",
+          ""
+        ],
+        [
+          "Reed",
+          "DECISION",
+          "archived finish",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Reed",
+        "DECISION",
+        "locker finish",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-sable-rig-1",
+      "ranked": [
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection checklist",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "archived inspection",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Sable",
+        "RESPONSIBLE_PERSON",
+        "rig inspection",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-sable-rig-2",
+      "ranked": [
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection checklist",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "archived inspection",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Sable",
+        "RESPONSIBLE_PERSON",
+        "rig inspection",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-sable-rig-3",
+      "ranked": [
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection checklist",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "archived inspection",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Sable",
+        "RESPONSIBLE_PERSON",
+        "rig inspection",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-sable-rig-4",
+      "ranked": [
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection checklist",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "archived inspection",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Sable",
+        "RESPONSIBLE_PERSON",
+        "rig inspection",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-sable-rig-5",
+      "ranked": [
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "archived inspection",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection",
+          ""
+        ],
+        [
+          "Sable",
+          "RESPONSIBLE_PERSON",
+          "rig inspection checklist",
+          ""
+        ]
+      ],
+      "reasons": [
+        "RELATED_WORDS",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": null,
+      "rank": null
+    },
+    {
+      "id": "hold-teal-catalogue-1",
+      "ranked": [
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof checklist",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "archived proof",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Teal",
+        "RESPONSIBLE_PERSON",
+        "catalogue proof",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-teal-catalogue-2",
+      "ranked": [
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof checklist",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "archived proof",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Teal",
+        "RESPONSIBLE_PERSON",
+        "catalogue proof",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-teal-catalogue-3",
+      "ranked": [
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof checklist",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "archived proof",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Teal",
+        "RESPONSIBLE_PERSON",
+        "catalogue proof",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-teal-catalogue-4",
+      "ranked": [
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof checklist",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "archived proof",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Teal",
+        "RESPONSIBLE_PERSON",
+        "catalogue proof",
+        ""
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold-teal-catalogue-5",
+      "ranked": [
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "catalogue proof checklist",
+          ""
+        ],
+        [
+          "Teal",
+          "RESPONSIBLE_PERSON",
+          "archived proof",
+          ""
+        ]
+      ],
+      "reasons": [
+        "EXACT_NAME",
+        "RELATED_WORDS",
+        "RELATED_WORDS"
+      ],
+      "restricted": false,
+      "expected": [
+        "Teal",
+        "RESPONSIBLE_PERSON",
+        "catalogue proof",
+        ""
+      ],
+      "rank": 1
+    }
+  ]
+}

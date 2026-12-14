@@ -3,6 +3,44 @@
 初次审计：2026-11-01；计划复核：2026-11-02（Asia/Kuala_Lumpur）  
 代码：`2bd0478`。本审计只读检查当前 checkout，并运行限定的现有离线测试。**没有把静态判断当成线上运行结论。** 任务主表：[KnowAct implementation tasks](../../KNOWACT_IMPLEMENTATION_TASKS.md)。
 
+## 2026-11-24 Phase 4
+
+P4-01 至 P4-11 的开发实现与限定验收已完成。比较建议保留原文引用，别名须显式确认并批准，未来或已过期的事实不能由旧审核页面直接写成当前值。当前迁移文件 head 为 `0019_calendar_instance`。下文各日期的差距描述保留为历史记录。详见 [Phase 4 审核记录](PHASE4_M1_CONFLICT_REVIEW.md)。
+
+## 2026-11-20 Phase 3
+
+五类事实已接入选定来源提取、逐项证据和人工审核。会议与截止日期覆盖完整日期和带明确时区的时刻。合成 Gmail、Calendar、PDF、DOCX、TXT 和手动资料验收已记录在 [任务清单](../../KNOWACT_IMPLEMENTATION_TASKS.md)。Phase 4 的别名和语义匹配以及 Phase 5 的依赖与检索仍待完成。
+
+## 2026-11-17 M1 运行验收增量
+
+真实 Chrome 已连接并完成限定 M1 浏览器流程；此前“浏览器未验证”仅描述历史状态。独立 PostgreSQL 内的主事实链为 17 日 Superseded → 18 日 Current，20 日保留 Unresolved；迟到通知、Edit/Reject、过期编辑保留和 Search/Copilot 的事实/原文区分也有实际证据。十次受控 Live AI 请求包含两次提取失败和修复后重试，不能当作独立准确率评估。详见 [逐项运行记录、回归结果与限制](M1_RUNTIME_ACCEPTANCE_20261109.md)。
+
+本批修复 PostgreSQL 搜索 UNION 的空值类型、唯一 ASCII 大小写差异的原文证据恢复，以及隔离 frontend 的 Tailwind 工作目录。结构化事实仍只覆盖完整 meeting date，occurrence 仍须人工确认；这次运行没有补齐语义身份/aliases、五类事实、全部时态/集合值、P5-08 外部操作依赖、P5-05 语义检索或完整 D3。P3-06、P4-01–04、P5-05/08 继续 unchecked，完整 Phase 6 未开始，未修改 Production Database、合并 main 或部署。
+
+## 历史状态复核 — 2026-11-09
+
+以下复核针对当前 checkout（已提交基线 `5f516a1` 加本地 Phase 5 改动），不覆盖或撤销下方 2026-11-01 的历史审计。下方“当前代码的关键事实”和 FR / NFR 表里的“当前”均指初次审计时；它们不能直接代表今天的实现状态。此次复核读取主任务表、Phase 3/4/5 实现文档及代码，**本节本身不声称重新执行了浏览器、数据库或 Live AI 验收**。
+
+| 范围 / Report 对应 | 当前已实现边界 | 保持开放的工作 |
+|---|---|---|
+| 个人 owner/project 与事实存储，FR-13/14/23/24 | 已有 owner-scoped identity、proposal、不可变 version、evidence、review、事务和 M1 并发保护；不再是完全缺失事实模型 | 历史离线/独立 PG 结果不等于当前浏览器或生产验证；所有新迁移只在独立 Development PostgreSQL 验证 |
+| Phase 3，FR-04/05/10/25 | Add to Knowledge 返回独立 summary + 0..N 候选；四类 source adapter 可输入；**仅完整日期 MEETING_TIME** 可进入现有原子事实流程 | P3-06 及 Deadline、Meeting Date/Time 的时刻、Project Status、Decision、Responsible Person 完整提取/验证/证据覆盖；DB 五类型枚举不代表五类型均可用 |
+| P4-01，FR-11 | owner/project 内显式人工选 identity 或创建规范化 exact key | 已审核 aliases、有界语义候选及歧义消解；相似度只能推荐候选，不能直接认定身份相同 |
+| P4-02，FR-12 | M1 日期规则已产生 NEW / SAME / REVISION / CONFLICT / UNCLEAR，保留理由与 rule version | 其他类型、语义变体及受约束的 LLM 辅助比较；不把五个标签的存在当成完整比较能力 |
+| P4-03/04，FR-11–15 | 显式 from/to、source chronology、延迟旧通知、同源矛盾、并发 head 和逐次人工审核已有 M1 保护 | 完整时区/精度/有效期、周期事件、集合值、语义近似 identity 的候选发现；P4-01 至 P4-04 继续 unchecked |
+| Phase 5 consumers，FR-06–09/16/23 | Copilot/Search/Brief 已读取版本化事实、状态与 unresolved 警示；Copilot artifact 已服务器保存并有结构化事实 stale check | P5-05 全来源 semantic retrieval；P5-08 既有 Action / Gmail Draft / Calendar Operation 的完整 version dependency、过期检查与重新审核 |
+| 浏览器与真实 AI，NFR-01/04/05/07 | 现有文档记录的是离线测试、构建及独立 PG 测试；未把它们当成 live extraction accuracy | 先执行 [隔离 M1 运行验收](M1_RUNTIME_ACCEPTANCE_20261109.md)，逐项记录真实界面、migration、少量受控 Live AI 的实际结果与限制 |
+| Phase 6 / 发布 | 完整 Phase 6 尚未开始；D3 有内部 fact-layer primitive，非完整 Purge | 先闭环上述 Phase 3–5 关键功能；可共同设计依赖/删除边界，但不因此提前宣布 Phase 6 完成；不改 Production Database，不 merge 到 GitHub main |
+
+当前迁移文件 head 为 `0018_copilot_artifacts`，不是 Phase 4 文档初次编写时的 0017。文件存在、历史 migration 测试通过与某个实际数据库已迁移是三件不同的事。每批次必须单独列明 Task IDs、修改文件、验证结果、未验证内容和剩余问题；完整范围未完成的任务保留 unchecked。现有 Dashboard / Workspace / Sources / Knowledge / Actions 结构保持不变。
+
+### 当前代码核对依据
+
+- `fact_extraction_contract.py`、`fact_extraction_service.py`、`fact_memory_service.py` 和 `fact_resolution_service.py` 仍把候选/identity/value 路径限制在 MEETING_TIME + DATE；`fact_models.py` 的五类型约束仅提供未来数据契约。
+- `fact_resolution_service.py` 使用 `m1-date-comparison-v1`；时刻及独立 effective period 仍返回待澄清。`fact_memory_views.py` 的 identity discovery 是分页关键词查询，尚无 reviewed alias 或 semantic matching。
+- `memory_retrieval.py`、`memory_search.py`、`copilot_service.py`、`brief_service.py` 和 `copilot_artifact_service.py` 已接入 Phase 5 的有限 consumer/dependency 路径；详见 [Phase 5 boundaries](PHASE5_MEMORY_CONSUMERS.md)。
+- Exact passage/date validation 不等于 semantic entailment。多 subject / 多日期同段、转发旧内容、重复事件和用户错误匹配仍须额外验收，不能用人工审批的存在替代提取质量检查。
+
 ## 范围依据和证据等级
 
 需求来源：用户指定的 `C:\Users\rayme\Documents\#QIU\Degree\Sem 4\Final Year Project 1\Proposal\Final checkpoint\v3\KnowAct_FYP_Report_Formatted_v4.docx`。

@@ -115,7 +115,13 @@ function ContextTabs({ group, pathname }: ContextTabsProps) {
 }
 
 export default function AppShell() {
-  return <WorkspaceProvider><WorkspaceShell /></WorkspaceProvider>;
+  const [sourceGeneration, setSourceGeneration] = useState(0);
+  useEffect(() => {
+    const removed = () => setSourceGeneration(current => current + 1);
+    window.addEventListener("knowact-source-removed", removed);
+    return () => window.removeEventListener("knowact-source-removed", removed);
+  }, []);
+  return <WorkspaceProvider><WorkspaceShell key={sourceGeneration} /></WorkspaceProvider>;
 }
 
 function WorkspaceShell() {

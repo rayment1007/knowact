@@ -63,3 +63,31 @@ it("does not approve or materialize content that differs from the saved preview"
   expect(screen.getByRole("button", { name: "Update Gmail draft" })).toBeDisabled();
   expect(handlers.onApprove).not.toHaveBeenCalled();
 });
+
+it("closes an open send confirmation when a cited fact changes and offers local regeneration", async () => {
+  const user = userEvent.setup();
+  const handlers = { ...props({ ...saved, dependency_stale: false, review_token: "old" }), onRegenerate: vi.fn() };
+  const view = render(<DraftDetail {...handlers} />);
+  await user.click(screen.getByRole("button", { name: "Send…" }));
+  expect(screen.getByRole("button", { name: "Confirm & send" })).toBeEnabled();
+  const stale = { ...handlers.draft, dependency_stale: true };
+  view.rerender(<DraftDetail {...handlers} draft={stale} />);
+  expect(screen.queryByRole("button", { name: "Confirm & send" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Send…" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Prepare new draft" }));
+  expect(handlers.onRegenerate).toHaveBeenCalledWith(stale);
+  expect(handlers.onSend).not.toHaveBeenCalled();
+  expect(handlers.onCreateGmailDraft).not.toHaveBeenCalled();
+});
+
+it("preserves unsaved edits on a concurrent update until the reviewer reloads the draft", async () => {
+  const user = userEvent.setup();
+  const handlers = props({ ...saved, review_token: "first" });
+  const view = render(<DraftDetail {...handlers} />);
+  await user.type(screen.getByLabelText("Subject"), " in progress");
+  view.rerender(<DraftDetail {...handlers} draft={{ ...saved, subject: "Updated elsewhere", review_token: "second" }} />);
+  expect(screen.getByLabelText("Subject")).toHaveValue("Reviewed subject in progress");
+  expect(screen.getByRole("button", { name: "Send…" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Load latest draft" }));
+  expect(screen.getByLabelText("Subject")).toHaveValue("Updated elsewhere");
+});

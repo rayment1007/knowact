@@ -3,13 +3,16 @@ from typing import Literal
 from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import String, and_, case, cast, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 
 from app.core.models import ActionItem, AuditLog, ClassificationResult, KnowledgeItem, SourceItem, User
 from app.core.ownership import owner_predicate
 from app.core.schemas import SourceItemResponse
+from app.core.services.work_dependencies import WorkDependencies, references
+from app.core.services.memory_retrieval import digest
 from app.database import get_db
 from app.dependencies import get_current_user, not_found
 from app.modules.cwi.models import CalendarEventLink, CalendarSource, DocumentAsset, DocumentChunk, EmailDraft, EmailMessageRecord, EmailTaskSuggestion, IntegrationConnection, SourceProposal
@@ -170,6 +173,9 @@ def counts(db: Session = Depends(get_db), user: User = Depends(get_current_user)
 def source_detail(kind: SourceKind, item_id: UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     row, source = _source(db, user, kind, item_id)
     metadata = {}
+    if kind == "source":
+        from app.core.services.manual_notes import is_manual_note
+        metadata["editable_note"] = is_manual_note(db, row)
     if kind == "email":
         metadata = {"sender": row.sender, "recipients": row.recipients_json, "received_at": row.received_at,
                     "gmail_message_id": row.gmail_message_id}
@@ -261,6 +267,46 @@ def suggestion(item_id: UUID, db: Session = Depends(get_db), user: User = Depend
     return row
 
 
+class DependencyReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    token: str = Field(min_length=64, max_length=64)
+    title: str = Field(min_length=1, max_length=512)
+    description: str | None = Field(max_length=12000)
+    due_date: date | None
+
+
+def _review_token(action, latest):
+    return digest([action.id, action.title, action.description, action.due_date, action.status,
+                   action.owner_id, action.dependency_manifest, latest])
+
+
+@router.post("/actions/{item_id}/review-dependencies")
+def review_dependencies(item_id: UUID, body: DependencyReviewRequest, db: Session = Depends(get_db),
+                        user: User = Depends(get_current_user)):
+    stmt = select(ActionItem).where(ActionItem.id == item_id, ActionItem.organization_id == user.organization_id,
+                                   owner_predicate(ActionItem, user.id))
+    action = db.scalar(stmt.with_for_update().execution_options(populate_existing=True))
+    if action is None:
+        raise not_found("Action not found.")
+    if not action.dependency_manifest:
+        raise HTTPException(409, "This action has no saved dependency review.")
+    deps = WorkDependencies(db, user.organization_id, user.id)
+    try:
+        latest, _ = deps.refresh(action.dependency_manifest, lock=True)
+    except HTTPException as error:
+        raise HTTPException(409, "The source for this action is no longer available for review.") from error
+    if latest == action.dependency_manifest or body.token != _review_token(action, latest):
+        raise HTTPException(409, "This review changed. Open the latest action and evidence before confirming.")
+    action.title, action.description, action.due_date = body.title, body.description, body.due_date
+    previous = action.dependency_manifest
+    action.dependency_manifest = latest
+    db.add(AuditLog(organization_id=user.organization_id, actor_id=user.id, action_type="REVIEW_ACTION_DEPENDENCIES",
+        target_type="ActionItem", target_id=action.id,
+        detail={"previous_dependencies": references(previous), "reviewed_dependencies": references(latest)}))
+    db.flush()
+    return action_context(item_id, db, user)
+
+
 @router.get("/actions/{item_id}/context")
 def action_context(item_id: UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     action = db.scalar(select(ActionItem).where(ActionItem.id == item_id, ActionItem.organization_id == user.organization_id,
@@ -280,10 +326,26 @@ def action_context(item_id: UUID, db: Session = Depends(get_db), user: User = De
         knowledge = db.scalar(select(KnowledgeItem).where(KnowledgeItem.id == action.knowledge_item_id,
             KnowledgeItem.organization_id == user.organization_id, owner_predicate(KnowledgeItem, user.id)))
         if knowledge:
-            origins = result_origins(db, user, "knowledge", knowledge.id, knowledge.source_item_id)
+            origins = result_origins(db, user, "knowledge", knowledge.id, knowledge.source_item_id, knowledge.source_revision)
     if not origins and email_id:
         origins = [origin(db, user, "email", email_id)]
-    return {"origins": origins, "email_id": email_id, "calendar_links": [CalendarEventLinkView.model_validate(link) for link in links]}
+    manifest = action.dependency_manifest
+    if not origins and manifest:
+        # Manual deletion of a reviewed suggestion leaves its accepted action and original email.
+        origins = [origin(db, user, "email", UUID(ref["id"])) for ref in manifest.get("sources", [])
+                   if ref["kind"] == "email"]
+    stale, review = None, None
+    if manifest is not None:
+        try:
+            latest, details = WorkDependencies(db, user.organization_id, user.id).refresh(manifest)
+            stale = latest != manifest
+            if stale:
+                review = {"token": _review_token(action, latest), **details}
+        except HTTPException:
+            stale = True
+    from app.modules.cwi.services.calendar_service import calendar_link_view
+    return {"origins": origins, "email_id": email_id, "calendar_links": [calendar_link_view(db, link) for link in links],
+            "dependencies": references(manifest), "dependency_stale": stale, "dependency_review": review}
 
 
 @router.get("/knowledge/{item_id}/origin")
@@ -292,4 +354,4 @@ def knowledge_origin(item_id: UUID, db: Session = Depends(get_db), user: User = 
         owner_predicate(KnowledgeItem, user.id)))
     if not item:
         raise not_found("Knowledge not found.")
-    return result_origins(db, user, "knowledge", item.id, item.source_item_id)
+    return result_origins(db, user, "knowledge", item.id, item.source_item_id, item.source_revision)

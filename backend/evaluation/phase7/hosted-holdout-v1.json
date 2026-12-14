@@ -1,0 +1,5371 @@
+{
+  "split": "holdout",
+  "manifest": {
+    "development": {
+      "file": "development-v1.jsonl",
+      "sha256": "cb234f92d2d65f5304afe14ea08c9a508eafdcba49181c6d170f4d3c5625e96d",
+      "rows": 55,
+      "case_counts": {
+        "comparison": 50,
+        "no_fact": 2,
+        "invalid": 2,
+        "failure": 1
+      },
+      "comparison_families": 10,
+      "comparison_source_counts": {
+        "source": 19,
+        "calendar": 3,
+        "email": 16,
+        "file": 12
+      }
+    },
+    "holdout": {
+      "file": "holdout-v1.jsonl",
+      "sha256": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be",
+      "rows": 55,
+      "case_counts": {
+        "comparison": 50,
+        "no_fact": 2,
+        "invalid": 2,
+        "failure": 1
+      },
+      "comparison_families": 10,
+      "comparison_source_counts": {
+        "calendar": 3,
+        "email": 16,
+        "file": 15,
+        "source": 16
+      }
+    }
+  },
+  "state": "completed_requested_cases",
+  "model": "gpt-4o-mini",
+  "provider": "OpenAI",
+  "max_output_tokens": 1500,
+  "temperature": 0,
+  "warmup_calls": 0,
+  "automatic_retries": 0,
+  "requested": {
+    "comparison": 50,
+    "extraction": 55
+  },
+  "timestamp_utc": "2026-12-09T08:23:11.785239+00:00",
+  "workers": 4,
+  "versions": {
+    "harness_sha256": {
+      "run_hosted_v1.py": "e093af689e318ff67cdeba80ae7cd03251655ae7c68046df253a24646c302ea2",
+      "paid_transport.py": "19e6da638a19bbde8f336733d3d1cc29cab8905d11d00ce34127440ba4f0ff13",
+      "run_local_v1.py": "48a93dde1507f65983eb3a7753823db522a29724e49c0594f795da48be2f625f",
+      "run_extraction_v1.py": "4a614afd219e5d73a504be83f4a2b9efa9c1b8bd0aa03abfdc9f7f28770c9a2d",
+      "run_rules_v1.py": "1c71a754c09b2b4f6fbf60bbe3ded882f9d0b67604c779d5fb3e19e0e32dc713"
+    },
+    "product": {
+      "harness_sha256": "54141c824a70b9800e6b6de7bf2da2759670da673f76a2093ee19156e4bb0708",
+      "rule_dependencies": {
+        "harness_sha256": "1c71a754c09b2b4f6fbf60bbe3ded882f9d0b67604c779d5fb3e19e0e32dc713",
+        "production_and_fixture_sha256": {
+          "app/core/fact_models.py": "8e70e59652d9bc80bc9119e650c1b8825353ba45678c9be8b717abd912b3aa51",
+          "tests/conftest.py": "8fcd153d4ca9e454af3d2032cbcf69680747a75fb919daf53c2b5535474dc963",
+          "app/core/services/fact_comparison_advice.py": "766a18712255b19d448a11211b245149144ab07924e69efe0ed88f373b2250f0",
+          "app/core/services/fact_comparison_contract.py": "585f2db23fb5c5af11b7334986fe48eae20fe2e034d92c1d2918c4bfc2c38e60",
+          "app/core/services/fact_deadline.py": "99bcd56dbf1e0e7e6b2ae57fc9560d39a1f4d644a213a893fe2b4bed5ad83a13",
+          "app/core/services/fact_decision.py": "3dd26a034f9c8dcf4cf5af029754f75819fe1792b394f9059a070a6dcceb4aca",
+          "app/core/services/fact_effective_period.py": "a44d426c8603cc5b7eb62471fcf68a5148736257f9a131e0270346a0811599dc",
+          "app/core/services/fact_evidence_attribution.py": "b1fded386c724eba491deedb6ced861e225a39a70a5a76bd92de9502f89b8782",
+          "app/core/services/fact_extraction_contract.py": "22a79999ff75f85efc10208197100e38776b7d2d0211384f4943004653dc7cf7",
+          "app/core/services/fact_extraction_service.py": "5db796317480da19308ea00f296c00fc8d9e23c4c87d1fc12ab1017263ae3f94",
+          "app/core/services/fact_identity_matching.py": "99ad15aeeeae264cda82de59f7cee3734d02cf1012d420293bd16af17e4cb05f",
+          "app/core/services/fact_lifecycle.py": "4d34e8e0b7478dfdaec349bad696b5f0fa557bf89801b5dc3da9abd527096ad9",
+          "app/core/services/fact_memory_service.py": "534c43fc7f8516d710371ee77856891c41bf9b0191138aced5369f53cc8b36da",
+          "app/core/services/fact_memory_views.py": "0197d14d0d2a7cac34075adc329a752b72f76e629eefabaf74a7f04c5477fc0e",
+          "app/core/services/fact_modality.py": "eb4935d25188d1cb036f6f0953eac7770562106bfedf2a15bbc57fa9a5da347a",
+          "app/core/services/fact_occurrence.py": "99aa57322bf6f1d7577d1e89a0a819c3501e2ef09891b80ff18c487b853e3a57",
+          "app/core/services/fact_project_status.py": "295dbf413dd2f3b68169d57990cca6c880a441e1e59a9073b25c0cdbbd003eb1",
+          "app/core/services/fact_resolution_service.py": "a1d522f73fffdf7ff965e35039fcec23dc1ca325a51e76ab6689e7554af08848",
+          "app/core/services/fact_responsible_person.py": "28b5ce1ec61174e9add15703b5d1d9aa88f9de77b7f82af37fc24eccbc4dff40",
+          "app/core/services/fact_source_context.py": "c29163833699c14025dd723cadb1b1855fc8786c305d6d6890a50726d9f6ea01",
+          "app/core/services/fact_sources.py": "b56178b439b0c3a80ecb6b14f3a0e758c9554ead3bbb352fe0f047d6e15a774a",
+          "app/core/services/fact_timestamps.py": "14ef72e3e0b8d553cbf28c2970f69e8a72458cb6a3a3d9b024d7dd72f8c7fb6f"
+        }
+      },
+      "advice_dependencies": {
+        "app/core/routers/fact_memory.py": "ca72938af5233925afaade42c8f1a38cd40a363854a342b25359fbd74cc3e1a3",
+        "app/core/services/ai_provider.py": "9abf4bf4e224c0f60f3997b1808ef786e66cda866781fcdc92bd8fb6a671be42",
+        "app/dependencies.py": "0216f5b8c857784f51c89351cc0936e7de82fa7bf45871fe69db950c80723a91",
+        "app/modules/cwi/models.py": "605179e7a6ba6e6ed891ccddb43da1e8164553a8e2930c692f3628f1d1d54cc0",
+        "app/modules/cwi/services/workspace_sources.py": "6d7d4d4eb1b33af204e4b4f31b55d598428495296f3544440b1d7c3658c8c0de"
+      }
+    }
+  },
+  "comparison": [
+    {
+      "id": "hold-kestrel-bench-1",
+      "rule": "NEW",
+      "rule_ms": 10.854,
+      "input_sha256": "5cc683ecbf0f4910a64265747929cfc130139bdae55c84850a42d8269baa9301",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 3893.1571,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 2020.8622,
+      "hybrid": "NEW",
+      "hybrid_ms": 2031.7162,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "5cc683ecbf0f4910a64265747929cfc130139bdae55c84850a42d8269baa9301",
+          "cached": false,
+          "elapsed_ms": 3891.3787,
+          "charged_nusd": 122550,
+          "attempt_id": 105,
+          "prompt_tokens": 561,
+          "completion_tokens": 64,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "d2c5cbd4c9facae5bf3a8f2668b8984d19482025b0e3d5dbecf4d4a413581f37",
+          "cached": false,
+          "elapsed_ms": 2016.9794,
+          "charged_nusd": 126150,
+          "attempt_id": 112,
+          "prompt_tokens": 585,
+          "completion_tokens": 64,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-2",
+      "rule": "SAME",
+      "rule_ms": 11.9231,
+      "input_sha256": "6f4c51a39f020596de3c984e78edfeb5d7b65881de8115e6cd86ecee9a6616d1",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 3379.7826,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1679.4942,
+      "hybrid": "SAME",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1691.4173,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "6f4c51a39f020596de3c984e78edfeb5d7b65881de8115e6cd86ecee9a6616d1",
+          "cached": false,
+          "elapsed_ms": 3377.5164,
+          "charged_nusd": 99600,
+          "attempt_id": 106,
+          "prompt_tokens": 568,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "3c67e7d2b78e9b83d0755a1c440a18070f7f4d0601437d98e9058bae3dc2f52b",
+          "cached": false,
+          "elapsed_ms": 1675.2719,
+          "charged_nusd": 103500,
+          "attempt_id": 109,
+          "prompt_tokens": 594,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-3",
+      "rule": "REVISION",
+      "rule_ms": 31.4984,
+      "input_sha256": "31f687c4cc99919475db87852698dc3ef80cba70695bc8efe15cd563d4f60e88",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 3444.6623,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 2162.972,
+      "hybrid": "REVISION",
+      "hybrid_ms": 2194.4704,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "31f687c4cc99919475db87852698dc3ef80cba70695bc8efe15cd563d4f60e88",
+          "cached": false,
+          "elapsed_ms": 3440.9205,
+          "charged_nusd": 127200,
+          "attempt_id": 108,
+          "prompt_tokens": 592,
+          "completion_tokens": 64,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "586f2eb41cef0f8316b4b487660f7c855d7d7e81d9fd6a7648b2abb6927f798b",
+          "cached": false,
+          "elapsed_ms": 2157.4253,
+          "charged_nusd": 131550,
+          "attempt_id": 111,
+          "prompt_tokens": 621,
+          "completion_tokens": 64,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-4",
+      "rule": "CONFLICT",
+      "rule_ms": 19.6838,
+      "input_sha256": "f85522da2c2e142d7509c86abd6f16b68fefa0c2095f374389259d063e2e5fae",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 3446.6665,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 2322.0144,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 2341.6982,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "f85522da2c2e142d7509c86abd6f16b68fefa0c2095f374389259d063e2e5fae",
+          "cached": false,
+          "elapsed_ms": 3443.9238,
+          "charged_nusd": 117750,
+          "attempt_id": 107,
+          "prompt_tokens": 569,
+          "completion_tokens": 54,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "12cc102ecacd53d380cc83e751d7e0fbca1bba383530048bf90334753ec7af27",
+          "cached": false,
+          "elapsed_ms": 2317.7702,
+          "charged_nusd": 122100,
+          "attempt_id": 110,
+          "prompt_tokens": 598,
+          "completion_tokens": 54,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.7763,
+      "input_sha256": "6ece966dd64061d311bd149eca3d9d1aa4bd5cb85e8a889a9ebe8773b54a0ea3",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 1.7763,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "file",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-1",
+      "rule": "NEW",
+      "rule_ms": 7.5941,
+      "input_sha256": "63cd8922bacde90760fee6193c9fed5175ab1ab17ea618edf9cc1fcc4f957fc7",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1782.5354,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 2357.3151,
+      "hybrid": "NEW",
+      "hybrid_ms": 2364.9092,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "63cd8922bacde90760fee6193c9fed5175ab1ab17ea618edf9cc1fcc4f957fc7",
+          "cached": false,
+          "elapsed_ms": 1781.2118,
+          "charged_nusd": 96150,
+          "attempt_id": 113,
+          "prompt_tokens": 501,
+          "completion_tokens": 35,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "f86d53a8f7877e203021af45e512e53e7beb65d509f6b055803ce096cde5ee20",
+          "cached": false,
+          "elapsed_ms": 2356.0976,
+          "charged_nusd": 99750,
+          "attempt_id": 117,
+          "prompt_tokens": 525,
+          "completion_tokens": 35,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-2",
+      "rule": "SAME",
+      "rule_ms": 4.8272,
+      "input_sha256": "459da5355333cbcc328097ce8e3d760931b89a8e6d0692aa7ef088ff8b0059f7",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 2229.4741,
+      "advice": "SAME",
+      "advice_citations": 2,
+      "advice_ms": 2075.452,
+      "hybrid": "SAME",
+      "hybrid_ms": 2080.2792,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "459da5355333cbcc328097ce8e3d760931b89a8e6d0692aa7ef088ff8b0059f7",
+          "cached": false,
+          "elapsed_ms": 2228.0436,
+          "charged_nusd": 129300,
+          "attempt_id": 114,
+          "prompt_tokens": 590,
+          "completion_tokens": 68,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "502dad9eddab287fcf77fbd1b69aded266c353c7312b7aa8323351fb2e56bd5e",
+          "cached": false,
+          "elapsed_ms": 2074.1262,
+          "charged_nusd": 133200,
+          "attempt_id": 118,
+          "prompt_tokens": 616,
+          "completion_tokens": 68,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-3",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.8304,
+      "input_sha256": "f42f7559a5b8202a66d28a2323b2eb2b761c9705de8a6aab2ac2d6b21cefe1dd",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 2181.2107,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 2323.3455,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 2325.1759,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "f42f7559a5b8202a66d28a2323b2eb2b761c9705de8a6aab2ac2d6b21cefe1dd",
+          "cached": false,
+          "elapsed_ms": 2179.6686,
+          "charged_nusd": 124050,
+          "attempt_id": 115,
+          "prompt_tokens": 579,
+          "completion_tokens": 62,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "ab401d3a4dcf262d1a5f6ef99cbd4fcba44bbc7e6f3c8fcd0e52825afb03993d",
+          "cached": false,
+          "elapsed_ms": 2322.1538,
+          "charged_nusd": 128400,
+          "attempt_id": 119,
+          "prompt_tokens": 608,
+          "completion_tokens": 62,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 20.7928,
+      "input_sha256": "77a09ec3f659063e3fc089b9788b552187c56969ab8b9d3df0b621f40e697d22",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2533.7608,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 2068.3877,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 2089.1805,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "77a09ec3f659063e3fc089b9788b552187c56969ab8b9d3df0b621f40e697d22",
+          "cached": false,
+          "elapsed_ms": 2532.0507,
+          "charged_nusd": 131400,
+          "attempt_id": 116,
+          "prompt_tokens": 592,
+          "completion_tokens": 71,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "1ea92021f8f0743bcce1821456aab466946926f0c847135b445c16a6d4045504",
+          "cached": false,
+          "elapsed_ms": 2066.9214,
+          "charged_nusd": 135600,
+          "attempt_id": 120,
+          "prompt_tokens": 620,
+          "completion_tokens": 71,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.484,
+      "input_sha256": "60a143f5e3f47d303eb14c72a4bb79522e8a0771805cbd9f22262f1046cde4aa",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1984.1528,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 2239.7142,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 2241.1982,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "60a143f5e3f47d303eb14c72a4bb79522e8a0771805cbd9f22262f1046cde4aa",
+          "cached": false,
+          "elapsed_ms": 1982.488,
+          "charged_nusd": 112350,
+          "attempt_id": 121,
+          "prompt_tokens": 553,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "155f676be9c0c2b37663cb46e0913efb764dc2ff803a35194f1f0b91b56c7f17",
+          "cached": false,
+          "elapsed_ms": 2237.8242,
+          "charged_nusd": 116400,
+          "attempt_id": 125,
+          "prompt_tokens": 580,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-moss-ferry-1",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.3843,
+      "input_sha256": "e5575c2c1dcb29849517c21861edb2ae7825b2ea7237d6916f6c4a4da84a8230",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1940.6896,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1712.8283,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1715.2126,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "e5575c2c1dcb29849517c21861edb2ae7825b2ea7237d6916f6c4a4da84a8230",
+          "cached": false,
+          "elapsed_ms": 1939.2398,
+          "charged_nusd": 94200,
+          "attempt_id": 122,
+          "prompt_tokens": 496,
+          "completion_tokens": 33,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "b90656e7c24c740f7f1e61473e300e84324baf7bcc428e0bc7dc3109e8151c54",
+          "cached": false,
+          "elapsed_ms": 1710.4665,
+          "charged_nusd": 98550,
+          "attempt_id": 126,
+          "prompt_tokens": 525,
+          "completion_tokens": 33,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.9869,
+      "input_sha256": "ce50a3e53d9411a6890045ead105deb4fd01c27104d08df6f4ad31f8d042939c",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1725.913,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1767.8087,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1769.7956,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ce50a3e53d9411a6890045ead105deb4fd01c27104d08df6f4ad31f8d042939c",
+          "cached": false,
+          "elapsed_ms": 1724.3611,
+          "charged_nusd": 111300,
+          "attempt_id": 123,
+          "prompt_tokens": 554,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "631839750012d7753504cbc367d2def8f8f2d10c0398e79549b5d6738fe218d3",
+          "cached": false,
+          "elapsed_ms": 1765.637,
+          "charged_nusd": 115650,
+          "attempt_id": 127,
+          "prompt_tokens": 583,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-3",
+      "rule": "REVISION",
+      "rule_ms": 4.707,
+      "input_sha256": "c73afd846f22068e90b7c6b43b2b914a96d13eaccdb086290e95f83589c3fd00",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 2079.0654,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1899.1583,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1903.8653,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "c73afd846f22068e90b7c6b43b2b914a96d13eaccdb086290e95f83589c3fd00",
+          "cached": false,
+          "elapsed_ms": 2077.4484,
+          "charged_nusd": 121350,
+          "attempt_id": 124,
+          "prompt_tokens": 573,
+          "completion_tokens": 59,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "0505043b567e5dfccac6713fd4e3e592709797b48edcd79a8256b682631a7300",
+          "cached": false,
+          "elapsed_ms": 1896.0375,
+          "charged_nusd": 125700,
+          "attempt_id": 128,
+          "prompt_tokens": 602,
+          "completion_tokens": 59,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 3.0089,
+      "input_sha256": "d2739bf2f96cbd94a6123648fc4ab47991dfae350740ee5340f70c11b7a1c312",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2161.8607,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2551.705,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2554.7139,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "d2739bf2f96cbd94a6123648fc4ab47991dfae350740ee5340f70c11b7a1c312",
+          "cached": false,
+          "elapsed_ms": 2159.4966,
+          "charged_nusd": 112200,
+          "attempt_id": 129,
+          "prompt_tokens": 552,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "753dae19c820bd117b91dc0ce68feb6ec842ecd205d9dcc49047fbc3e08d805e",
+          "cached": false,
+          "elapsed_ms": 2541.5764,
+          "charged_nusd": 116550,
+          "attempt_id": 134,
+          "prompt_tokens": 581,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.4518,
+      "input_sha256": "ebcee6022b5c2fb1b568d9c9cb1e5ae0b5c0db21b4572582d0e714de6b35ebcb",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 2.4518,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-1",
+      "rule": "NEW",
+      "rule_ms": 3.8807,
+      "input_sha256": "3c96cdc66e8fe829a9c570874d120dc608d9c1be761dc6077949048cdfc4ab95",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1925.8214,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 2371.2261,
+      "hybrid": "NEW",
+      "hybrid_ms": 2375.1068,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "3c96cdc66e8fe829a9c570874d120dc608d9c1be761dc6077949048cdfc4ab95",
+          "cached": false,
+          "elapsed_ms": 1924.2933,
+          "charged_nusd": 93750,
+          "attempt_id": 130,
+          "prompt_tokens": 493,
+          "completion_tokens": 33,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "1c6bf95b295ce1d2821946af78cc3c8cc4008a3881e4c794a33f88c78da20a55",
+          "cached": false,
+          "elapsed_ms": 2357.5714,
+          "charged_nusd": 97350,
+          "attempt_id": 133,
+          "prompt_tokens": 517,
+          "completion_tokens": 33,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 3.169,
+      "input_sha256": "65e53b6ba518121609cada06dac02e0c495fbe5beeb6f823738e933624cdd82e",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 2069.7345,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2055.7093,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2058.8783,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "65e53b6ba518121609cada06dac02e0c495fbe5beeb6f823738e933624cdd82e",
+          "cached": false,
+          "elapsed_ms": 2066.503,
+          "charged_nusd": 111450,
+          "attempt_id": 131,
+          "prompt_tokens": 551,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "4737cc167b2963f58e03e5c3efe233bacf5c351e829c089124f0235b1261beda",
+          "cached": false,
+          "elapsed_ms": 2054.5674,
+          "charged_nusd": 101400,
+          "attempt_id": 135,
+          "prompt_tokens": 580,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-3",
+      "rule": "REVISION",
+      "rule_ms": 8.9462,
+      "input_sha256": "e99ffbbeb3f3e63221ccf83038a2306c3c484982f5137acea0baad85df16205a",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1688.6178,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 2209.6417,
+      "hybrid": "REVISION",
+      "hybrid_ms": 2218.5879,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "e99ffbbeb3f3e63221ccf83038a2306c3c484982f5137acea0baad85df16205a",
+          "cached": false,
+          "elapsed_ms": 1687.2427,
+          "charged_nusd": 119250,
+          "attempt_id": 132,
+          "prompt_tokens": 567,
+          "completion_tokens": 57,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "bee6a96e8be818393198ef8a0a4d394e60fef4c392a87a7ef400acf0605c132a",
+          "cached": false,
+          "elapsed_ms": 2208.441,
+          "charged_nusd": 123600,
+          "attempt_id": 136,
+          "prompt_tokens": 596,
+          "completion_tokens": 57,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.2782,
+      "input_sha256": "c1b47d37a8b5cefcc0c913acdce9d76933623db2bfba86e84bf6d8e991fb910c",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1920.6876,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1739.8363,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1742.1145,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "c1b47d37a8b5cefcc0c913acdce9d76933623db2bfba86e84bf6d8e991fb910c",
+          "cached": false,
+          "elapsed_ms": 1919.0424,
+          "charged_nusd": 114150,
+          "attempt_id": 137,
+          "prompt_tokens": 557,
+          "completion_tokens": 51,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "28183733dce78f008d2cd090e9b5fff03f7695f71081557c198ae560a06ce758",
+          "cached": false,
+          "elapsed_ms": 1738.7823,
+          "charged_nusd": 118500,
+          "attempt_id": 142,
+          "prompt_tokens": 586,
+          "completion_tokens": 51,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.4564,
+      "input_sha256": "9305f6035547955c08b542bce1843e4eef41b53304c02c47815e3e4e177389ad",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2234.1273,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 1916.6377,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 1918.0941,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "9305f6035547955c08b542bce1843e4eef41b53304c02c47815e3e4e177389ad",
+          "cached": false,
+          "elapsed_ms": 2233.1205,
+          "charged_nusd": 116400,
+          "attempt_id": 138,
+          "prompt_tokens": 560,
+          "completion_tokens": 54,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "ba0213350c7532893527707c51c56f855ea2d7dd928dcfddccf07372ed3e3b68",
+          "cached": false,
+          "elapsed_ms": 1915.2836,
+          "charged_nusd": 120450,
+          "attempt_id": 143,
+          "prompt_tokens": 587,
+          "completion_tokens": 54,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-opal-stair-survey-1",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.1027,
+      "input_sha256": "f968adf9e39742bb65bd65ddabd9475b6a29d6a06404e684d7d8c9f8092b3e86",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1719.03,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1651.2557,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1653.3584,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "f968adf9e39742bb65bd65ddabd9475b6a29d6a06404e684d7d8c9f8092b3e86",
+          "cached": false,
+          "elapsed_ms": 1717.2007,
+          "charged_nusd": 88350,
+          "attempt_id": 139,
+          "prompt_tokens": 477,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "565ac89d813dbef58c0da4c1745b8f9b6f3f43c1b85540305ff7114e9180d9de",
+          "cached": false,
+          "elapsed_ms": 1649.9809,
+          "charged_nusd": 92400,
+          "attempt_id": 141,
+          "prompt_tokens": 504,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-2",
+      "rule": "SAME",
+      "rule_ms": 2.4154,
+      "input_sha256": "8325dc5293d356b9c136e86536b3b43278f9bde0dc93b4f48544e4b7d191bcc1",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1655.2891,
+      "advice": "SAME",
+      "advice_citations": 2,
+      "advice_ms": 1685.1224,
+      "hybrid": "SAME",
+      "hybrid_ms": 1687.5378,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "8325dc5293d356b9c136e86536b3b43278f9bde0dc93b4f48544e4b7d191bcc1",
+          "cached": false,
+          "elapsed_ms": 1654.2271,
+          "charged_nusd": 91800,
+          "attempt_id": 140,
+          "prompt_tokens": 516,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "05e0756d505559adbdf0d08a44a0f8af14fa7c25c09d7fdb57482754d13b5d19",
+          "cached": false,
+          "elapsed_ms": 1683.9964,
+          "charged_nusd": 104700,
+          "attempt_id": 144,
+          "prompt_tokens": 542,
+          "completion_tokens": 39,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-3",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.701,
+      "input_sha256": "839f822ca16b0a858b04855867ba95145bd440095e1178c88bf818edd57f6863",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1794.5433,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2045.2175,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2045.9185,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "839f822ca16b0a858b04855867ba95145bd440095e1178c88bf818edd57f6863",
+          "cached": false,
+          "elapsed_ms": 1793.4163,
+          "charged_nusd": 111450,
+          "attempt_id": 145,
+          "prompt_tokens": 539,
+          "completion_tokens": 51,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "2b574663f838880db14dba3996512cc7260fb647244e2b47e40bf43fef395f7e",
+          "cached": false,
+          "elapsed_ms": 2044.0548,
+          "charged_nusd": 115500,
+          "attempt_id": 149,
+          "prompt_tokens": 566,
+          "completion_tokens": 51,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-4",
+      "rule": "CONFLICT",
+      "rule_ms": 5.7056,
+      "input_sha256": "1bc7f4f2f38a09f217ef06e76a691d495e4dc8c037ac553fa17908db6b9cfbef",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1799.1077,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1802.4355,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1808.1411,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "1bc7f4f2f38a09f217ef06e76a691d495e4dc8c037ac553fa17908db6b9cfbef",
+          "cached": false,
+          "elapsed_ms": 1797.504,
+          "charged_nusd": 103350,
+          "attempt_id": 146,
+          "prompt_tokens": 521,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "7a9a5161aefc77e63dc30fd73095e40e5867a51d1e0d1a596dcfa4402382d2bc",
+          "cached": false,
+          "elapsed_ms": 1801.3953,
+          "charged_nusd": 107700,
+          "attempt_id": 150,
+          "prompt_tokens": 550,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.7682,
+      "input_sha256": "5bbe2a675f3e5d93895d1ec0471109a1ad0bd0c22350c425970f0a6bbfd43da2",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.7682,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-1",
+      "rule": "NEW",
+      "rule_ms": 2.1352,
+      "input_sha256": "1a8ce0596958648579f2073f59696fc3ca6b463115492a3208e19494da230d92",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1635.0844,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1694.4734,
+      "hybrid": "NEW",
+      "hybrid_ms": 1696.6086,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "1a8ce0596958648579f2073f59696fc3ca6b463115492a3208e19494da230d92",
+          "cached": false,
+          "elapsed_ms": 1633.7833,
+          "charged_nusd": 88950,
+          "attempt_id": 148,
+          "prompt_tokens": 477,
+          "completion_tokens": 29,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "2d16f79d0ea0a50e39dbd26a78b4ae6f6a6c7998d01992599c7c32d7cd922980",
+          "cached": false,
+          "elapsed_ms": 1692.7095,
+          "charged_nusd": 92550,
+          "attempt_id": 152,
+          "prompt_tokens": 501,
+          "completion_tokens": 29,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-2",
+      "rule": "SAME",
+      "rule_ms": 2.5877,
+      "input_sha256": "2a9b0b6e62935d552dc3f33235d07ba5874e6580c0306bd9a0b163b9f3b5ac71",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1608.3489,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1580.5439,
+      "hybrid": "SAME",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1583.1316,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "2a9b0b6e62935d552dc3f33235d07ba5874e6580c0306bd9a0b163b9f3b5ac71",
+          "cached": false,
+          "elapsed_ms": 1606.7574,
+          "charged_nusd": 92550,
+          "attempt_id": 147,
+          "prompt_tokens": 521,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "b00c6a97f0f6bba6f5830cb385289dfe710d151f66eeda207d184b8069cb75ea",
+          "cached": false,
+          "elapsed_ms": 1579.4806,
+          "charged_nusd": 96450,
+          "attempt_id": 151,
+          "prompt_tokens": 547,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-3",
+      "rule": "REVISION",
+      "rule_ms": 7.6192,
+      "input_sha256": "168ae4381b40e3c2b6bc3cacddce196fb2b1c78e9f5f88195df023c0712bd976",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2197.1247,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1997.7698,
+      "hybrid": "REVISION",
+      "hybrid_ms": 2005.389,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "168ae4381b40e3c2b6bc3cacddce196fb2b1c78e9f5f88195df023c0712bd976",
+          "cached": false,
+          "elapsed_ms": 2196.0394,
+          "charged_nusd": 108600,
+          "attempt_id": 153,
+          "prompt_tokens": 532,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "0513266931d3b9444b2604e7a6e6e3b2e8fddb5362ae06c9bc1b94f519678d58",
+          "cached": false,
+          "elapsed_ms": 1995.973,
+          "charged_nusd": 112950,
+          "attempt_id": 160,
+          "prompt_tokens": 561,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-4",
+      "rule": "CONFLICT",
+      "rule_ms": 3.2721,
+      "input_sha256": "0801912af5826c4ab65ac0a4282204057e128999bcab13cb2d7628e9f3d1a2ca",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1980.8979,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1947.8607,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1951.1328,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "0801912af5826c4ab65ac0a4282204057e128999bcab13cb2d7628e9f3d1a2ca",
+          "cached": false,
+          "elapsed_ms": 1979.2563,
+          "charged_nusd": 102750,
+          "attempt_id": 154,
+          "prompt_tokens": 517,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "2df0a6ef0caa6f8039cadeb0c805ad2c185468e2eb8e6ee2037c82e656d8f005",
+          "cached": false,
+          "elapsed_ms": 1946.3797,
+          "charged_nusd": 107100,
+          "attempt_id": 158,
+          "prompt_tokens": 546,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 3.3713,
+      "input_sha256": "ec4ebe493e06d4af4dd9af341694e6bc8af0fbbffea637e0af477eddb80ae015",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1909.8255,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1839.8129,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1843.1842,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ec4ebe493e06d4af4dd9af341694e6bc8af0fbbffea637e0af477eddb80ae015",
+          "cached": false,
+          "elapsed_ms": 1908.2513,
+          "charged_nusd": 105900,
+          "attempt_id": 155,
+          "prompt_tokens": 526,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "eb7d5c538e3b5138282687937022bfa3ce4e56326846644096a91f9769abba79",
+          "cached": false,
+          "elapsed_ms": 1838.6926,
+          "charged_nusd": 110550,
+          "attempt_id": 159,
+          "prompt_tokens": 557,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-quill-proofing-1",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.7564,
+      "input_sha256": "aca3b8b6513d86350d9469af4529d906fa686ba9932a69296a391d0d8b571b06",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1640.6491,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1813.1834,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1813.9398,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "aca3b8b6513d86350d9469af4529d906fa686ba9932a69296a391d0d8b571b06",
+          "cached": false,
+          "elapsed_ms": 1639.6894,
+          "charged_nusd": 88500,
+          "attempt_id": 156,
+          "prompt_tokens": 478,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "51f32a0debe2fa5fa44dd79c2da966e9d7b32e9fd5fd530959730f602c00633f",
+          "cached": false,
+          "elapsed_ms": 1811.6251,
+          "charged_nusd": 92700,
+          "attempt_id": 157,
+          "prompt_tokens": 506,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.5782,
+      "input_sha256": "379942d03ad4668c6f6d393fc8f8b66ddb99b7686d19abf2ad068afd04bd1655",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1888.9899,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2141.2212,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2141.7994,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "379942d03ad4668c6f6d393fc8f8b66ddb99b7686d19abf2ad068afd04bd1655",
+          "cached": false,
+          "elapsed_ms": 1887.918,
+          "charged_nusd": 108900,
+          "attempt_id": 161,
+          "prompt_tokens": 534,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "403e4c54aa16dac58e0b641a37d9f160f68769d5050af70912933ee0181a68aa",
+          "cached": false,
+          "elapsed_ms": 2139.7369,
+          "charged_nusd": 113100,
+          "attempt_id": 165,
+          "prompt_tokens": 562,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-3",
+      "rule": "REVISION",
+      "rule_ms": 3.5561,
+      "input_sha256": "69101150e8871b7f2cb316137717d238f2c9593f835abcdec78dd3ca66d41d83",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1932.4039,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1937.3091,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1940.8652,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "69101150e8871b7f2cb316137717d238f2c9593f835abcdec78dd3ca66d41d83",
+          "cached": false,
+          "elapsed_ms": 1931.3061,
+          "charged_nusd": 108000,
+          "attempt_id": 162,
+          "prompt_tokens": 528,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "890ce63e6b0e1ec1db3f3b96f7dad6ed87c3230b03d49a9078ec7aecf3b19c95",
+          "cached": false,
+          "elapsed_ms": 1935.6838,
+          "charged_nusd": 112350,
+          "attempt_id": 167,
+          "prompt_tokens": 557,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.512,
+      "input_sha256": "065b71bc986511bbf86afa0f9400753a38e4f98762175612a34aa254618ccc94",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1949.214,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1816.0167,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1817.5287,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "065b71bc986511bbf86afa0f9400753a38e4f98762175612a34aa254618ccc94",
+          "cached": false,
+          "elapsed_ms": 1947.777,
+          "charged_nusd": 104700,
+          "attempt_id": 163,
+          "prompt_tokens": 522,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "e42abfeec2256af23e7afd70e43e87f2563bd062fb49ac21ada1734d243f2f11",
+          "cached": false,
+          "elapsed_ms": 1814.7049,
+          "charged_nusd": 108900,
+          "attempt_id": 168,
+          "prompt_tokens": 550,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.6448,
+      "input_sha256": "b49b4567137301a51234a62f1f0349d024ceffc13612f251a39e4b0cb0437493",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.6448,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-1",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.101,
+      "input_sha256": "826d0caa972973c131e9e99694b5f7cf174122237a2959fb433b7dea09e17eaf",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1667.9564,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1748.215,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1749.316,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "826d0caa972973c131e9e99694b5f7cf174122237a2959fb433b7dea09e17eaf",
+          "cached": false,
+          "elapsed_ms": 1666.3755,
+          "charged_nusd": 87600,
+          "attempt_id": 164,
+          "prompt_tokens": 472,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "e4c537cb2de6217ea026cc8df2fa7dc01efd1417107f229265fe7d951a665670",
+          "cached": false,
+          "elapsed_ms": 1746.0676,
+          "charged_nusd": 91800,
+          "attempt_id": 166,
+          "prompt_tokens": 500,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-2",
+      "rule": "SAME",
+      "rule_ms": 3.8999,
+      "input_sha256": "6e2149a649d078336b4514aac5cdcb896edf2418ce0134427a00526d5ebe542a",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1455.2235,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1620.196,
+      "hybrid": "SAME",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1624.0959,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "6e2149a649d078336b4514aac5cdcb896edf2418ce0134427a00526d5ebe542a",
+          "cached": false,
+          "elapsed_ms": 1453.1863,
+          "charged_nusd": 91800,
+          "attempt_id": 169,
+          "prompt_tokens": 516,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "f436e9b5013206fc1a6edb2182571cdc42a200d69a1271dbb1b616d83e7ca4db",
+          "cached": false,
+          "elapsed_ms": 1618.8107,
+          "charged_nusd": 95700,
+          "attempt_id": 173,
+          "prompt_tokens": 542,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-3",
+      "rule": "REVISION",
+      "rule_ms": 4.1299,
+      "input_sha256": "f787c8ff38ae57d6bd2e2a5b7a5f303c2530c681fb9abbe0a664b24f873b2608",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1871.4154,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1964.46,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1968.5899,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "f787c8ff38ae57d6bd2e2a5b7a5f303c2530c681fb9abbe0a664b24f873b2608",
+          "cached": false,
+          "elapsed_ms": 1869.8535,
+          "charged_nusd": 111600,
+          "attempt_id": 170,
+          "prompt_tokens": 536,
+          "completion_tokens": 52,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "72c87cff41f1a064b324a99ac5336fbad7b017bd041baa6e0f315b13d2fe82cd",
+          "cached": false,
+          "elapsed_ms": 1962.6944,
+          "charged_nusd": 115950,
+          "attempt_id": 174,
+          "prompt_tokens": 565,
+          "completion_tokens": 52,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.0915,
+      "input_sha256": "4ecf16e4420d832df500064f7894250b6f57a850efe03753119d59118d65b89b",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1781.7827,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1937.7273,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1938.8188,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "4ecf16e4420d832df500064f7894250b6f57a850efe03753119d59118d65b89b",
+          "cached": false,
+          "elapsed_ms": 1780.2073,
+          "charged_nusd": 103200,
+          "attempt_id": 171,
+          "prompt_tokens": 516,
+          "completion_tokens": 43,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "06cb6f7236b21500bfcefeb483ec42591d82746944842d043feeca27b2ae03d1",
+          "cached": false,
+          "elapsed_ms": 1936.827,
+          "charged_nusd": 107400,
+          "attempt_id": 175,
+          "prompt_tokens": 544,
+          "completion_tokens": 43,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.8728,
+      "input_sha256": "fc5e6f1fc3cee131310c079c6829de7118526568438fbd8ce33b83033ea5a85a",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1833.2392,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2000.4945,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2001.3673,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "fc5e6f1fc3cee131310c079c6829de7118526568438fbd8ce33b83033ea5a85a",
+          "cached": false,
+          "elapsed_ms": 1832.1525,
+          "charged_nusd": 108300,
+          "attempt_id": 172,
+          "prompt_tokens": 530,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "befdf8d085fa57045c3b6cd9bdb06b4201f158ee796426948d2bf0e9cedbe5c7",
+          "cached": false,
+          "elapsed_ms": 1998.8648,
+          "charged_nusd": 112500,
+          "attempt_id": 176,
+          "prompt_tokens": 558,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-sable-rig-1",
+      "rule": "NEW",
+      "rule_ms": 3.6073,
+      "input_sha256": "d0b58e5848d67a87ad296add56c6c42fed769b9a453a60a722536cc20ecd7c1e",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1623.1255,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1904.1549,
+      "hybrid": "NEW",
+      "hybrid_ms": 1907.7622,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "d0b58e5848d67a87ad296add56c6c42fed769b9a453a60a722536cc20ecd7c1e",
+          "cached": false,
+          "elapsed_ms": 1621.9504,
+          "charged_nusd": 90300,
+          "attempt_id": 177,
+          "prompt_tokens": 482,
+          "completion_tokens": 30,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "82d0ff857a42bea53e89c1a43ac44b010bc1b5068c21c4c5564d3e0e5068d082",
+          "cached": false,
+          "elapsed_ms": 1903.0378,
+          "charged_nusd": 93900,
+          "attempt_id": 180,
+          "prompt_tokens": 506,
+          "completion_tokens": 30,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.2186,
+      "input_sha256": "5e534ea7b5a3492cef2391b9464bb222e668adf30e8e20e63c50393f9f0549f5",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1827.1387,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2019.7122,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2020.9308,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "5e534ea7b5a3492cef2391b9464bb222e668adf30e8e20e63c50393f9f0549f5",
+          "cached": false,
+          "elapsed_ms": 1826.2058,
+          "charged_nusd": 104100,
+          "attempt_id": 178,
+          "prompt_tokens": 526,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "825f0bae56599599b18aadfa3da973421e464a4c07c128f43312fa5337a5ce73",
+          "cached": false,
+          "elapsed_ms": 2018.2263,
+          "charged_nusd": 108600,
+          "attempt_id": 182,
+          "prompt_tokens": 556,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-3",
+      "rule": "REVISION",
+      "rule_ms": 5.0407,
+      "input_sha256": "ca0deecf3332b3eef2baae71ca23e2b91c783050b1f6a44cfe24757aebe5d298",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1991.4725,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 2180.1699,
+      "hybrid": "REVISION",
+      "hybrid_ms": 2185.2106,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ca0deecf3332b3eef2baae71ca23e2b91c783050b1f6a44cfe24757aebe5d298",
+          "cached": false,
+          "elapsed_ms": 1989.8477,
+          "charged_nusd": 107850,
+          "attempt_id": 179,
+          "prompt_tokens": 531,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "f0771d744869bc44b0caa69b31fbfa6a8babcdac9be959053f0f459d03c2fe7b",
+          "cached": false,
+          "elapsed_ms": 2178.4054,
+          "charged_nusd": 112200,
+          "attempt_id": 183,
+          "prompt_tokens": 560,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-4",
+      "rule": "CONFLICT",
+      "rule_ms": 7.1257,
+      "input_sha256": "3cd0f6ca8742878ac94d6bbac8d477374746b583d33117add158c2e788d084a7",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1919.0176,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 2047.8198,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 2054.9455,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "3cd0f6ca8742878ac94d6bbac8d477374746b583d33117add158c2e788d084a7",
+          "cached": false,
+          "elapsed_ms": 1912.727,
+          "charged_nusd": 103650,
+          "attempt_id": 181,
+          "prompt_tokens": 523,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "01494e38165042d8a86b564472d1873dcfaee94ec1726985ffaac528ab7b71a4",
+          "cached": false,
+          "elapsed_ms": 2046.7555,
+          "charged_nusd": 108300,
+          "attempt_id": 184,
+          "prompt_tokens": 554,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 3.5127,
+      "input_sha256": "8a680aa7aec80528fe7fe173369100a9beaa905c359194ebb28f691873a2f8d1",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 3.5127,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-1",
+      "rule": "UNCLEAR",
+      "rule_ms": 6.133,
+      "input_sha256": "76431c1fa66963b80d29ad9cbd470cea79ab28ec3c662a9de029fca7ab60a1cb",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 2047.7006,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2045.7792,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2051.9122,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "76431c1fa66963b80d29ad9cbd470cea79ab28ec3c662a9de029fca7ab60a1cb",
+          "cached": false,
+          "elapsed_ms": 2046.3121,
+          "charged_nusd": 91500,
+          "attempt_id": 185,
+          "prompt_tokens": 486,
+          "completion_tokens": 31,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "8dc5c8053e91b3c1e63f81b670e7f9374c2a9cd5edafae6fb095b0a0d335f4fb",
+          "cached": false,
+          "elapsed_ms": 2044.8069,
+          "charged_nusd": 96000,
+          "attempt_id": 189,
+          "prompt_tokens": 516,
+          "completion_tokens": 31,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-2",
+      "rule": "SAME",
+      "rule_ms": 2.7463,
+      "input_sha256": "95f3fc18e91ac3dc0cb9102482c2df70669c1c18132db1a6b431a37f54ae4210",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1760.5216,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1839.3649,
+      "hybrid": "SAME",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1842.1112,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "95f3fc18e91ac3dc0cb9102482c2df70669c1c18132db1a6b431a37f54ae4210",
+          "cached": false,
+          "elapsed_ms": 1759.5479,
+          "charged_nusd": 95400,
+          "attempt_id": 186,
+          "prompt_tokens": 540,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "971fa4e329829aa618d50c7060fed0c75b9ad4ff8d3a55448828ca2262714a56",
+          "cached": false,
+          "elapsed_ms": 1838.2537,
+          "charged_nusd": 99300,
+          "attempt_id": 190,
+          "prompt_tokens": 566,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-3",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.555,
+      "input_sha256": "f58fda0935178f8a96f2d7ba2543fc50af9dd053ab6245e1e359fadb68c85a3c",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2014.144,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2603.6163,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2606.1713,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "f58fda0935178f8a96f2d7ba2543fc50af9dd053ab6245e1e359fadb68c85a3c",
+          "cached": false,
+          "elapsed_ms": 2012.5857,
+          "charged_nusd": 120150,
+          "attempt_id": 187,
+          "prompt_tokens": 565,
+          "completion_tokens": 59,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "da35b38b299a55453e6a53e6e5a6aea0746e4d838fcd1b54ac78266a2f1693d7",
+          "cached": false,
+          "elapsed_ms": 2602.0192,
+          "charged_nusd": 124650,
+          "attempt_id": 191,
+          "prompt_tokens": 595,
+          "completion_tokens": 59,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-4",
+      "rule": "CONFLICT",
+      "rule_ms": 5.6108,
+      "input_sha256": "93084dfee6ff88c7110a2759eb5d9d1727cf9de7732126515575f3890eb95621",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2120.0194,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 2146.5417,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 2152.1525,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "93084dfee6ff88c7110a2759eb5d9d1727cf9de7732126515575f3890eb95621",
+          "cached": false,
+          "elapsed_ms": 2118.5624,
+          "charged_nusd": 108600,
+          "attempt_id": 188,
+          "prompt_tokens": 540,
+          "completion_tokens": 46,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "555ee59fb98de0c65a7e43653fcbc99eb956690d73dd4c5b2e531015ad3cc6b0",
+          "cached": false,
+          "elapsed_ms": 2145.1172,
+          "charged_nusd": 113250,
+          "attempt_id": 192,
+          "prompt_tokens": 571,
+          "completion_tokens": 46,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.1709,
+      "input_sha256": "7765819d9f1849853ade3da568fcec2060d8f269943492a90207b6b6093758cc",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2459.4707,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 1912.393,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 1913.5639,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "7765819d9f1849853ade3da568fcec2060d8f269943492a90207b6b6093758cc",
+          "cached": false,
+          "elapsed_ms": 2457.1345,
+          "charged_nusd": 106650,
+          "attempt_id": 193,
+          "prompt_tokens": 531,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "b7408eb7de921113b2a19381d25ae43bbdfb85c7d540c3a748ecd6616690bea7",
+          "cached": false,
+          "elapsed_ms": 1910.9055,
+          "charged_nusd": 111150,
+          "attempt_id": 196,
+          "prompt_tokens": 561,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    }
+  ],
+  "extraction": [
+    {
+      "id": "hold-kestrel-bench-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Bench inspection (Cycle 7)",
+          "occurrence": null,
+          "value": "2027-04-06",
+          "evidence": "Event: Bench inspection (Cycle 7)\nDescription: Bench inspection (Cycle 7) takes place on 6 April 2027.\nLocation: Workshop\nStarts: 2027-04-06\nEnds: 2027-04-07",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 157,
+        "analyzed_characters": 157,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 157
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3766.514,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "532b1ffaf9d6f132e0bd193c0eb337c95743c5b1518a4445a8bb9034a93a9bc6",
+          "cached": false,
+          "elapsed_ms": 3676.4538,
+          "charged_nusd": 506100,
+          "attempt_id": 194,
+          "prompt_tokens": 2478,
+          "completion_tokens": 224,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Bench inspection (Cycle 7)",
+          "occurrence": null,
+          "value": "6 April 2027",
+          "evidence": "From the meeting minutes | Kestrel\nBooked for 6 April 2027: Bench inspection (Cycle 7).",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Bench inspection (Cycle 7)",
+          "occurrence": null,
+          "value": "Bench inspection",
+          "evidence": "From the meeting minutes | Kestrel\nBooked for 6 April 2027: Bench inspection (Cycle 7).",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 87,
+        "analyzed_characters": 87,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 87
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3633.0075,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "74c645317e3ba2ed81e38cf9e127d8feb6d705b758dca01a3eccd19b8031b5e9",
+          "cached": false,
+          "elapsed_ms": 3583.4621,
+          "charged_nusd": 523950,
+          "attempt_id": 195,
+          "prompt_tokens": 2481,
+          "completion_tokens": 253,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "The Bench inspection (Cycle 7)",
+          "occurrence": null,
+          "value": "2027-04-09T00:00:00Z",
+          "evidence": "The Bench inspection (Cycle 7) formerly set for 6 April 2027 is now rescheduled to 9 April 2027.",
+          "type_match": true,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 127,
+        "analyzed_characters": 127,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 127
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3426.3512,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "92ec3eba40b89b075ba4aa756ae86db1ba254835ffa5734c6d9a40c5fcf226ab",
+          "cached": false,
+          "elapsed_ms": 3366.1566,
+          "charged_nusd": 501900,
+          "attempt_id": 197,
+          "prompt_tokens": 2478,
+          "completion_tokens": 217,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Bench inspection (Cycle 7)",
+          "occurrence": null,
+          "value": "2027-04-12",
+          "evidence": "Our rota lists the Bench inspection (Cycle 7) on 12 April 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 85,
+        "analyzed_characters": 85,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 85
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2679.6949,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "6f0fe9d629ab4067df16ebafe772119d0689594cc09476f279db720299c9ca35",
+          "cached": false,
+          "elapsed_ms": 2634.3096,
+          "charged_nusd": 470550,
+          "attempt_id": 198,
+          "prompt_tokens": 2465,
+          "completion_tokens": 168,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-kestrel-bench-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "inspection",
+          "occurrence": null,
+          "value": "2027-04-14",
+          "evidence": "An inspection has been booked for 14 April 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 48,
+        "analyzed_characters": 48,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 48
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2634.0326,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "22d9f6603371a2700ecea0faf367c9468dddbacf01c774d6babf5f3bd6f0ee87",
+          "cached": false,
+          "elapsed_ms": 2617.0572,
+          "charged_nusd": 450900,
+          "attempt_id": 199,
+          "prompt_tokens": 2454,
+          "completion_tokens": 138,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "2027-05-18",
+          "evidence": "From the meeting minutes | Linen\nNight shift briefing will be held on 18 May 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 82,
+        "analyzed_characters": 82,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 82
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2787.9848,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "0083f863f11e405812e5b687f424854df04837db6fff3e00529aab53036f978b",
+          "cached": false,
+          "elapsed_ms": 2762.3949,
+          "charged_nusd": 465450,
+          "attempt_id": 200,
+          "prompt_tokens": 2459,
+          "completion_tokens": 161,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "scheduled for 18 May 2027",
+          "evidence": "Event: Night shift briefing\nDescription: Night shift briefing remains scheduled for 18 May 2027.\nLocation: Workshop\nStarts: 2027-05-18\nEnds: 2027-05-19",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 151,
+        "analyzed_characters": 151,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 151
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3149.0262,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "43b30e02a8cd2a56a8ce6a9ed1fa02444ee898c45d3e3a507b219f867c938ac7",
+          "cached": false,
+          "elapsed_ms": 3118.0063,
+          "charged_nusd": 486300,
+          "attempt_id": 201,
+          "prompt_tokens": 2466,
+          "completion_tokens": 194,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "2027-05-20",
+          "evidence": "For the Night shift briefing, cancel the 18 May 2027 slot. The replacement date is 20 May 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 115,
+        "analyzed_characters": 115,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 115
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3757.1735,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "58cd94fce2068556498898f6178fd53255d6acb77a92b7ad92a6bd022e29ac31",
+          "cached": false,
+          "elapsed_ms": 3734.7924,
+          "charged_nusd": 508050,
+          "attempt_id": 202,
+          "prompt_tokens": 2487,
+          "completion_tokens": 225,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "booked for 24 May 2027",
+          "evidence": "Event: Night shift briefing\nDescription: The Night shift briefing is booked for 24 May 2027.\nLocation: Workshop\nStarts: 2027-05-24\nEnds: 2027-05-25",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "booked for 24 May 2027",
+          "evidence": "Event: Night shift briefing\nDescription: The Night shift briefing is booked for 24 May 2027.\nLocation: Workshop\nStarts: 2027-05-24\nEnds: 2027-05-25",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 147,
+        "analyzed_characters": 147,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 147
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 4324.5558,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "21a936726da782537d614609073fcb2034d41da34383442c5d45676b5d9f4528",
+          "cached": false,
+          "elapsed_ms": 4303.4148,
+          "charged_nusd": 549450,
+          "attempt_id": 203,
+          "prompt_tokens": 2467,
+          "completion_tokens": 299,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-linen-night-shift-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Night shift briefing",
+          "occurrence": null,
+          "value": "2027-05-25",
+          "evidence": "Would 25 May 2027 work for the Night shift briefing?",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 77,
+        "analyzed_characters": 77,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 77
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2694.1833,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "3d91bc48d49f3ff287b02328a2c083b226ae22bb70c84ac580fe82d16f5b6408",
+          "cached": false,
+          "elapsed_ms": 2668.0699,
+          "charged_nusd": 458700,
+          "attempt_id": 204,
+          "prompt_tokens": 2474,
+          "completion_tokens": 146,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-moss-ferry-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Ferry permit",
+          "occurrence": null,
+          "value": "2027-06-02",
+          "evidence": "File the Ferry permit by 2 June 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 65,
+        "analyzed_characters": 65,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2633.6809,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "7c4484d5eb80bef5913f777a25c6a930d323c0b55f557598353270993980eefa",
+          "cached": false,
+          "elapsed_ms": 2605.4023,
+          "charged_nusd": 454200,
+          "attempt_id": 205,
+          "prompt_tokens": 2456,
+          "completion_tokens": 143,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Ferry permit submission",
+          "occurrence": null,
+          "value": "2027-06-02",
+          "evidence": "Ferry permit submission still closes on 2 June 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 71,
+        "analyzed_characters": 71,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 71
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3212.6758,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "ad1bf68a9bc94895b2c960d35721a681f9647aa103c5c98a812f0b6e74f84890",
+          "cached": false,
+          "elapsed_ms": 3190.305,
+          "charged_nusd": 460050,
+          "attempt_id": 206,
+          "prompt_tokens": 2459,
+          "completion_tokens": 152,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Ferry permit",
+          "occurrence": null,
+          "value": "2027-06-04",
+          "evidence": "For the Ferry permit, 4 June 2027 replaces the previous submission deadline of 2 June 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 113,
+        "analyzed_characters": 113,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 113
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3527.9707,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "28dc0bb333bacc08395305d913ec65d2e61e030118294ba20a4380ccc2690c56",
+          "cached": false,
+          "elapsed_ms": 3507.1791,
+          "charged_nusd": 488400,
+          "attempt_id": 207,
+          "prompt_tokens": 2484,
+          "completion_tokens": 193,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Ferry permit",
+          "occurrence": null,
+          "value": "2027-06-08",
+          "evidence": "Closing date for the Ferry permit: 8 June 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 71,
+        "analyzed_characters": 71,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 71
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3055.9237,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "9f017fb2cb23336f508d43f014c77bebc155c57843ed62e30c9ba4c6f5acd06d",
+          "cached": false,
+          "elapsed_ms": 3038.9201,
+          "charged_nusd": 461550,
+          "attempt_id": 208,
+          "prompt_tokens": 2457,
+          "completion_tokens": 155,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-moss-ferry-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "permit application",
+          "occurrence": null,
+          "value": "2027-06-09",
+          "evidence": "The permit application closes on 9 June 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 45,
+        "analyzed_characters": 45,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 45
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2875.248,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "0284662f2e6c5660114347401f528d5d000b0ea2efd4862e19493db56ec3fa07",
+          "cached": false,
+          "elapsed_ms": 2849.208,
+          "charged_nusd": 457650,
+          "attempt_id": 209,
+          "prompt_tokens": 2467,
+          "completion_tokens": 146,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Audio mix",
+          "occurrence": null,
+          "value": "2027-07-12",
+          "evidence": "The Audio mix is due 12 July 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 53,
+        "analyzed_characters": 53,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 53
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2508.7047,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "d40ba43c7615264b0dbeaebfaa230eeb940cd4d452a328842b0e46119bc56ac3",
+          "cached": false,
+          "elapsed_ms": 2484.576,
+          "charged_nusd": 459000,
+          "attempt_id": 210,
+          "prompt_tokens": 2472,
+          "completion_tokens": 147,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Audio mix",
+          "occurrence": null,
+          "value": "2027-07-12",
+          "evidence": "We are keeping the Audio mix deadline at 12 July 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 76,
+        "analyzed_characters": 76,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2456.9889,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e574fa1fe67ef208c058846a3c531d72f8b6ff1b28e79d91870bd6ed4a9b4600",
+          "cached": false,
+          "elapsed_ms": 2439.9275,
+          "charged_nusd": 453900,
+          "attempt_id": 211,
+          "prompt_tokens": 2458,
+          "completion_tokens": 142,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Audio mix deadline",
+          "occurrence": null,
+          "value": "2027-07-08",
+          "evidence": "The Audio mix deadline was brought forward from 12 July 2027 to 8 July 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 100,
+        "analyzed_characters": 100,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 100
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3083.534,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "95f593bfaf3df6d44d72921f53f67e8e8c5c24d6f13e3a519565e4de89fe91c1",
+          "cached": false,
+          "elapsed_ms": 3055.426,
+          "charged_nusd": 479250,
+          "attempt_id": 212,
+          "prompt_tokens": 2467,
+          "completion_tokens": 182,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Audio mix",
+          "occurrence": null,
+          "value": "2027-07-16",
+          "evidence": "From the meeting minutes | Navy\nThe final delivery date for the Audio mix is 16 July 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 90,
+        "analyzed_characters": 90,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 90
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3048.5628,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "ad59bb790bda4525dcb163579a4e35fcd926db88cdcc12dfd34f5387cbfcbad2",
+          "cached": false,
+          "elapsed_ms": 3027.0906,
+          "charged_nusd": 469050,
+          "attempt_id": 213,
+          "prompt_tokens": 2463,
+          "completion_tokens": 166,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-navy-audio-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Audio mix",
+          "occurrence": null,
+          "value": "2027-07-20",
+          "evidence": "If the studio closes, the Audio mix might be due on 20 July 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 93,
+        "analyzed_characters": 93,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 93
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2944.6342,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "d9abf00218789e147ccff0a3e0f57ec6206e5b22200cb41fb24ddc6e116a2ef4",
+          "cached": false,
+          "elapsed_ms": 2924.0086,
+          "charged_nusd": 466050,
+          "attempt_id": 214,
+          "prompt_tokens": 2463,
+          "completion_tokens": 161,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-opal-stair-survey-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Stair survey",
+          "occurrence": null,
+          "value": "BLOCKED",
+          "evidence": "Stair survey status: blocked.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 51,
+        "analyzed_characters": 51,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 51
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2317.5719,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "847aa4f98fb26f01622a58457a34791e5feea144c55b501a0dc3b3b173b32566",
+          "cached": false,
+          "elapsed_ms": 2287.54,
+          "charged_nusd": 424950,
+          "attempt_id": 215,
+          "prompt_tokens": 2453,
+          "completion_tokens": 95,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Stair survey",
+          "occurrence": null,
+          "value": "BLOCKED",
+          "evidence": "Stair survey remains blocked.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 53,
+        "analyzed_characters": 53,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 53
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2333.8703,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "c37a192a675d54e8be02a1630a9bce0d3811d98e8f92e156959425215689617e",
+          "cached": false,
+          "elapsed_ms": 2301.3494,
+          "charged_nusd": 420900,
+          "attempt_id": 216,
+          "prompt_tokens": 2450,
+          "completion_tokens": 89,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Opal",
+          "occurrence": null,
+          "value": "IN_PROGRESS",
+          "evidence": "Stair survey is no longer blocked. Its status has changed to in progress.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 105,
+        "analyzed_characters": 105,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 105
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3000.2098,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "41cbc7e536474cf9c9d4af29154402a09a66d0ddda03fa3743dd51fc218c53cc",
+          "cached": false,
+          "elapsed_ms": 2971.7026,
+          "charged_nusd": 452250,
+          "attempt_id": 217,
+          "prompt_tokens": 2479,
+          "completion_tokens": 134,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-4",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 60,
+        "analyzed_characters": 60,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 60
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1930.7988,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e04dc25efb99f451e50ec67a85608d42e25e5a5bce9061af326a817bcccc7799",
+          "cached": false,
+          "elapsed_ms": 1894.1411,
+          "charged_nusd": 399150,
+          "attempt_id": 218,
+          "prompt_tokens": 2469,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-opal-stair-survey-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 27,
+        "analyzed_characters": 27,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 27
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1783.7638,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "f2b6a44b3d2fa82481783014da185c7d7b8055dc13e438ab5999933b898fe219",
+          "cached": false,
+          "elapsed_ms": 1750.4881,
+          "charged_nusd": 387000,
+          "attempt_id": 219,
+          "prompt_tokens": 2444,
+          "completion_tokens": 34,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-1",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 58,
+        "analyzed_characters": 58,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 58
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1840.6103,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "a6fc60daf99f349d5c95a75c81b467d1cf08c403221dc05694b9b518ec242c13",
+          "cached": false,
+          "elapsed_ms": 1810.5542,
+          "charged_nusd": 399600,
+          "attempt_id": 220,
+          "prompt_tokens": 2468,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-2",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 68,
+        "analyzed_characters": 68,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 68
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1894.0205,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "86516a8dc06463f68332d8781a27cf083fa8b01eade76fe58ac3196833f02451",
+          "cached": false,
+          "elapsed_ms": 1874.4972,
+          "charged_nusd": 397950,
+          "attempt_id": 221,
+          "prompt_tokens": 2453,
+          "completion_tokens": 50,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Booklet layout",
+          "occurrence": null,
+          "value": "BLOCKED",
+          "evidence": "We changed the Booklet layout status from in progress to blocked.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 93,
+        "analyzed_characters": 93,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 93
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2506.8219,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "0411eb1cccdd84adf8558bdc16887d5aec244d851e8a58221499172e2aa513db",
+          "cached": false,
+          "elapsed_ms": 2484.8046,
+          "charged_nusd": 440250,
+          "attempt_id": 222,
+          "prompt_tokens": 2459,
+          "completion_tokens": 119,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Pine",
+          "occurrence": null,
+          "value": "NOT_STARTED",
+          "evidence": "Booklet layout has not started.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 50,
+        "analyzed_characters": 50,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 50
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2627.0192,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "000795db50a4484b015b918feaaab3d190e6bac35a965cd28c80e326d9994aca",
+          "cached": false,
+          "elapsed_ms": 2597.0117,
+          "charged_nusd": 435900,
+          "attempt_id": 223,
+          "prompt_tokens": 2450,
+          "completion_tokens": 114,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-pine-booklet-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Pine",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "Booklet layout changed from not started to completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 77,
+        "analyzed_characters": 77,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 77
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2453.615,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "d1ae1386e3ebd7975c6988b334511a93adf12afc0fe891af3e51b192613904f1",
+          "cached": false,
+          "elapsed_ms": 2428.5473,
+          "charged_nusd": 438450,
+          "attempt_id": 224,
+          "prompt_tokens": 2455,
+          "completion_tokens": 117,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-quill-proofing-1",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 66,
+        "analyzed_characters": 66,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 66
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1802.8871,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "9f5fa248c79a3375f0d3cbba76461bf506a215d922463797adac88bc23f1a446",
+          "cached": false,
+          "elapsed_ms": 1781.7679,
+          "charged_nusd": 406050,
+          "attempt_id": 225,
+          "prompt_tokens": 2455,
+          "completion_tokens": 63,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-2",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 112,
+        "analyzed_characters": 112,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 112
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2142.4236,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "14fda3c5760e999c40d89c821604b8a6e59145c77f6bc40e6d0ebdee3c23a3c0",
+          "cached": false,
+          "elapsed_ms": 2101.0541,
+          "charged_nusd": 412950,
+          "attempt_id": 226,
+          "prompt_tokens": 2477,
+          "completion_tokens": 69,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-3",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 87,
+        "analyzed_characters": 87,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 87
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2001.1555,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "41a77dc03b2e6f3fe533cc1916c5bef0b8c431144d27ec21faeb1e6b402a5255",
+          "cached": false,
+          "elapsed_ms": 1978.1229,
+          "charged_nusd": 404550,
+          "attempt_id": 227,
+          "prompt_tokens": 2457,
+          "completion_tokens": 60,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-4",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 63,
+        "analyzed_characters": 63,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 63
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1741.0944,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "68b06b0e2d1c3c475fb89120fd1ad55cba7e1031c0db44bb7c5d2cc2eb5382ba",
+          "cached": false,
+          "elapsed_ms": 1715.297,
+          "charged_nusd": 394650,
+          "attempt_id": 228,
+          "prompt_tokens": 2455,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-quill-proofing-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 29,
+        "analyzed_characters": 29,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 29
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1833.2097,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e6cf708afdcb1b89c6c656531cd3b764f89b875571138bb641db7b82f86c2459",
+          "cached": false,
+          "elapsed_ms": 1804.7655,
+          "charged_nusd": 391200,
+          "attempt_id": 229,
+          "prompt_tokens": 2444,
+          "completion_tokens": 41,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-1",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 61,
+        "analyzed_characters": 61,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 61
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2185.0465,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "1a58ee6175ea5f6facfd9837836e8187f2c7d9c2cb5cdccdc24dd6e1db403678",
+          "cached": false,
+          "elapsed_ms": 2152.9465,
+          "charged_nusd": 394050,
+          "attempt_id": 231,
+          "prompt_tokens": 2451,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Locker finish",
+          "occurrence": null,
+          "value": "brass",
+          "evidence": "Working log | Reed\nDecision for Locker finish: brass.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 53,
+        "analyzed_characters": 53,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 53
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2747.7,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "513b03c571620311f0395145c21eed6268028564e960e2cdd70b9e49c02adad8",
+          "cached": false,
+          "elapsed_ms": 2724.3738,
+          "charged_nusd": 432600,
+          "attempt_id": 230,
+          "prompt_tokens": 2452,
+          "completion_tokens": 108,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-3",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 108,
+        "analyzed_characters": 108,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 108
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2385.0585,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "c544298e526311cc86f271d663dda3205ad7957eca5cbd2ab44f5b7edbf2b79e",
+          "cached": false,
+          "elapsed_ms": 2353.2082,
+          "charged_nusd": 415950,
+          "attempt_id": 232,
+          "prompt_tokens": 2477,
+          "completion_tokens": 74,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Locker finish",
+          "occurrence": null,
+          "value": "chrome",
+          "evidence": "Project register | Reed\nThe committee selected chrome for Locker finish.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 72,
+        "analyzed_characters": 72,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 72
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2558.7162,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "b9f66d780d02aab81ce146a04c32b3d983d5685b5f172e5a7e602eb949d6f2c3",
+          "cached": false,
+          "elapsed_ms": 2536.4121,
+          "charged_nusd": 433200,
+          "attempt_id": 233,
+          "prompt_tokens": 2468,
+          "completion_tokens": 105,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-reed-locker-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 104,
+        "analyzed_characters": 104,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 104
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2050.4393,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e941e045465c6a19f0294ee1465f74377b70f54ed5729cfd4c224ecf5d70afe2",
+          "cached": false,
+          "elapsed_ms": 2032.0135,
+          "charged_nusd": 413400,
+          "attempt_id": 234,
+          "prompt_tokens": 2460,
+          "completion_tokens": 74,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "hold-sable-rig-1",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 58,
+        "analyzed_characters": 58,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 58
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1908.1192,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "a35a597817523445a99245e055173f82f0cad9fdb22846a991b7a1f33f6568e5",
+          "cached": false,
+          "elapsed_ms": 1882.5228,
+          "charged_nusd": 403050,
+          "attempt_id": 235,
+          "prompt_tokens": 2455,
+          "completion_tokens": 58,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Rig inspection",
+          "occurrence": null,
+          "value": [
+            "Cleo Yu"
+          ],
+          "evidence": "Cleo Yu remains responsible for Rig inspection.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 70,
+        "analyzed_characters": 70,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 70
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2407.9755,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "bf596b2fe462a55fa17e75286322642ada31cd732a009864972a3c20ffd59864",
+          "cached": false,
+          "elapsed_ms": 2378.3781,
+          "charged_nusd": 438300,
+          "attempt_id": 236,
+          "prompt_tokens": 2470,
+          "completion_tokens": 113,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-3",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 76,
+        "analyzed_characters": 76,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1940.7694,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "5b65dc3638f2a47908aba37fe4be569298992a4ec401d7a151ab82d27dad2b80",
+          "cached": false,
+          "elapsed_ms": 1913.9017,
+          "charged_nusd": 406950,
+          "attempt_id": 237,
+          "prompt_tokens": 2473,
+          "completion_tokens": 60,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Rig inspection",
+          "occurrence": null,
+          "value": [
+            "Pia Tan"
+          ],
+          "evidence": "From the meeting minutes | Sable\nPia Tan owns Rig inspection.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 61,
+        "analyzed_characters": 61,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 61
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2667.5273,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "590248b05d167290f12f935577f6d7b14374f1d5f4edf0fe91ffca533266d429",
+          "cached": false,
+          "elapsed_ms": 2643.4279,
+          "charged_nusd": 436350,
+          "attempt_id": 238,
+          "prompt_tokens": 2453,
+          "completion_tokens": 114,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-sable-rig-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 42,
+        "analyzed_characters": 42,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 42
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2159.6436,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "38811349910cde0f3b7d67421138297c0be6943662225033da6583952cf41a41",
+          "cached": false,
+          "elapsed_ms": 2141.3315,
+          "charged_nusd": 396750,
+          "attempt_id": 239,
+          "prompt_tokens": 2449,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Catalogue proof owners",
+          "occurrence": null,
+          "value": [
+            "Leo Yen",
+            "Ena Shah"
+          ],
+          "evidence": "Catalogue proof owners are Leo Yen and Ena Shah.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 70,
+        "analyzed_characters": 70,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 70
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2501.0153,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "2f7312a77e1254c86efae7ad655cb04e9839f06c2fc93504ef218783cff594f1",
+          "cached": false,
+          "elapsed_ms": 2478.7752,
+          "charged_nusd": 437700,
+          "attempt_id": 240,
+          "prompt_tokens": 2454,
+          "completion_tokens": 116,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Catalogue proof",
+          "occurrence": null,
+          "value": [
+            "Ena Shah",
+            "Leo Yen"
+          ],
+          "evidence": "Project register | Teal\nEna Shah and Leo Yen are responsible for Catalogue proof.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 81,
+        "analyzed_characters": 81,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 81
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3351.9743,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "30409c2c42428ed64eb9aabfa8afec96069cad571fd6b673bbf2a521500af91c",
+          "cached": false,
+          "elapsed_ms": 3322.7543,
+          "charged_nusd": 454950,
+          "attempt_id": 241,
+          "prompt_tokens": 2473,
+          "completion_tokens": 140,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Catalogue proof",
+          "occurrence": null,
+          "value": [
+            "Sol Tan",
+            "Ena Shah"
+          ],
+          "evidence": "For Catalogue proof, the old owners were Leo Yen and Ena Shah. The new owners are Sol Tan and Ena Shah.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 135,
+        "analyzed_characters": 135,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 135
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2733.2772,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "b6872a3b24571f34da0056c91ce37c1e61b4f3f670078918440148255fc0e012",
+          "cached": false,
+          "elapsed_ms": 2709.9175,
+          "charged_nusd": 466500,
+          "attempt_id": 242,
+          "prompt_tokens": 2470,
+          "completion_tokens": 160,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Catalogue proof",
+          "occurrence": null,
+          "value": [
+            "Tim Yap",
+            "Rae Min"
+          ],
+          "evidence": "Catalogue proof is assigned to Tim Yap and Rae Min.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 79,
+        "analyzed_characters": 79,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 79
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2345.3864,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "25f1cc8bfecb7b8eb9abdc293f37d4ee8a3ede57d393f726350220c7725fe071",
+          "cached": false,
+          "elapsed_ms": 2323.6523,
+          "charged_nusd": 443100,
+          "attempt_id": 243,
+          "prompt_tokens": 2458,
+          "completion_tokens": 124,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-teal-catalogue-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 69,
+        "analyzed_characters": 69,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 69
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1925.9537,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "89c5ceff6a9fa8ee01ca5e9a9866240547db47dbf9985e7040cf4989d199d3ad",
+          "cached": false,
+          "elapsed_ms": 1902.5798,
+          "charged_nusd": 407850,
+          "attempt_id": 244,
+          "prompt_tokens": 2471,
+          "completion_tokens": 62,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "hold-amber-observation",
+      "kind": "no_fact",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 67,
+        "analyzed_characters": 67,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 67
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1773.3353,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "7f9a6da0fde4b1150e49551ec350f661e7357ca64fc3fdb09119c17563aa2fe9",
+          "cached": false,
+          "elapsed_ms": 1751.2797,
+          "charged_nusd": 401550,
+          "attempt_id": 245,
+          "prompt_tokens": 2453,
+          "completion_tokens": 56,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": null
+    },
+    {
+      "id": "hold-zephyr-booking",
+      "kind": "invalid",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Crane booking",
+          "occurrence": null,
+          "value": "31 September 2027",
+          "evidence": "The Crane booking is scheduled for 31 September 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 53,
+        "analyzed_characters": 53,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 53
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2879.977,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "72a3f766cee46e10d757a1f137973538a0921a9bc4d9be87bd2d6aec8a88d276",
+          "cached": false,
+          "elapsed_ms": 2849.8118,
+          "charged_nusd": 442950,
+          "attempt_id": 246,
+          "prompt_tokens": 2469,
+          "completion_tokens": 121,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "hold-willow-finish",
+      "kind": "invalid",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Finish review",
+          "occurrence": null,
+          "value": "2027-03-04",
+          "evidence": "The Finish review is due on 03/04/2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 76,
+        "analyzed_characters": 76,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2690.2769,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "2cc1749d2b6c2f18d77bdc24a0d8d97962fb50a714e7e1e4ffd517f839aa8cac",
+          "cached": false,
+          "elapsed_ms": 2672.0038,
+          "charged_nusd": 456000,
+          "attempt_id": 247,
+          "prompt_tokens": 2460,
+          "completion_tokens": 145,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "hold-mist-radio",
+      "kind": "failure",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "failure_fixture_excluded",
+      "elapsed_ms": null,
+      "calls": [],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "hold-vale-lunch",
+      "kind": "no_fact",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Lunch with a friend",
+          "occurrence": null,
+          "value": null,
+          "evidence": "Event: Lunch with a friend\nDescription: Booked a table for lunch. The invitation contains no project details.\nLocation: Cafe\nStarts: 2027-01-08\nEnds: 2027-01-09",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Lunch with a friend",
+          "occurrence": null,
+          "value": null,
+          "evidence": "Event: Lunch with a friend\nDescription: Booked a table for lunch. The invitation contains no project details.\nLocation: Cafe\nStarts: 2027-01-08\nEnds: 2027-01-09",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 160,
+        "analyzed_characters": 160,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 160
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3996.1976,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "259c9eabf8766a8737637720dfc25c80adbfd6704e792262b6fefd8e50ac58b8",
+          "cached": false,
+          "elapsed_ms": 3974.2713,
+          "charged_nusd": 528600,
+          "attempt_id": 248,
+          "prompt_tokens": 2468,
+          "completion_tokens": 264,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": null
+    }
+  ],
+  "contracts": {
+    "FactComparisonAdvice": {
+      "prompt_sha256": "ca262ffa992182ed3b0f362d766923ba486176a7700deb423cd81e979c98427b",
+      "schema_sha256": "4b1e8483f142df40ba33b1074e6e6b23ce8711b7a4449f24c59d4d8c16c896e9"
+    },
+    "FactBundleOutput": {
+      "prompt_sha256": "dd329181414503b525a094c62755605cf12c5cc82e0e2660f8bf81ab5d80bc51",
+      "schema_sha256": "7e5157e21e008c825611d0c82703c3c85c5d8e8b63579de495753956fb762b8a"
+    }
+  },
+  "stops": [],
+  "rule": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 5,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 5,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 6,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 4,
+        "ABSTAIN": 0
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 7,
+        "CONFLICT": 0,
+        "UNCLEAR": 3,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 5,
+        "UNCLEAR": 5,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 10,
+        "ABSTAIN": 0
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.823529
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 27,
+        "tp": 10,
+        "fp": 17,
+        "fn": 0,
+        "precision": 0.37037,
+        "recall": 1.0,
+        "f1": 0.540541
+      }
+    },
+    "macro_f1": 0.689481,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 0,
+    "predicted_unclear": 27,
+    "gold_unclear": 10,
+    "prediction_coverage": 1.0,
+    "decisive_coverage": 0.46,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 8
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 3
+    },
+    "timing_ms": {
+      "sample_count": 50,
+      "p50": 2.7463,
+      "p95": 19.6838,
+      "p95_target": 100,
+      "p95_pass": true
+    },
+    "correct": 33
+  },
+  "hybrid": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 5,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 5,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 6,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 4,
+        "ABSTAIN": 0
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 7,
+        "CONFLICT": 0,
+        "UNCLEAR": 3,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 6,
+        "UNCLEAR": 4,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 1,
+        "UNCLEAR": 9,
+        "ABSTAIN": 0
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.823529
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.857143,
+        "recall": 0.6,
+        "f1": 0.705882
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 25,
+        "tp": 9,
+        "fp": 16,
+        "fn": 1,
+        "precision": 0.36,
+        "recall": 0.9,
+        "f1": 0.514286
+      }
+    },
+    "macro_f1": 0.692073,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 0,
+    "predicted_unclear": 25,
+    "gold_unclear": 10,
+    "prediction_coverage": 1.0,
+    "decisive_coverage": 0.5,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 1,
+      "missed_changes": 7
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 3
+    },
+    "timing_ms": {
+      "sample_count": 50,
+      "p50": 1938.8188,
+      "p95": 2375.1068
+    },
+    "correct": 33
+  },
+  "llm": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 10,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 0,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 5,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 0,
+        "ABSTAIN": 5
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 5,
+        "CONFLICT": 5,
+        "UNCLEAR": 0,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 10,
+        "UNCLEAR": 0,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 5,
+        "UNCLEAR": 0,
+        "ABSTAIN": 5
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.666667
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 20,
+        "tp": 10,
+        "fp": 10,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.666667
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0.0
+      }
+    },
+    "macro_f1": 0.6,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 10,
+    "predicted_unclear": 0,
+    "gold_unclear": 10,
+    "prediction_coverage": 0.8,
+    "decisive_coverage": 0.8,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 5,
+      "missed_changes": 0
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 5
+    },
+    "timing_ms": {
+      "sample_count": 45,
+      "p50": 1925.8214,
+      "p95": 3444.6623
+    },
+    "correct": 30
+  },
+  "comparison_cases": 50,
+  "extraction_cases": 55,
+  "fallbacks": {
+    "invalid_or_unavailable": 20,
+    "unresolved_identity": 5
+  },
+  "extraction_status": {
+    "SUCCEEDED": 39,
+    "INVALID_AI_OUTPUT": 15,
+    "failure_fixture_excluded": 1
+  },
+  "extraction_counts": {
+    "gold_claims": 50,
+    "emitted_claims": 40,
+    "verbatim_claims": 40,
+    "supported_claims": 20,
+    "gold_rows_with_type_match": 27,
+    "gold_rows_with_value_match": 26,
+    "gold_rows_with_identity_match": 20,
+    "gold_rows_with_supported": 20
+  },
+  "published_proposals": 0,
+  "supported_proposals": 0,
+  "gold_rows_with_supported_proposal": 0,
+  "controls": [],
+  "ledger_totals_at_checkpoint": {
+    "attempts": 248,
+    "settled_nusd": 48973800,
+    "reserved_nusd": 60300000,
+    "prompt_tokens": 259368,
+    "completion_tokens": 16781,
+    "cached_prompt_tokens": 145152,
+    "completed_calls": 244,
+    "rejected_calls": 0,
+    "uncertain_calls": 3,
+    "cap_nusd": 1000000000
+  },
+  "extraction_timing_ms": {
+    "sample_count": 54,
+    "p50": 2558.7162,
+    "p95": 3766.514
+  },
+  "recorded_calls": {
+    "successful_http_observations": 144,
+    "replayed": 0,
+    "missing_usage": 0,
+    "prompt_tokens": 182244,
+    "completion_tokens": 10684,
+    "associated_nusd": 33747000,
+    "returned_models": {
+      "gpt-4o-mini-2024-07-18": 144
+    }
+  },
+  "wall_ms": 93448.1392
+}

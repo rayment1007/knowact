@@ -458,6 +458,8 @@ backend/app/
 
 ## 数据库架构
 
+以下两张 ER 图记录早期设计。当前实现见 [KnowAct 系统图](docs/plans/KNOWACT_SYSTEM_DIAGRAMS.html)，其中包括事实版本、证据、身份核对与审核记录。可在浏览器中展开[表与外键索引](docs/plans/KNOWACT_SYSTEM_DIAGRAMS.html#catalog)查看完整的 ORM 映射。
+
 ### 核心数据模型 (Core Engine)
 
 ```mermaid

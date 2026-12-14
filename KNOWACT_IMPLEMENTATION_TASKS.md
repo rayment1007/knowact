@@ -1,19 +1,89 @@
 # KnowAct report implementation tasks
 
-更新日期：2026-11-04（Asia/Kuala_Lumpur；初次审计 2026-11-01）
-代码基线：`ad6ca1b` — feat(memory): complete phase 1 and phase 2 foundations（初次审计基线 `2bd0478`）
-当前状态：**Phase 4 的 M1 会议日期冲突审核链路已实现并通过本地回归：明确身份 → 五类规则比较 → 独立人工审核 → Current / History。完整 Phase 4 仍有语义匹配、其他事实类型和复杂时间规则待扩展；Copilot 整合待 Phase 5，完整 D3 待 Phase 6。新入口仍为默认关闭的开发功能，浏览器端到端、生产迁移和部署尚未验证/执行。**
+更新日期：2026-11-24（Asia/Kuala_Lumpur；初次审计 2026-11-01）
+代码基线：`5f516a1`（Phase 3 extraction / Phase 4 conflict review；初次审计基线 `2bd0478`）
+**当前状态**　Phase 3–5 已完成本地开发验收。Phase 6 的 10 项已完成本地验收。FYP 演示版保留文件上传与处理，托管原件的长期保存列入后续工作。见[Phase 6 验收记录](docs/plans/PHASE6_WORKFLOW_ACCEPTANCE.md)。
 
 本文件是后续开发的主任务清单。目标是逐步实现用户本次提供的 `KnowAct_FYP_Report_Formatted_v4.docx` 中的产品行为，优先完成 Conflict-Aware Project Memory，并保留现有 Sources → Knowledge / Actions 工作流程。完整需求及代码差距见 [Report v4 gap audit](docs/plans/REPORT_V4_GAP_AUDIT.md)。
 
+**2026-11-20 Phase 3 验收**
+
+- Add to Knowledge 支持五类事实。会议和截止日期可以保留日期或带明确时区的时刻。时刻规范化为 UTC，证据保留原来的时钟和偏移。缺失年份、时区、范围、场次或完整证据时留待澄清。
+- Calendar 使用真实的 Starts 字段。原文出现的 Ends、正文中的仿字段或邻近日期无法替代该字段。邮件、Calendar、PDF、DOCX、TXT 和手动资料均有选定来源验收。新处理的 PDF 保存物理页码和片段定位，既有片段可继续按 chunk 定位。
+- 相同瞬间的不同 UTC 偏移可补充证据。明确的较新 from/to 改期在人工批准后建立新版本，旧值和证据保留。同一时刻的不同场次分别匹配。摘要批准和 Gmail 同步各自保持独立。
+- 提取器 `project-fact-v11`，比较规则 `project-fact-comparison-v10`。相关后端回归 555 项通过，34 项专用数据库测试跳过。补回明确年份的提取提示后，含原失败用例的 58 项提供器与验收复验全部通过。前端 136 项及 TypeScript 检查通过。隔离 PostgreSQL 验证时间精度、审核、改期及搜索，测试数据已回滚。本轮使用离线提供器和合成资料。
+- P3-01 至 P3-10 在上述范围验收。复杂自然语言的广泛提取质量、别名与语义匹配以及更丰富的时间有效期属于后续比较和评估工作。
+
+**2026-11-20 P3-06 负责人首批**
+
+- 支持从选定的邮件、文档片段或手动资料提取明确具名工作的单人或多人共同负责。例如 `Alice Tan and Ben Lim are responsible for release testing.`。候选保留完整原文。只列部分人员、指错工作、备选名单、历史或已撤销的指派留待澄清。
+- 负责人使用 `RESPONSIBLE_PERSON` 和 `value_json.people`。同一批人员的顺序不影响比较。审核后，同一集合可补充证据。可靠的较新来源若给出不同名单，替换需要人工批准和理由，旧名单和证据保留在历史。
+- 提取器 `project-fact-v10` 与比较规则 `project-fact-comparison-v9` 在提取、编辑后的比较和批准时核对该工作及完整名单。候选、审核、当前、历史和搜索显示姓名。既有事实表已允许该类型。
+- 后端离线回归 905 项通过（37 项需配置专用数据库的测试跳过），前端回归 133 项通过，TypeScript 检查通过。隔离 PostgreSQL 验证共同负责人、工作范围、名单重排、冲突审批、历史和搜索，测试数据已回滚。验收使用离线提供器与合成资料。
+- 首批覆盖明确的英语指派及同一工作的共同负责人。P3-06 保持开放。下一批优先补 Meeting Date/Time 的时刻精度。
+
+**2026-11-19 P3-06 决策首批**
+
+- 从选定来源提取明确议题和已选定的方案。例如 `Decision for database storage: Use PostgreSQL.`。提取、比较和批准重查同一条原文中的议题和完整选择，保留大小写及有意义的符号。建议、条件、未定选项、引用、历史标题下的旧决策和已撤销的决定保留待澄清。
+- 决策使用独立的 `DECISION` 类型和 `value_json.choice`。同名状态和决策分别匹配。相同选择经审核补充证据。议题相同而选择不同的新来源进入人工冲突审核，替换需说明理由。编辑仍需重新比较，旧批准维持在历史中。
+- 提取器 `project-fact-v9` 和比较规则 `project-fact-comparison-v8` 接入 Project Facts。候选、比较、编辑、当前值、历史和搜索显示选择文本。数据库类型已存在，审核页面沿用当前导航。
+- 初始 16 项 HTTP 回归在旧版复现失败。最终通过 361 项相关后端回归、29 项前端组件测试和 TypeScript 类型检查。隔离 PostgreSQL 验证离线提取、错误议题拦截、人工批准、当前选择和搜索，测试数据随后回滚。日志和验证脚本位于 `C:/Users/rayme/Documents/Rayment/knowact-decision-work/`。
+- 首批覆盖明确的英语议题和单一最终选择。负责人、更丰富的时间精度、语义匹配和复杂决策表述仍待扩展。
+
+**2026-11-19 P3-06 项目状态首批**
+
+- 从选定来源提取具名范围及明确状态。首批支持未开始、进行中、受阻、已完成。例如 `API integration is complete` 的范围为 API integration。审核选成整个项目时，原文证据无法支持该选择。明确条件、疑问、引用、泛指及同一来源中的矛盾状态保留待澄清。
+- 使用独立的 `PROJECT_STATUS` 类型和 `value_json.status`，通过规范化范围选择身份。审核显示当前状态、候选状态、原文和历史。相同状态经批准补充证据。状态变化进入人工比较。具备明确的新来源时，不同状态作为冲突处理，批准替换需要理由。编辑仍需重新比较。
+- 提取器 `project-fact-v8` 和比较规则 `project-fact-comparison-v7` 接入完整流程。现有表已经允许 PROJECT_STATUS。Search 和事实读取显示状态，Copilot 的日期专用回答只选日期值。前端沿用原有 Project Facts 页面。
+- 原版初始 10 项回归复现失败。最终通过 319 项相关后端测试、27 项前端组件测试和 TypeScript 类型检查。隔离 PostgreSQL 验证了离线提取、范围拦截、人工批准、当前状态和搜索，测试记录已回滚。日志与脚本位于 `C:/Users/rayme/Documents/Rayment/knowact-status-work/`。
+- 本批覆盖明确的英语状态表述和单一具名范围。更复杂的状态转换、会议时间精度、Decision 和 Responsible Person 仍待扩展。
+
+**2026-11-19 P3-06 截止日期首批**
+
+- 从用户选定的原文提取任务及明确写出年份的截止日期。例如 `API handoff is due on 18 September 2026`。原文证据、待澄清状态和人工审核沿用 Project facts。截止日期与会议日期的身份各自独立，同名记录也按类型匹配。截止日期身份使用交付物名称。
+- 提取和批准重查所选任务与日期的原文关系。缺年份、带时刻、带条件、错配任务或 Calendar 的 Ends 不会成为可批准的 Deadline。明确的旧日期到新日期修订沿用现有时序与审核要求。测试确认 17 日成为 Superseded，18 日成为 Current，同名会议日期保持 19 日。
+- 后端的日期事实契约、提取、原文校验、审核、搜索与读取接口已接入。新增 `fact_deadline.py`，提取器为 `project-fact-date-v7`，比较规则为 `project-fact-date-comparison-v6`。前端复用原有审核页并显示 Deadline 标签。既有数据库已有 DEADLINE 类型。
+- 最终版本通过 285 项相关后端回归、25 项前端组件测试及类型检查。共同流程接入后的完整离线后端套件通过 789 项，37 项需另配 PostgreSQL 而跳过。随后补上的「项目提案到期」用例包含在最终相关回归中。合成 Deadline 也在隔离 PostgreSQL 验证了提取、原文、人工批准、当前版本和搜索，测试数据随后回滚。日志与验证脚本见 `C:/Users/rayme/Documents/Rayment/knowact-deadline-work/`。
+- 本批范围是明确的英语日期级截止日期。带时刻的 Deadline、项目状态、决策、负责人及会议时间精度仍待扩展，P3-06 整项保留开放。
+
+**2026-11-19 P3-06 日期语气与修订公告**
+
+- 统一检查完整日期所在的原文分句。条件句、疑问句、缩写否定及仍待确认的日期保留待澄清。裁掉 `Subject to approval` 或句末问号，批准时仍会重查原文。同一句摘录出现在多处时，保留其中的限制条件。独立分句可单独提取，`May` 在完整日期里按月份处理。
+- `fact_modality.py` 供提取、离线提供器、比较和两条批准路径共用。明确无条件的旧日期到新日期修订仍可进入人工批准。旧提议的 NEW、SAME、REVISION 在批准时同样重查。提取器版本为 `m1-meeting-date-v6`，比较规则为 `m1-date-comparison-v5`。
+- 初始 10 项回归在旧代码中有 7 失败、3 通过。完整的本批离线相关回归通过 234 项，有 1 条现有依赖告警。规则覆盖明确的英语表述，P3-06 的其他事实类型和更复杂语义仍待扩展。日志位于 `C:/Users/rayme/Documents/Rayment/knowact-modality-work/focused-final-2.log`。
+
+**2026-11-19 P3-06 会议场次核对**
+
+- 提取从支持该日期的会议语句读取明确场次，例如 `Release 1` 或 `Sprint 7`。其它语句里的标签、`Release 10` 的前缀、`on`、`rescheduled` 和会议日期本身不能作为场次。重复会议缺少明确场次时保留待澄清。单次会议可以在场次留空的情况下进入人工审核。Calendar 使用事件标题作为场次来源，日期仍由 Starts 支持。
+- 比较和批准从保存的原文重新核对场次，适用于以前准备好的比较。原文写 `Release 1` 时，选 `Release 2` 会得到不可批准的待澄清结果。相同摘录来自多个不同场次时需要更完整的证据。
+- 新的场次检查集中在 `backend/app/core/services/fact_occurrence.py`，接入离线提取、模型提示、提取校验以及两个批准路径。提取器版本为 `m1-meeting-date-v5`，比较规则为 `m1-date-comparison-v4`。旧 AI 场次提示及编辑前的提示会从摘要与审核界面隐藏，既有审核记录保留。前端给出需要哪类证据的提示。
+- 初始回归在修复前为 11 失败、4 通过。最终通过 218 项后端测试、23 项前端组件测试及前端类型检查。回归使用合成资料与离线提供器。本批根据英语原文中与会议相邻的明确标签进行核对。复杂场次命名和语义匹配待扩展，P3-06 整项保持未完成。结果见 `C:/Users/rayme/Documents/Rayment/knowact-occ-work/backend-nov19-final.log`。
+
+**2026-11-18 P3-06 引用／转发上下文检查**
+
+- **本次完成**：从原文行位置识别 `>`，AI 或 Edit 裁掉标记也不能把旧引用变成直接断言；引用行之后的独立正文可以正常进入人工审核。英文 `On … wrote:`、Forwarded / Original / Begin forwarded message 标题只在独立行生效，普通正文提及这些词不会误判。没有可靠结束结构的标题块保守覆盖后文；同一证据在正文／引用中重复，或横跨两种上下文时保留待澄清。模型已有的 QUOTED / FORWARDED / UNCLEAR 不会被规则升级成 DIRECT。
+- **文件与版本**：新增 `backend/app/core/services/fact_source_context.py`；提取、resolution 和既有 fact memory 批准路径共用它；`fact_extraction_contract.py` 的离线 mock 也使用同一检查，涉及 `fact_extraction_service.py`、`fact_resolution_service.py`、`fact_memory_service.py`。extractor 为 `m1-meeting-date-v4`，comparison rule 为 `m1-date-comparison-v3`；旧 prepared comparison 仍须通过新的批准检查。两份新增测试为 `test_fact_source_context.py`、`test_fact_source_context_boundaries.py`。Unicode 空格／换行已覆盖，长异常标题使用一次归一化和明确字符串检查，避免重叠正则的反复回溯。
+- **实际验证**：首批 31 项集成回归在修复前为 **14 failed / 17 passed**；另补四项离线 demo 路由回归；修复后，两份新测试与既有 extraction/provider、attribution、memory、resolution service/route/workflow 共 **187 passed，1 条既有 Starlette deprecation warning，39.99s，exit 0**。仅使用合成资料及离线 provider；未新增 Live AI 调用、浏览器验收或数据库迁移，也未重跑全后端套件。上批 655 passed 是 11 月 17 日的历史结果，不冒充本批全套结果。日志位于 `C:/Users/rayme/Documents/Rayment/knowact-p306-work/baseline-integration.log` 和 `focused-20261118-with-demo.log`。
+- **Task IDs / 下一小步**：P3-06 的引用／转发子项，以及 P3-05、P2-05/06、P4-02/03 的相关检查已补强；P3-06 整项继续 unchecked。下一步检查重复会议的 occurrence 提示（例如 `on` / `rescheduled` 或借用其他会议的 release），然后逐步扩展剩余事实类型。此规则只识别明确的纯文本结构，不解析任意 HTML、所有语言邮件格式或证明作者身份。
+
+**2026-11-17 上一批次：M1 隔离运行验收收尾。** 2026-11-13–17 在真实 Chrome 页面执行 M1-R01–R10 的限定场景，独立 PostgreSQL 18 / pgvector 0.8.7 保留实际人工审批结果。主分支仍为 17 日 Superseded、18 日 Current、20 日 Unresolved；迟到通知分支为 20 日 Current，旧 18 日提议经 Edit 和 Reject 后未改变当前值。Copilot 分开呈现确认事实、历史与未确认原文，过期标签页拒绝写入且保留未保存文字。环境、逐项结果和限制见 [M1 runtime acceptance](docs/plans/M1_RUNTIME_ACCEPTANCE_20261109.md)。
+
+- **修复与文件**：`backend/app/modules/cwi/routers/workspace.py` 为全局搜索 UNION 的空 metadata 显式设置 PostgreSQL 类型，回归在 `backend/tests/test_memory_search.py`；`backend/app/core/services/fact_extraction_service.py` 仅对唯一 ASCII 大小写差异恢复原文证据及偏移，extractor 升为 `m1-meeting-date-v3`，7 项相关回归在 `backend/tests/test_fact_extraction_workflow.py`；`backend/scripts/m1_dev_frontend.mjs` 固定 frontend 工作目录使 Tailwind 正常加载。`backend/scripts/m1_dev_runtime.py` 增加指定合成失败样例的响应捕获，受控请求上限由 8 调整为 10，当前已用完。
+- **实际验证**：655 passed, 37 skipped, 13 warnings in 282.12s (exit 0); all 37 skips require KNOWACT_TEST_POSTGRES_URL for disposable PostgreSQL tests；Read-only PostgreSQL checks passed: 4 versions with 4 approval records and 4 evidence links; 9 evidence snapshots and 7 review events (4 APPROVE, 1 EDIT, 1 KEEP_UNRESOLVED, 1 REJECT); main 17 Superseded / 18 Current / 20 Unresolved, delayed branch 18 Superseded / 20 Current with old 18 proposal Rejected; 0 duplicate current heads, 0 other-owner UAT results, 0 Action/Gmail draft/Calendar artifacts. Search UNION, typed metadata, pagination and disabled-feature checks passed (16 combined results)。此前受影响测试 66 passed，以及 Search/Workspace 13 passed 均为重叠的离线回归，不能与全套结果相加。迁移空库到 0018 和独立库 0018→0017→0018 的证据日期为 2026-11-10，未为本次浏览器验收重复迁移。
+- **Live AI 边界**：共 10 次实际请求，9 次提取中有 2 次 INVALID_AI_OUTPUT，修复后同一多会议样例重试通过；另 1 次为 Copilot 原文问答。Current/History 日期答案走确定性路径。小样本烟雾测试及修复后重试不代表独立准确率评估。AI occurrence 仍可能给出 `on` / `rescheduled`，须人工选择 meeting/occurrence。
+- **Task IDs / 下一批**：本批覆盖 P2-05/06/10、P3-05 及 P3-06 的有限证据校验、P4 的 M1 审核边界和 Phase 5 Search/Copilot 运行验收；不勾选 P3-06、P4-01–04、P5-05/08。接下来按既定顺序扩展 P3-06/五类事实，再完成 Phase 4 语义身份/关系和 Phase 5 依赖/检索。完整 Phase 6 尚未开始；没有生产数据库改动、GitHub main 合并或部署。
+
 ## 已确定的范围和决定
+
+- **2026-11-09 用户重新确定优先级**：先完成隔离 Development PostgreSQL + 实际浏览器 + 少量受控 Live AI 的 M1 验收，再依次推进 P3-06/五类事实、P4-01–04、P5-08 和 P5-05。关键验收前不进入完整 Phase 6；必要的外部操作依赖/删除契约可以共同设计。禁止修改 Production Database 或合并 GitHub main。
+- **批次边界**：不重做 Dashboard / Workspace / Source / Knowledge / Action UI。每批记录 Task IDs、修改文件、实际测试结果、未验证内容及剩余问题；M1 通过不代表整个 Phase 完成。离线测试不作为 Live AI 准确率。
 
 - **用户本次确认**：没有固定截止日，按阶段推进和验收。
 - **用户本次确认**：第一版只处理用户选定的 source。点击 **Add to Knowledge** 后提取、比较并生成待审核内容；Gmail / Calendar Sync 不自动启动批量事实提取。
 - 产品对象是个人 IT Project Coordinator；保留 Dashboard / Workspace → Sources、Knowledge、Actions，以及 Search、Copilot、Settings。
 - 支持 Gmail、Google Calendar、英文 text-based PDF / DOCX / TXT、manual notes。暂不增加连接器、团队审批、模型训练或知识图谱平台。
 - report v4 是需求范围依据；GPT 建议和 TXT 是待审查的设计输入，不能当成已实现或已验证的事实。
-- 用户已要求继续 Phase 4；本次完成 M1 的身份确认、比较与审核链路，不自动进入 Phase 5 或部署。
+- 用户于 2026-11-05 要求开始 Phase 5；本次先接入已完成的 M1 事实版本到消费者，保留其他 Phase 4 扩展事项，不据此宣称完整 Phase 4/5 已完成或已部署。
 - **用户已确认 D3**：普通 Remove 删除本地原始 source，清楚告知保留已批准事实所需的最少 evidence 片段；Purge 清除相关内容副本、evidence text、embedding 和 AI logs，受影响历史显示 evidence removed。两者都不删除 Google 端资料。具体实现属于 Phase 2/6。
 - 一个阶段可以分成多个小批次。每个批次必须交代实际改动、验证结果、遗留问题和下一步，并更新本文件。
 
@@ -56,12 +126,12 @@ FactTrack 可作为原子事实和时间有效性设计的参考，其研究任�
 | Phase 0 | 本次需求/代码审计和任务计划 | 25 FR、8 NFR、3 objectives | 完成；用户已批准进入 Phase 1 |
 | Phase 1 | 固定事实契约，补个人隔离和审核基线 | FR-13/14/20/22/24，NFR-02/04 | 本地实现与验证完成 |
 | Phase 2 | 事实身份、不可变版本、证据、review 和事务 | FR-09/13/14/15/23 | M1 基础本地验收完成；P2-08 全量 D3 清除与 Phase 6 联合完成 |
-| Phase 3 | 选定 source 的结构化提取与项目归属 | FR-04/05/10/25 | M1 meeting-date 提取与候选编辑本地完成；其他 fact types 尚待扩展 |
-| Phase 4 | 五类比较、冲突审核、版本历史 UI | FR-11–15/23 | M1 date-only 审核链路本地完成；语义匹配、其他类型和复杂时间待扩展，浏览器演示未验证 |
-| Phase 5 | Copilot / Search / Brief 使用当前事实 | FR-06–09/16/23 | 待开始 |
-| Phase 6 | 补齐其他 report 功能和外部操作追踪 | FR-01–05/16–22/23/25 | 待开始 |
-| Phase 7 | 完整评估、失败恢复及性能记录 | §3.6，全部 NFR | 待开始 |
-| Phase 8 | 部署验证、文档和 diagrams 同步 | 全部 FR / NFR 发布验收 | 待开始 |
+| Phase 3 | 选定 source 的结构化提取与项目归属 | FR-04/05/10/25 | 五类事实的明确证据已接入提取和人工审核，会议及截止日期支持明确时区的时刻，合成来源验收通过 |
+| Phase 4 | 五类比较、冲突审核、版本历史 UI | FR-11–15/23 | M1 date-only 审核链路及隔离浏览器演示通过；语义匹配、其他类型和复杂时间待扩展 |
+| Phase 5 | Copilot / Search / Brief 使用当前事实 | FR-06–09/16/23 | 9/9 本地验收完成，涵盖跨来源语义检索、派生工作过期检查、浏览器及隔离 PostgreSQL |
+| Phase 6 | 补齐其他 report 功能和外部操作追踪 | FR-01–05/16–22/23/25 | 10/10 已按 FYP 演示范围完成本地验收；原件跨重启保留列入后续工作 |
+| Phase 7 | 完整评估、失败恢复及性能记录 | §3.6，全部 NFR | 10/10 项已执行评估；作者单人试验、未达标的质量指标和计时限制见评估报告 |
+| Phase 8 | 部署验证、文档和 diagrams 同步 | 全部 FR / NFR 发布验收 | P8-01、P8-02、P8-05、P8-06、P8-07 已验收；P8-03 和 P8-04 待正式发布和部署后验证 |
 
 Phase 1 中的安全/准确发送基线是新功能前置条件。Phase 2–4 先交付下面的窄范围 M1，再扩展其余类型、来源和关系，不能要求所有 Phase 2–4 的扩展任务完成后才演示。Phase 5 完成后才能声称 Copilot 已与 Conflict-Aware Memory 整合。每阶段都做相关测试，Phase 7 是整体验证，并非到最后才测试。
 
@@ -115,7 +185,7 @@ Phase 0 审计没有执行 migration、访问线上数据库、调用 live OpenA
 - [x] P2-05 实现统一 review service：Save Edit、Approve New、Approve supported replacement、Reject、Keep unresolved；保存实际审核的 payload 和 append-only decision event。
 - [x] P2-06 批准事务验证 expected proposal revision + expected current head + source revision；使用锁/compare-and-swap、幂等键和数据库约束处理双击及多标签页并发。
 - [x] P2-07 Same evidence 连接可幂等去重；不更改值/现有 review state，不增加 successor。新证据自己的检查状态可解释。
-- [ ] P2-08 制定 source 移除、privacy purge、reimport 和 evidence snapshot 的生命周期；按“已确认决定 D3”落实，不暗中保留用户要求清除的文本。
+- [x] P2-08 制定 source 移除、privacy purge、reimport 和 evidence snapshot 的生命周期；按“已确认决定 D3”落实，不暗中保留用户要求清除的文本。
 - [x] P2-09 为旧记录生成 owner/provenance inventory。只有可证明的 owner 自动回填；结构化事实重新提取后仍需 review，不能批量伪造审批。
 - [x] P2-10 在真实测试 PostgreSQL 上验证 migration、唯一约束、事务回滚与两个并发审批；SQLite 结果不代表 Neon/pgvector 行为。
 
@@ -123,7 +193,7 @@ Phase 2–3 的新入口先限于测试/开发开关；Phase 4 的统一比较�
 
 **2026-11-03 验收说明：** 上面已勾选项按 M1 的 complete-date MEETING_TIME 范围实现，不表示五种事实类型的提取/比较已经完成。P2-02 保持 general context 与 facts 独立，使用同一 owner/project/source provenance；summary + 0..N facts 的提取批次和界面由 Phase 3 接入。P2-04 不猜有效期、年份或时区；未知 source-authored time 保持空。P2-09 已有只读 inventory 工具和合成测试，未扫描生产数据库。
 
-P2-08 **部分完成**：已审计内容存储，建立稳定 origin、原始来源 unavailable 标记、重导入去重和内部 fact-layer redaction primitive。普通移除后的未批准快照最小化、旧 summary/payload/log 副本、文件与 DB 协调清除、缓存失效、Purge UI 和完整重试/恢复仍未完成，继续关联 Phase 6；不把该项勾成完整 D3 已实现。实现、约束和迁移边界见 [Phase 2 runbook](docs/plans/PHASE2_FACT_MEMORY_RUNBOOK.md)、[content lifecycle](docs/plans/PHASE2_CONTENT_LIFECYCLE.md)、[development API](docs/plans/PHASE2_DEVELOPMENT_API.md)。
+P2-08 已随 P6-10 完成本地验收。普通移除保留已批准证据，永久清除依已记录的来源关联清理副本，存储故障可重试。无法归因到具体来源的旧记录仍需单独清除。见[Phase 6 验收记录](docs/plans/PHASE6_WORKFLOW_ACCEPTANCE.md)。
 
 **验收：** 在没有 AI 的情况下，也能完成 V1 current → pending V2 → approved V2 / superseded V1；Edit / Reject / unresolved 不改变 V1；并发或重试最多产生一个 accepted current；任一步失败全部回滚。
 
@@ -136,7 +206,7 @@ P2-08 **部分完成**：已审计内容存储，建立稳定 origin、原始来
 - [x] P3-03 四类 source 统一输入契约：Gmail 原文、Calendar event identity/date/time、document text/chunk/page、manual note revision。保留每一来源自身的时间及 locator。
 - [x] P3-04 输出 fact type/key/value、statement modality（assertion/proposal/question/uncertain）、previous value / change cue（若有）、evidence 与时间精度；标注模型声称与用户 confirmed 的区别。
 - [x] P3-05 规则验证 JSON 类型、原文 quote、关键值及定位；拒绝编造证据、日期补全和不支持的类型。0 facts 是正常结果；AI failure 是可重试错误。
-- [ ] P3-06 区分 repeated event、多人负责、状态范围、forwarded/quoted 旧内容、否定句与修订公告。证据不足保持待澄清，不能猜成确定事实。
+- [x] P3-06 区分 repeated event、多人负责、状态范围、forwarded/quoted 旧内容、否定句与修订公告。证据不足保持待澄清，不能猜成确定事实。
 - [x] P3-07 用户可以编辑逐个候选；保存编辑仍 Unconfirmed，并使旧比较结果失效/重新计算。需要更换证据或记录用户声明时，UI 明确说明。
 - [x] P3-08 长文采用按段/页提取、有限预算与重复事实合并；任何部分分析清楚标注覆盖范围。当前 24,000 字符限制不能被隐藏成“全文已检查”。
 - [x] P3-09 用户主动 regenerate、同一 source 重复点击和相同内容 reimport 不产生无限草稿；缓存基于 owner、source revision、extractor/schema version，失败不污染成功结果。
@@ -146,16 +216,16 @@ P2-08 **部分完成**：已审计内容存储，建立稳定 origin、原始来
 
 **2026-11-03 M1 验收边界：** 已完成项按 MEETING_TIME + complete DATE 范围验收。Gmail、Calendar、文件 chunks、note 共用来源契约；time-specific Calendar 明确保留待澄清，不降为 all-day 日期。文件流程和既有 PDF/DOCX/TXT parser 回归通过不等于已实测各种真实文件的 LLM 提取质量。P3-06 中转发/引用、否定、提议、问题、重复会议和缺年份均保守保留澄清；多人负责、项目状态范围等其他事实类型未完成，保持该项开放。
 
-Summary + 0..N candidates 已接原入口；提取候选使用 provisional identity，不能直接批准。只有来源支持的完整日期断言会交给 Phase 2 pending service；缺值/语义不确定者保留在 extraction result，不伪造日期以满足数据库。Edit 保存仍未确认，需重新验证。Phase 4 已接入与原候选关联的 resolved proposal，保留其既有 EDIT/review 历史，不原地改写 identity。详见 [Phase 3 implementation and limits](docs/plans/PHASE3_SELECTED_SOURCE_EXTRACTION.md) 和 [Phase 4 M1](docs/plans/PHASE4_M1_CONFLICT_REVIEW.md)。
+Summary + 0..N candidates 已接原入口；提取候选使用 provisional identity，不能直接批准。五类事实在原文直接支持时交给 Phase 2 pending service。缺值或语义不确定的候选保留待澄清。Edit 保存仍未确认，需重新验证。Phase 4 已接入与原候选关联的 resolved proposal，保留其既有 EDIT/review 历史，不原地改写 identity。详见 [Phase 3 implementation and limits](docs/plans/PHASE3_SELECTED_SOURCE_EXTRACTION.md) 和 [Phase 4 M1](docs/plans/PHASE4_M1_CONFLICT_REVIEW.md)。
 
 ## Phase 4 身份匹配、五类比较和冲突审核
 
 **目的：** 形成从 source 到可解释的版本化 memory 的完整用户流程。
 
-- [ ] P4-01 **部分完成：** owner + project 内明确选择已有 identity 或输入 canonical meeting/occurrence，规范化 exact key 并在事务中复用。已审核 alias 和有界语义候选未做；不自动合并相似名称。
-- [ ] P4-02 **M1 已完成：** 完整会议日期的 New / Same / Revision / Conflict / Unclear 规则、理由和 rule version。语义变体及 LLM 辅助比较未做。
-- [ ] P4-03 **部分完成：** 明确 from/to、来源先后、旧通知与 current 不匹配、问题/否定/引用均有规则。未知来源时间需人工说明；时刻、未来生效区间、周期事件自动解析、集合值和其他类型未做。
-- [ ] P4-04 **M1 已完成：** 同源矛盾、同 identity 多个 pending、批准时重查 head/证据，并发 NEW 只有一个 Current。多个相似事实的自动候选发现依赖 P4-01，保持开放。
+- [x] P4-01 在同一 owner、project、fact type 内按名称、已审核别名、常见缩写和相关词推荐最多六项。用户显式选定身份、确认别名并批准后可复用。重新匹配保留原审核记录。
+- [x] P4-02 五类关系可复现。相同规范值可追加证据，明确且较新的日期或时刻改期可建立后继版本。可按需请求附原文引用的比较建议，页面显示它与规则是否一致，批准仍独立执行。
+- [x] P4-03 审核校验原文陈述、前后值、时间先后、时区、周期场次、负责人集合和显式有效区间。未来变更到期需重新比较、人工批准，失效版本退出 Current 且可在 History 查阅。
+- [x] P4-04 相似身份只进入候选列表。同源矛盾和相异 pending 提示审核者，批准或请求建议时重新检查匹配、证据和当前版本，防止用旧页面覆盖现有事实。
 - [x] P4-05 Workspace → Knowledge 增加 Project facts 的 Needs review / Current / History、关系/项目筛选、搜索和分页；默认关闭的开发功能。
 - [x] P4-06 M1 Detail 展示项目/identity、current/proposed、理由、双方证据和时间；支持重新匹配项目/会议，保留原候选历史。
 - [x] P4-07 M1 提供 approve、save edit、reject、keep unresolved。可人工解决的 Conflict / Unclear 需明确理由；证据不支持的候选不能靠理由绕过验证。
@@ -164,7 +234,7 @@ Summary + 0..N candidates 已接原入口；提取候选使用 provisional ident
 - [x] P4-10 stale head/source/revision 返回可解释拒绝；UI 保留未保存内容并支持 reload / compare again。历史匹配失效可返回原候选重新处理。
 - [x] P4-11 旧提取/确认入口的新 summary 明确为 CONTEXT，不创建 accepted FactVersion；历史已确认 Knowledge 不被静默转换为原子事实。
 
-以上勾选按 **M1 date-only 开发范围**完成，不代表完整 report 范围已交付。规则矩阵、迁移边界和演示步骤见 [Phase 4 M1 implementation](docs/plans/PHASE4_M1_CONFLICT_REVIEW.md)。
+五类关系、跨场次隔离、过期刷新、历史保留和取消操作的验收范围见 [Phase 4 审核记录](docs/plans/PHASE4_M1_CONFLICT_REVIEW.md)。
 
 **验收：** 五类关系各有可复现例子；New / Revision / Conflict / Unclear 均不自动改变 current；Same 不增加版本；身份错误可修正；批准替换后旧证据/版本仍可查看；取消外部操作不会调用 Google 写接口。
 
@@ -174,15 +244,17 @@ Summary + 0..N candidates 已接原入口；提取候选使用 provisional ident
 
 **目的：** 冲突不能只出现在一个 Knowledge 页面；实际回答和后续工作要使用正确的 memory 状态。
 
-- [ ] P5-01 建立所有消费者共用的 owner-scoped retrieval contract，区分 current accepted facts、superseded history、pending/unresolved proposals、legacy/general context 和 raw sources。
-- [ ] P5-02 当前事实问题优先取 relevant current facts；存在相关 unresolved evidence 时明确提示。没有 current fact 但 raw source 有可支持内容时，仍可回答“该来源写明……”并标为尚未确认；不能把 raw 内容称为 accepted truth。连来源也不支持时明确说明证据不足。
-- [ ] P5-03 问历史/原始邮件时允许检索相应版本与 sources，并标清状态；不以“current-only”把 FR-06 原始来源搜索和历史查询删掉。
-- [ ] P5-04 以 query relevance 选取有界候选，替换目前“最新五条 confirmed knowledge/email 即 context”的限制。测旧但相关的事实能否被找回。
-- [ ] P5-05 核实并补齐 keyword + semantic retrieval 的覆盖范围；当前 document vector 能力不等于全部 source 都有 semantic search。遵守 owner、项目和敏感资料过滤。
-- [ ] P5-06 Citation 固定到所用 fact version 和 source revision/passage；必要的 conflict warning 不依赖 LLM 自己记得生成。引用存在不等于 claim 有支持。
-- [ ] P5-07 保持 active Dashboard 的 Today's brief 为现有本地计算路径，更新其 owner-scoped counts 与 conflict/current 指示。旧 AI `/brief/daily` 如继续保留，须有界、owner-scoped、区分 current/history，并保存 source/version manifest 或 context hash；过期时标明并可再生成，不能静默重写历史 brief。
-- [ ] P5-08 Action suggestions / Email drafts / Calendar previews 记录其所依据的 accepted version。事实被替换或 proposal 被拒绝时标记依赖过期、撤销未接受建议或要求重审，不自动修改已接受任务/Google event。
-- [ ] P5-09 Copilot confirm 绑定 server-stored suggestion/artifact ID、版本和证据，而非只相信客户端回传 title/body；不能把任意伪造输出当成经过证据审核的建议。
+- [x] P5-01 **M1 本地完成：** 共用 owner/project-scoped memory contract，区分 Current / Superseded / Unconfirmed 和 general/raw，消费者集成回归通过。
+- [x] P5-02 **M1 本地完成：** 当前事实优先、来源未确认标注与确定性 unresolved 警示；完整日期 ASK 使用已批准值直接回答。完整 LLM 语义准确率尚未评估。
+- [x] P5-03 **M1 本地完成：** Search 保留 raw/general/history；Copilot 按当前/历史/来源问题选 context 并显示状态。保留证据可供人工 Search/history 查阅，但 unavailable source 不进入 AI。
+- [x] P5-04 **M1 本地完成：** fact/general/email/legacy structured context 先按词项相关性筛选，再有界选择；旧相关邮件超出最新五条的回归通过。跨来源语义检索见 P5-05。
+- [x] P5-05 **本地完成。** Search 和 Copilot 可检索笔记、邮件、Calendar、文件段落、已确认知识和事实。索引显式分批更新，查询按所有者、所选项目、当前访问权限及内容指纹过滤。关键词检索继续可用。
+- [x] P5-06 **M1 本地完成：** fact citation 绑定 exact version/proposal/evidence/snapshot/fingerprint，冲突警示由服务生成，并保存到 answer provenance。引用可追溯不等于答案每句已获语义证明。
+- [x] P5-07 **M1 本地完成：** Dashboard 保持本地 brief；旧 AI brief 使用有界 context + manifest/hash；saved read 返回 stale/unknown 指示，保留历史输出，不静默重写。
+- [x] P5-08 **本地完成。** 新建来源任务、Copilot 建议、邮件草稿及日历操作绑定所用来源和事实版本。依据变化后旧批准失效，任务可人工重审，邮件可生成独立新稿，日历按预览另行确认。历史记录缺少依赖时保留未知状态。
+- [x] P5-09 **本地完成：** Copilot confirm 使用服务器保存的 artifact id/revision、payload 与 context manifest，拒绝客户端伪造 payload；结构化事实依赖过期拒绝。人工再次确认幂等；来源、一般知识及外部操作的依赖见 P5-08。
+
+本阶段 9 项本地验收均已通过。浏览器日期改期、邮件重新生成、带来源状态的检索、隔离数据库和离线提供方的验证范围见 [Phase 5 验收记录](docs/plans/PHASE5_MEMORY_CONSUMERS.md)。
 
 **验收：** 对“当前 UAT 日期”“原来的日期”“新邮件说什么”产生状态正确且有支持的不同回答；unresolved conflict 可见；别人的 memory 永不进入 context；已过期的草稿/操作不能继续沿用旧批准。
 
@@ -190,43 +262,57 @@ Summary + 0..N candidates 已接原入口；提取候选使用 provisional ident
 
 **目的：** 完成全文 scope，而不把 conflict 做完就当成 report 全部完成。优先处理审计中有证据的缺口。
 
-- [ ] P6-01 manual note 提供 edit（当前缺少更新 API），并创建 source revision；旧 evidence 仍指向当时版本；未接受提议重新分析/失效。
-- [ ] P6-02 验证 sign-in、connect/disconnect、sync ranges、last successful sync、逐连接失败/重试。保持用户已选择的范围，不因页面跳转全量刷新。
-- [ ] P6-03 文件上传、inspect、process、delete、错误恢复及 PDF/DOCX/TXT 支持回归。核实生产持久化存储；repo 配置中的本地路径不能证明 Render 重启后文件仍在。
-- [ ] P6-04 Action suggestion、acceptance 和 user-created action 分开；确认后可 edit / complete / remove，source/fact evidence 可打开，依赖被拒绝或变旧时清楚显示。
-- [ ] P6-05 Email draft 的 recipients/subject/body 可编辑并精确绑定批准版本。local edit 与 provider draft 不能分叉；Send 必须是单独明确点击。
-- [ ] P6-06 Calendar create/update/delete 预览显示事件 identity、all-day/dateTime、timezone、旧/新内容；批准绑定确切变更，并检查 Google 端并发修改。
-- [ ] P6-07 为 Gmail / Calendar 补齐操作记录职责：reviewed payload、approval time、request/idempotency ID、actor、provider ref、result / error / uncertain outcome。可复用/扩展现有表，不必强制采用 report 的概念类名。
-- [ ] P6-08 测 provider success / DB commit failure、timeout after submission、重复点击/重试、Google 端变化、token expiry / revoked access。结果不明先 reconciliation，不能把 unknown 当失败就盲发第二次。
-- [ ] P6-09 将 fact/source/proposal/review/external result 串联到可检查的 timeline，而非只保留“item no longer available”的 activity 文本。
-- [ ] P6-10 确认 deletion / retention / privacy 清理覆盖新增证据、版本文本、embeddings、AI logs；reimport 不因本地 UUID 改变而自动形成新版本或重复任务。
+- [x] P6-01 manual note 提供 edit，并创建 source revision；旧 evidence 仍指向当时版本；未接受提议重新分析/失效。
+- [x] P6-02 验证 sign-in、connect/disconnect、sync ranges、last successful sync、逐连接失败/重试。保持用户已选择的范围，不因页面跳转全量刷新。
+- [x] P6-03 PDF/DOCX/TXT 的上传、查看、处理、删除及失败重试已通过本地验收。按 FYP 演示范围，线上使用 Render 临时文件系统。原件跨休眠、重启和部署的保留列入后续工作。
+- [x] P6-04 Action suggestion、acceptance 和 user-created action 分开；确认后可 edit / complete / remove，source/fact evidence 可打开，依赖被拒绝或变旧时清楚显示。
+- [x] P6-05 Email draft 的 recipients/subject/body 可编辑并精确绑定批准版本。local edit 与 provider draft 不能分叉；Send 必须是单独明确点击。
+- [x] P6-06 Calendar create/update/delete 预览显示事件 identity、all-day/dateTime、timezone、旧/新内容；批准绑定确切变更，并检查 Google 端并发修改。
+- [x] P6-07 为 Gmail / Calendar 补齐操作记录职责：reviewed payload、approval time、request/idempotency ID、actor、provider ref、result / error / uncertain outcome。可复用/扩展现有表，不必强制采用 report 的概念类名。
+- [x] P6-08 测 provider success / DB commit failure、timeout after submission、重复点击/重试、Google 端变化、token expiry / revoked access。结果不明先 reconciliation，不能把 unknown 当失败就盲发第二次。
+- [x] P6-09 将 fact/source/proposal/review/external result 串联到可检查的 timeline，而非只保留“item no longer available”的 activity 文本。
+- [x] P6-10 确认 deletion / retention / privacy 清理覆盖新增证据、版本文本、embeddings、AI logs；reimport 不因本地 UUID 改变而自动形成新版本或重复任务。
 
 **验收：** Gap matrix 的所有部分实现项都有对应任务和实际验证记录；Gmail / Calendar 精确批准、取消、失败和重试都符合 Tables 3.5–3.9；移除本地 Calendar source 与删除 Google event 的按钮及后果明确区分。
 
 ## Phase 7 评估和整体验证
 
-- [ ] P7-01 基于 Phase 1 的预期样例建立版本化 synthetic/permitted dataset。建议起点为约 100 个案例，覆盖五类关系、五类事实、四类来源及 no-fact/invalid/failure；数量可调整，不能据小样本声称普遍有效。
-- [ ] P7-02 将开发/调参样例与冻结的 holdout 分开；记录原文、project/identity/value、时序、预期关系、证据、审核决定和预期状态。
-- [ ] P7-03 独立检查标签歧义并保留判定说明。若只有作者标注/试用，如实说明，不虚构参与者或 inter-rater agreement。
-- [ ] P7-04 测 extraction/value accuracy、identity matching、逐 claim evidence support、per-class precision/recall/F1 和 confusion matrix；分别报告误报、漏报与 Unclear/abstention 覆盖率。
-- [ ] P7-05 比较 rule-only 与 hybrid；预算/时间允许时加入 LLM-only。三者使用同一冻结测试集和相同 source evidence / candidate facts / identity candidates，先做受控 comparison-stage 对照，再单列 end-to-end extraction 结果。不能给 hybrid 正确人工身份却让 LLM-only 从无关全集检索。记录模型/提示词/schema/normalization version、输入覆盖、latency、token usage / cost、重试和失败。mock 与 live 实验分开；不预设 hybrid 一定胜出。
-- [ ] P7-06 对 current / history / unresolved / raw-source 查询检查 Copilot 和 citations；包含旧但相关资料、错误引用、缺证据、prompt injection 型来源和跨用户测试。
-- [ ] P7-07 在 PostgreSQL 测 uniqueness、并发 double approve、stale head、rollback、idempotency、migration/backfill/rollback；测试 AI failure 不损坏 raw sources 或 confirmed facts。
-- [ ] P7-08 按 report §3.6 对 deadline lookup、revised UAT meeting、weekly follow-up 比较 native workflow 与 KnowAct：正确完成时间、步骤、app switches、结果正确性及 review effort。尽量交叉任务顺序，记录学习偏差。
-- [ ] P7-09 在固定规模 dataset 上定性能/成本目标后测量；不能测试后挑容易达到的阈值。先不声称 SLA 或 productivity improvement。
-- [ ] P7-10 记录 Chrome / Edge 版本及实际桌面流程；模拟 failure/cancel 与 live test-account approved writes 分开记录。
+本轮结果见 [Phase 7 评估报告](docs/plans/PHASE7_EVALUATION.md)。勾选表示已执行该项评估；预设质量目标仍有未达标项。P7-05 已完成规则、规则加模型及单用模型的受控比较。原留出集各方案的 macro F1 分别为 0.6895、0.6921 和 0.6000，均低于 0.80 目标。另测的原文提取在两组均未生成可审核的事实提案。见[真实模型评估](backend/evaluation/phase7/hosted-evaluation-v1.md)。P7-06 的原文问答已改用服务端的对应来源摘录，正反引用回归通过，P7-08 的截止日期、会议改期和周报草稿均已完成双边功能核对。原生 Calendar 和 Gmail 刷新后分别显示原日程与改期邮件，参与者已报告全部六题用时，其中五题达到要求，一题在计时前看到了答案。第 5 题用约 48 秒核对并修正已有 Gmail 草稿。第 6 题约 120 秒，已生成未发送的 Willow 草稿，收件人正确，但两个日期误用了 Maple 的日期。参与者随后在 Gmail 内单独用约 41 秒补正，刷新并重开后确认到样日为 2027 年 10 月 11 日、签核日为 10 月 16 日，收件人正确，邮件仍为草稿。KnowAct 原尝试没有正确完成用时，步骤与应用切换次数也未完整记录。见[人工试验记录](backend/evaluation/phase7/workflow-trial.md#trial-log)。P7-10 已完成 Chrome 和 Edge 桌面验收。Chrome 已验证获准的真实 Gmail 草稿写入，Edge 在隔离工作区验证来源、历史和本地草稿。
+
+- [x] P7-01 基于 Phase 1 的预期样例建立版本化 synthetic/permitted dataset。建议起点为约 100 个案例，覆盖五类关系、五类事实、四类来源及 no-fact/invalid/failure；数量可调整，不能据小样本声称普遍有效。
+- [x] P7-02 将开发/调参样例与冻结的 holdout 分开；记录原文、project/identity/value、时序、预期关系、证据、审核决定和预期状态。
+- [x] P7-03 独立检查标签歧义并保留判定说明。若只有作者标注/试用，如实说明，不虚构参与者或 inter-rater agreement。
+- [x] P7-04 测 extraction/value accuracy、identity matching、逐 claim evidence support、per-class precision/recall/F1 和 confusion matrix；分别报告误报、漏报与 Unclear/abstention 覆盖率。
+- [x] P7-05 比较 rule-only 与 hybrid；预算/时间允许时加入 LLM-only。三者使用同一冻结测试集和相同 source evidence / candidate facts / identity candidates，先做受控 comparison-stage 对照，再单列 end-to-end extraction 结果。不能给 hybrid 正确人工身份却让 LLM-only 从无关全集检索。记录模型/提示词/schema/normalization version、输入覆盖、latency、token usage / cost、重试和失败。mock 与 live 实验分开；不预设 hybrid 一定胜出。
+- [x] P7-06 对 current / history / unresolved / raw-source 查询检查 Copilot 和 citations；包含旧但相关资料、错误引用、缺证据、prompt injection 型来源和跨用户测试。
+- [x] P7-07 在 PostgreSQL 测 uniqueness、并发 double approve、stale head、rollback、idempotency、migration/backfill/rollback；测试 AI failure 不损坏 raw sources 或 confirmed facts。
+- [x] P7-08 按 report §3.6 对 deadline lookup、revised UAT meeting、weekly follow-up 比较 native workflow 与 KnowAct：正确完成时间、步骤、app switches、结果正确性及 review effort。尽量交叉任务顺序，记录学习偏差。
+- [x] P7-09 在固定规模 dataset 上定性能/成本目标后测量；不能测试后挑容易达到的阈值。先不声称 SLA 或 productivity improvement。
+- [x] P7-10 记录 Chrome / Edge 版本及实际桌面流程；模拟 failure/cancel 与 live test-account approved writes 分开记录。
 
 **验收：** 每个 report requirement 都有输入、预期、实际、结果与限制；控制类测试要求不出现跨用户访问、未批准写入、重复外部效果或两个 current heads。AI 质量/速度目标在跑正式 holdout 前确定，失败如实记录并修复或标注限制。
 
 ## Phase 8 发布与 report / diagrams 同步
 
-- [ ] P8-01 所有相关回归、frontend build/typecheck 和 schema checks 通过；核对 migration head、backfill inventory 与可恢复备份，准备 rollout / rollback steps。
-- [ ] P8-02 在独立测试数据库/测试账号验证新旧数据共存；先 additive schema，再按可回退步骤启用，不盲目在生产重建表。
+P8-03 发布候选新增 `PRODUCTION_FACT_MEMORY_ENABLED` 开关。开启后，生产工作区可使用来源提取和冲突审核，并继续采用生产登录、Cookie 和模型失败处理规则。默认关闭，待确认发布后再在 Render 启用。上线后按 P8-04 核对真实模型生成、待审状态和审核后的当前及历史事实。
+
+2026-12-09 P8-05 已按本地工作树（基于 5f516a1）重绘[系统图](docs/plans/KNOWACT_SYSTEM_DIAGRAMS.html)。第 1–5 页为分主题 ERD，第 6–7 页为类图，第 8 页为事实审核活动图，第 9–11 页为事实改版、Gmail 草稿与 Calendar 新增日程时序图。ARCHITECTURE.md 已标明早期 ER 图的范围。HTML 索引与 Alembic 0025 对应的 SQLAlchemy 元数据一致，覆盖 40 张表、445 个字段和 111 条外键约束。通过 SVG 可访问性与链接检查，并逐页检查了 A4 横向打印稿。事实审核入口仍需开发模式和功能开关，发布环境验收见 P8-04。
+
+2026-12-12 P8-01 已在 Neon 历史恢复分支完成从 0013 到 0025 的演练。4 张旧表的内容和行数一致，2 条知识记录和 1 条行动项已确认归属，6 条旧业务实体缺少归属证据，个人工作区将隐藏这些记录。发布时需更新恢复点并复核这 6 条实体的可见性影响。见[恢复演练](docs/plans/PHASE8_LOCAL_RELEASE_CHECK.md#recovery-rehearsal-on-the-confirmed-target)。
+
+2026-12-12 已复跑前后端回归、构建、独立 PostgreSQL 恢复与迁移，并在两个独立进程间验证原文件字节和处理状态。结果及线上待验部分见[本地复验](docs/plans/PHASE8_LOCAL_RELEASE_CHECK.md#local-rerun-on-12-december-2026)。
+
+2026-12-12 已整理[独立实现与评估证据附录](docs/plans/IMPLEMENTATION_EVIDENCE_APPENDIX.md)，覆盖实现、模型输出、人工试验与发布限制。原报告另行保留。
+
+2026-12-04 已在合成 PostgreSQL 18 环境验证旧数据升级、备份恢复、同账号新旧资料共存及 0025 索引回退。25 项 FR、8 项 NFR 的验证依据、演示数据及限制见[本地发布检查](docs/plans/PHASE8_LOCAL_RELEASE_CHECK.md)。P8-01 的本地测试与 schema 检查通过，目标环境 inventory 和备份仍待发布前核对。
+
+- [x] P8-01 所有相关回归、frontend build/typecheck 和 schema checks 通过；核对 migration head、backfill inventory 与可恢复备份，准备 rollout / rollback steps。
+- [x] P8-02 在独立测试数据库/测试账号验证新旧数据共存；先 additive schema，再按可回退步骤启用，不盲目在生产重建表。
 - [ ] P8-03 到发布时才进行授权范围内的 GitHub push、Render / Vercel 部署与 Neon migration；是否自动部署要当时验证，不能把 push 成功当部署成功。
-- [ ] P8-04 在部署后的 KnowAct 走完整浏览器场景，验证 auth、selected-source extraction、conflict review/current/history、Copilot citations、同步、文件持久化与操作结果。
-- [ ] P8-05 从最终代码重做 class diagram / ERD / activity / sequence，标清 implementation vs conceptual design，不沿用旧物理图声称是完整 conflict-aware schema。
-- [ ] P8-06 用户需要时另建 report 更新副本/implementation evidence appendix，保留本次已完成的原 report；使用实际结果，不回写虚构准确率/效率。
-- [ ] P8-07 完成 FR / NFR traceability、演示数据、已知限制和下次继续的 checkpoint。
+- [ ] P8-04 在部署后的 KnowAct 走完整浏览器场景，验证 auth、selected-source extraction、conflict review/current/history、Copilot citations、同步、演示样本的上传、处理、查看与移除、来源证据及操作结果。
+- [x] P8-05 从最终代码重做 class diagram / ERD / activity / sequence，标清 implementation vs conceptual design，不沿用旧物理图声称是完整 conflict-aware schema。
+- [x] P8-06 用户需要时另建 report 更新副本/implementation evidence appendix，保留本次已完成的原 report；使用实际结果，不回写虚构准确率/效率。
+- [x] P8-07 完成 FR / NFR traceability、演示数据、已知限制和下次继续的 checkpoint。
 
 **验收：** 代码、迁移、运行中的网站、图与验证记录一致；报告中的核心范围均有实现或明确未完成项。只有实际验证达标后才把阶段标为完成。
 
@@ -308,7 +394,7 @@ Next concrete task:
 - 未执行 / 限制：没有 live OpenAI 质量/延迟/费用验证，没有浏览器端到端，没有 Google writes，没有生产 schema/inventory 检查，没有 Neon 迁移/Render/Vercel 部署。开发入口默认关闭，PRODUCTION 强制关闭；0016 未在本轮应用到 Neon，运行本 checkout 前需验证目标数据库有完整 schema。
 - 下一具体任务：Phase 4 的 M1 身份解析与审核：先让用户确认 UAT occurrence/identity，把候选解析为有 lineage 的新 proposal；取同 owner/project 的已批准当前值，展示 New/Same/Revision/Conflict/Unclear 的理由与双方证据，先打通 17 Sep → 18 Sep 的可见版本审批。不要重写已有 candidate identity/EDIT 历史，也不要先扩展全部事实类型拖延 M1。
 
-### 当前 checkpoint：Phase 4 M1 冲突审核链路
+### Phase 4 M1 冲突审核链路 checkpoint（历史记录）
 
 - 日期 / 代码：2026-11-04；基线 `ad6ca1b`。Phase 3/4 改动保留在本地，未提交、push 或部署；无关用户文件保持原样。
 - 已实现：选定 source → summary + 独立候选 → 用户明确匹配 project/meeting/occurrence → 服务器规则比较 → 人工审核 → versioned memory。17 Sep → 明确较新 18 Sep 的 Email 流程通过真实 HTTP 路由测试；20 Sep 的不兼容来源可保留 unresolved，Current 不变。Summary approval 不确认 facts。
@@ -321,3 +407,21 @@ Next concrete task:
 - 未验证：浏览器工具无法连接本机 browser/native host，故没有真实页面视觉或登录后端到端验证；未调用 live OpenAI、未写 Google、未访问/迁移 Neon、未部署 Render/Vercel。合成数据与 fake provider 测试不等于真实 LLM 准确率。
 - 剩余：完整 Phase 4 的语义身份候选/alias、LLM 辅助比较、其他事实类型、复杂时间/集合规则；完整 D3 仍待 Phase 6，Copilot/Search 尚未读取新 FactVersion（Phase 5）。
 - 下一具体任务：先在隔离开发环境演示 M1 页面并核对实际 AI 提取；按 report 继续 P4-01–04 的扩展。不要把 M1 本地完成写成完整 Conflict Feature 或已上线，也不要自动跳到 Phase 5。
+
+### 当前 checkpoint：Phase 5 第一批 M1 consumers 本地完成
+
+- 日期 / 代码：2026-11-05；开始时 Phase 3/4 已提交为 `5f516a1`。本轮 Phase 5 第一批本地实现/验证完成，未提交、push、生产迁移或部署；保留用户已有无关改动。
+- 用户决定：开始 Phase 5，先使已完成的 M1 Current/History/unresolved 进入 Copilot、Search、Brief。Phase 4 其他类型/语义匹配限制继续保留。
+- 共用检索：新增有界个人 memory contract，按 Current / History / Source 区分已批准版本和未批准提议，记录 exact version/evidence/source fingerprint 与 content-free manifest；owner/project/source eligibility 在读取内容前过滤。
+- 隐私边界：普通 Remove 的最少已批准证据仍可供 owner 人工 search/history 查看，带 unavailable marker；AI 不使用 unavailable source。Purge/redacted 内容排除。旧 general summaries 不据其 FACT 标签自动变成已验证事实。
+- Search：新增明确状态的 fact 结果，保留 raw/general 内容和统一 SQL 分页/计数，链接 exact version/proposal；普通 removal 不伪装为仍有 original source。
+- Brief：Current facts 优先，legacy 标为 general context；待决定事项为 deterministic warning；输入有界并保存 manifest/hash，`GET /brief/{id}` 只计算 stale、不调用 AI 或覆盖旧输出。
+- Copilot / artifact：本轮接 current/history/source 的状态与警示；新 server-stored artifact 绑定 revision、payload 和 manifest，确认前检查依赖过期。新增 `0018_copilot_artifacts`；尚无生产 migration 声明。
+- 验证：backend 全量 **623 passed / 37 skipped**（本次全量未设独立 PG URL）；新增 artifact suite 在明确指定的本地 PostgreSQL 测试库另验 **10 passed**（8 service + 2 real PG 迁移/并发，与全量有重叠）。最终 provenance/consumer 专项 **27 passed**。frontend 全量 **119 passed**，之后新增 Copilot memory 测试与旧 display 共 **9 passed**；production build、Python 编译、diff whitespace、Alembic 单一 head 0018 均通过。重叠成绩不相加。未进行浏览器实测、live AI、Google writes、Neon migration 或部署。
+- 保留范围：P5-05 仍缺新增 all-source semantic 检索；P5-08 仍缺所有既有 Action/Gmail/Calendar 的版本依赖传播。新 Brief/Copilot artifact/answer 内容副本已登记到 D3 inventory，完整 purge 仍待 Phase 6。
+- 下一具体任务：继续 P5-08 的既有 Source → Action / Gmail draft / Calendar preview 依赖记录和过期审核处理，以及 P5-05 的检索覆盖；补开发浏览器/live AI 验证。不要跳过这些项进入 Phase 6，也不将本批写成完整 Phase 5 或线上已完成。
+
+### 2026-12-12 · 本地验收 checkpoint（基线 5f516a1）
+
+- P7-08 和 P8-06 已勾选。三组任务已完成描述性对照；作者单人试验的原始结果为五次正确、一次日期错误，41 秒 Gmail 补正另记。独立证据附录已与报告 v4 的需求对照，原报告校验值一致。
+- P6-03 和 P8-01 已完成本轮本地复验。余项为 Render 原件重启持久化、目标数据库的版本与 inventory、可恢复备份，以及 P8-03/04 的授权发布和部署后验收。用户本轮选择先完成本地项。

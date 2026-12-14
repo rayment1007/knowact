@@ -163,6 +163,7 @@ def test_calendar_create_idempotency(
             start=datetime(2026, 10, 9, 9, tzinfo=timezone.utc),
             end=datetime(2026, 10, 9, 10, tzinfo=timezone.utc),
         )
+        req.expected_review_token = service.preview_add(org_id, user_id, action.id, req).review_token
         service.add_action_to_calendar(org_id, user_id, action.id, req)
 
     links = list(

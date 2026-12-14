@@ -130,6 +130,13 @@ class SourceItemCreate(BaseModel):
     received_at: datetime | None = None
 
 
+class ManualNoteEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: int = Field(ge=1)
+    title: str = Field(min_length=1, max_length=512)
+    content: str = Field(min_length=1)
+
+
 class InboxFilter(BaseModel):
     """Optional filters for the inbox list (``GET /api/source-items``).
 
@@ -154,6 +161,7 @@ class SourceItemResponse(BaseModel):
     id: UUID
     organization_id: UUID
     created_by: UUID
+    revision: int = 1
     source_type: SourceType
     title: str
     content: str
@@ -174,6 +182,7 @@ class ClassificationResultResponse(BaseModel):
 
     id: UUID
     source_item_id: UUID
+    source_revision: int = 1
     relevance: Relevance
     business_category: BusinessCategory
     sensitivity: Sensitivity

@@ -81,7 +81,19 @@ def get_daily_brief(
             lambda p: p.generate_daily_brief(context),
         )
 
-    brief = BriefService(db, owner_id=user.id).daily_brief(
+    brief = BriefService(db, owner_id=user.id, settings=settings).daily_brief(
         organization_id, user.id, generator=generator
     )
     return BriefResponse.model_validate(brief)
+
+
+@router.get("/{brief_id}", response_model=BriefResponse)
+def read_saved_brief(
+    brief_id: UUID,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    user: User = Depends(get_current_user),
+) -> BriefResponse:
+    """Read the original saved output with a computed stale-context indicator."""
+    return BriefResponse.model_validate(BriefService(db, owner_id=user.id, settings=settings)
+        .saved_brief(user.organization_id, brief_id))

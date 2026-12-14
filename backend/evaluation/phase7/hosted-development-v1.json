@@ -1,0 +1,5298 @@
+{
+  "split": "development",
+  "manifest": {
+    "development": {
+      "file": "development-v1.jsonl",
+      "sha256": "cb234f92d2d65f5304afe14ea08c9a508eafdcba49181c6d170f4d3c5625e96d",
+      "rows": 55,
+      "case_counts": {
+        "comparison": 50,
+        "no_fact": 2,
+        "invalid": 2,
+        "failure": 1
+      },
+      "comparison_families": 10,
+      "comparison_source_counts": {
+        "source": 19,
+        "calendar": 3,
+        "email": 16,
+        "file": 12
+      }
+    },
+    "holdout": {
+      "file": "holdout-v1.jsonl",
+      "sha256": "041da4461294336e0710fc961948a5fc6ae4253d389de1f2bbbc4425d52aa3be",
+      "rows": 55,
+      "case_counts": {
+        "comparison": 50,
+        "no_fact": 2,
+        "invalid": 2,
+        "failure": 1
+      },
+      "comparison_families": 10,
+      "comparison_source_counts": {
+        "calendar": 3,
+        "email": 16,
+        "file": 15,
+        "source": 16
+      }
+    }
+  },
+  "state": "completed_requested_cases",
+  "model": "gpt-4o-mini",
+  "provider": "OpenAI",
+  "max_output_tokens": 1500,
+  "temperature": 0,
+  "warmup_calls": 0,
+  "automatic_retries": 0,
+  "requested": {
+    "comparison": 50,
+    "extraction": 55
+  },
+  "timestamp_utc": "2026-12-09T05:51:49.200415+00:00",
+  "workers": 4,
+  "versions": {
+    "harness_sha256": {
+      "run_hosted_v1.py": "e093af689e318ff67cdeba80ae7cd03251655ae7c68046df253a24646c302ea2",
+      "paid_transport.py": "19e6da638a19bbde8f336733d3d1cc29cab8905d11d00ce34127440ba4f0ff13",
+      "run_local_v1.py": "48a93dde1507f65983eb3a7753823db522a29724e49c0594f795da48be2f625f",
+      "run_extraction_v1.py": "4a614afd219e5d73a504be83f4a2b9efa9c1b8bd0aa03abfdc9f7f28770c9a2d",
+      "run_rules_v1.py": "1c71a754c09b2b4f6fbf60bbe3ded882f9d0b67604c779d5fb3e19e0e32dc713"
+    },
+    "product": {
+      "harness_sha256": "54141c824a70b9800e6b6de7bf2da2759670da673f76a2093ee19156e4bb0708",
+      "rule_dependencies": {
+        "harness_sha256": "1c71a754c09b2b4f6fbf60bbe3ded882f9d0b67604c779d5fb3e19e0e32dc713",
+        "production_and_fixture_sha256": {
+          "app/core/fact_models.py": "8e70e59652d9bc80bc9119e650c1b8825353ba45678c9be8b717abd912b3aa51",
+          "tests/conftest.py": "8fcd153d4ca9e454af3d2032cbcf69680747a75fb919daf53c2b5535474dc963",
+          "app/core/services/fact_comparison_advice.py": "766a18712255b19d448a11211b245149144ab07924e69efe0ed88f373b2250f0",
+          "app/core/services/fact_comparison_contract.py": "585f2db23fb5c5af11b7334986fe48eae20fe2e034d92c1d2918c4bfc2c38e60",
+          "app/core/services/fact_deadline.py": "99bcd56dbf1e0e7e6b2ae57fc9560d39a1f4d644a213a893fe2b4bed5ad83a13",
+          "app/core/services/fact_decision.py": "3dd26a034f9c8dcf4cf5af029754f75819fe1792b394f9059a070a6dcceb4aca",
+          "app/core/services/fact_effective_period.py": "a44d426c8603cc5b7eb62471fcf68a5148736257f9a131e0270346a0811599dc",
+          "app/core/services/fact_evidence_attribution.py": "b1fded386c724eba491deedb6ced861e225a39a70a5a76bd92de9502f89b8782",
+          "app/core/services/fact_extraction_contract.py": "22a79999ff75f85efc10208197100e38776b7d2d0211384f4943004653dc7cf7",
+          "app/core/services/fact_extraction_service.py": "5db796317480da19308ea00f296c00fc8d9e23c4c87d1fc12ab1017263ae3f94",
+          "app/core/services/fact_identity_matching.py": "99ad15aeeeae264cda82de59f7cee3734d02cf1012d420293bd16af17e4cb05f",
+          "app/core/services/fact_lifecycle.py": "4d34e8e0b7478dfdaec349bad696b5f0fa557bf89801b5dc3da9abd527096ad9",
+          "app/core/services/fact_memory_service.py": "534c43fc7f8516d710371ee77856891c41bf9b0191138aced5369f53cc8b36da",
+          "app/core/services/fact_memory_views.py": "0197d14d0d2a7cac34075adc329a752b72f76e629eefabaf74a7f04c5477fc0e",
+          "app/core/services/fact_modality.py": "eb4935d25188d1cb036f6f0953eac7770562106bfedf2a15bbc57fa9a5da347a",
+          "app/core/services/fact_occurrence.py": "99aa57322bf6f1d7577d1e89a0a819c3501e2ef09891b80ff18c487b853e3a57",
+          "app/core/services/fact_project_status.py": "295dbf413dd2f3b68169d57990cca6c880a441e1e59a9073b25c0cdbbd003eb1",
+          "app/core/services/fact_resolution_service.py": "a1d522f73fffdf7ff965e35039fcec23dc1ca325a51e76ab6689e7554af08848",
+          "app/core/services/fact_responsible_person.py": "28b5ce1ec61174e9add15703b5d1d9aa88f9de77b7f82af37fc24eccbc4dff40",
+          "app/core/services/fact_source_context.py": "c29163833699c14025dd723cadb1b1855fc8786c305d6d6890a50726d9f6ea01",
+          "app/core/services/fact_sources.py": "b56178b439b0c3a80ecb6b14f3a0e758c9554ead3bbb352fe0f047d6e15a774a",
+          "app/core/services/fact_timestamps.py": "14ef72e3e0b8d553cbf28c2970f69e8a72458cb6a3a3d9b024d7dd72f8c7fb6f"
+        }
+      },
+      "advice_dependencies": {
+        "app/core/routers/fact_memory.py": "ca72938af5233925afaade42c8f1a38cd40a363854a342b25359fbd74cc3e1a3",
+        "app/core/services/ai_provider.py": "9abf4bf4e224c0f60f3997b1808ef786e66cda866781fcdc92bd8fb6a671be42",
+        "app/dependencies.py": "0216f5b8c857784f51c89351cc0936e7de82fa7bf45871fe69db950c80723a91",
+        "app/modules/cwi/models.py": "605179e7a6ba6e6ed891ccddb43da1e8164553a8e2930c692f3628f1d1d54cc0",
+        "app/modules/cwi/services/workspace_sources.py": "6d7d4d4eb1b33af204e4b4f31b55d598428495296f3544440b1d7c3658c8c0de"
+      }
+    }
+  },
+  "comparison": [
+    {
+      "id": "dev-meeting-01",
+      "rule": "UNCLEAR",
+      "rule_ms": 6.1514,
+      "input_sha256": "c122c05cc1c2e453762142b1a7edb937be415f0cd820a0cf42f4f6d527d7d352",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 3001.5225,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2223.3576,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2229.509,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "c122c05cc1c2e453762142b1a7edb937be415f0cd820a0cf42f4f6d527d7d352",
+          "cached": true,
+          "elapsed_ms": 2999.838,
+          "charged_nusd": 94650,
+          "attempt_id": 1,
+          "prompt_tokens": 491,
+          "completion_tokens": 35,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "15c634d40c79d41ed6c4c8f4f84cd73f9c605ff1e7534088ff29a6699c78b465",
+          "cached": true,
+          "elapsed_ms": 2222.39,
+          "charged_nusd": 99000,
+          "attempt_id": 2,
+          "prompt_tokens": 520,
+          "completion_tokens": 35,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-02",
+      "rule": "UNCLEAR",
+      "rule_ms": 6.0977,
+      "input_sha256": "820d5d8ae7f86612265a8df25f0b5a696ae9d57d9734c40860c60bca4d5ed8ba",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 2107.2753,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1832.6005,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1838.6982,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "820d5d8ae7f86612265a8df25f0b5a696ae9d57d9734c40860c60bca4d5ed8ba",
+          "cached": false,
+          "elapsed_ms": 2105.8963,
+          "charged_nusd": 109800,
+          "attempt_id": 4,
+          "prompt_tokens": 544,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "744980338eb971207277f1740e543865be558f53ea7724a28e0f9e237d5acc30",
+          "cached": false,
+          "elapsed_ms": 1831.2605,
+          "charged_nusd": 114150,
+          "attempt_id": 9,
+          "prompt_tokens": 573,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-03",
+      "rule": "UNCLEAR",
+      "rule_ms": 5.9856,
+      "input_sha256": "3b6a3e76bcf1b69393b80e412f610289c1f7aa77e163dc6b0935c69e4d98e716",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2230.0834,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1803.8978,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1809.8834,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "3b6a3e76bcf1b69393b80e412f610289c1f7aa77e163dc6b0935c69e4d98e716",
+          "cached": false,
+          "elapsed_ms": 2228.5889,
+          "charged_nusd": 114600,
+          "attempt_id": 6,
+          "prompt_tokens": 552,
+          "completion_tokens": 53,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "fd2a209cadf03a201d44f43e7e590ec0d1e99ac6932a27e5cbb8072d1a5f4fba",
+          "cached": false,
+          "elapsed_ms": 1802.9955,
+          "charged_nusd": 118950,
+          "attempt_id": 10,
+          "prompt_tokens": 581,
+          "completion_tokens": 53,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-04",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.4838,
+      "input_sha256": "a229c7cdabbada1cb02d1f63745bb33564752eb0c5bd47555f9bad0eab916249",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1895.5807,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 1624.3096,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 1626.7934,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "a229c7cdabbada1cb02d1f63745bb33564752eb0c5bd47555f9bad0eab916249",
+          "cached": false,
+          "elapsed_ms": 1894.4976,
+          "charged_nusd": 111000,
+          "attempt_id": 5,
+          "prompt_tokens": 544,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "c21f6848c8f2a31ba3b37bc7d587adae478fa6fa53e5bf91749df206c28a059d",
+          "cached": false,
+          "elapsed_ms": 1623.0465,
+          "charged_nusd": 115350,
+          "attempt_id": 8,
+          "prompt_tokens": 573,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-05",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.5666,
+      "input_sha256": "b64234f55dc7d091fc3657a74be97673d9057899e99ee3a8aad8fa0071ee5c32",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 2.5666,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-1",
+      "rule": "NEW",
+      "rule_ms": 7.9996,
+      "input_sha256": "e37cbe3fd74a9b5b02728437ec64db066a0a53cfae9a1f8257b156086aab55b4",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 2178.7049,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1654.179,
+      "hybrid": "NEW",
+      "hybrid_ms": 1662.1786,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "e37cbe3fd74a9b5b02728437ec64db066a0a53cfae9a1f8257b156086aab55b4",
+          "cached": false,
+          "elapsed_ms": 2176.917,
+          "charged_nusd": 124050,
+          "attempt_id": 7,
+          "prompt_tokens": 563,
+          "completion_tokens": 66,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "dce82e149d25b20f74490f6d1d6444fe8f9eb4d93fd0b667095d52960bd91f54",
+          "cached": false,
+          "elapsed_ms": 1653.1898,
+          "charged_nusd": 127650,
+          "attempt_id": 11,
+          "prompt_tokens": 587,
+          "completion_tokens": 66,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-2",
+      "rule": "SAME",
+      "rule_ms": 4.9865,
+      "input_sha256": "84f7c1b6a0ef4ab9a7bec9a0115fb6101806be8484dedca393cbfa3aa5d421ac",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1868.576,
+      "advice": "SAME",
+      "advice_citations": 2,
+      "advice_ms": 2252.3514,
+      "hybrid": "SAME",
+      "hybrid_ms": 2257.3379,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "84f7c1b6a0ef4ab9a7bec9a0115fb6101806be8484dedca393cbfa3aa5d421ac",
+          "cached": false,
+          "elapsed_ms": 1867.8424,
+          "charged_nusd": 117000,
+          "attempt_id": 12,
+          "prompt_tokens": 568,
+          "completion_tokens": 53,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "ce1ec4b879deea3a9d00cfa9d2825faf5ca6e3889fe47e058fe45bef2dfeab1c",
+          "cached": false,
+          "elapsed_ms": 2251.1006,
+          "charged_nusd": 120900,
+          "attempt_id": 16,
+          "prompt_tokens": 594,
+          "completion_tokens": 53,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-3",
+      "rule": "UNCLEAR",
+      "rule_ms": 2.556,
+      "input_sha256": "fa9763581e50ed5fd410a7098231f37d91b03f363a92f3d526585d55164a74de",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 2277.4984,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 2273.7556,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 2276.3116,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "fa9763581e50ed5fd410a7098231f37d91b03f363a92f3d526585d55164a74de",
+          "cached": false,
+          "elapsed_ms": 2276.0511,
+          "charged_nusd": 130800,
+          "attempt_id": 13,
+          "prompt_tokens": 596,
+          "completion_tokens": 69,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "924b00f0293b4a16d2a6eff045f00419ad0d890cbda6ef36c2c04795302e2756",
+          "cached": false,
+          "elapsed_ms": 2272.6731,
+          "charged_nusd": 135150,
+          "attempt_id": 19,
+          "prompt_tokens": 625,
+          "completion_tokens": 69,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 11.416,
+      "input_sha256": "176f4d16c13958dbff6ca2c7223b931ce63de4b4ea5ef61ce1bfbf1b68d1c146",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2125.6183,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 2092.8164,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 2104.2324,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "176f4d16c13958dbff6ca2c7223b931ce63de4b4ea5ef61ce1bfbf1b68d1c146",
+          "cached": false,
+          "elapsed_ms": 2124.8431,
+          "charged_nusd": 139500,
+          "attempt_id": 14,
+          "prompt_tokens": 614,
+          "completion_tokens": 79,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "50de0f88302db21cf5eeeccee614bd33b7938c54aa1e25c2a9d393560675d62f",
+          "cached": false,
+          "elapsed_ms": 2091.9726,
+          "charged_nusd": 143700,
+          "attempt_id": 18,
+          "prompt_tokens": 642,
+          "completion_tokens": 79,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.5689,
+      "input_sha256": "c560dfe5f080090b5566b9f4bd8cfa4b1dead14eb96b99fd8c0c2004867bc149",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.5689,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-cedar-inventory-1",
+      "rule": "NEW",
+      "rule_ms": 5.3607,
+      "input_sha256": "282df7e58d211be46efc2dce10907df0cc449d9a694c38dcca8ec4767ba9e174",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1742.9652,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1641.112,
+      "hybrid": "NEW",
+      "hybrid_ms": 1646.4727,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "282df7e58d211be46efc2dce10907df0cc449d9a694c38dcca8ec4767ba9e174",
+          "cached": false,
+          "elapsed_ms": 1742.2446,
+          "charged_nusd": 94800,
+          "attempt_id": 15,
+          "prompt_tokens": 496,
+          "completion_tokens": 34,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "3d3664fbed8fcdb8e7f41230258db343e05d82342a20da6879913a26c676b426",
+          "cached": false,
+          "elapsed_ms": 1640.2897,
+          "charged_nusd": 98400,
+          "attempt_id": 17,
+          "prompt_tokens": 520,
+          "completion_tokens": 34,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-cedar-inventory-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.2531,
+      "input_sha256": "d495016c17f93d5801cdcf49e02af34e8cae23286022795ec40dc9c45c8e03bd",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1749.2025,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1488.0064,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1489.2595,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "d495016c17f93d5801cdcf49e02af34e8cae23286022795ec40dc9c45c8e03bd",
+          "cached": false,
+          "elapsed_ms": 1748.27,
+          "charged_nusd": 111600,
+          "attempt_id": 20,
+          "prompt_tokens": 552,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "326fbdb6b11edb7760eb45eb338a5991c924a0b009b4a6a9a4c2568ad67e3f58",
+          "cached": false,
+          "elapsed_ms": 1487.0333,
+          "charged_nusd": 101550,
+          "attempt_id": 24,
+          "prompt_tokens": 581,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-cedar-inventory-3",
+      "rule": "REVISION",
+      "rule_ms": 11.2599,
+      "input_sha256": "9815cc7c8b50b90b69d95a815793aaa092a6859b12066073ed685502f4216dcb",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1740.7484,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1685.8946,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1697.1545,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "9815cc7c8b50b90b69d95a815793aaa092a6859b12066073ed685502f4216dcb",
+          "cached": false,
+          "elapsed_ms": 1739.5575,
+          "charged_nusd": 119250,
+          "attempt_id": 21,
+          "prompt_tokens": 567,
+          "completion_tokens": 57,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "1928b97bd56c360468f0e8f85bb016ecb220febd74d043623b2f5e52b03e5f40",
+          "cached": false,
+          "elapsed_ms": 1684.6997,
+          "charged_nusd": 123600,
+          "attempt_id": 25,
+          "prompt_tokens": 596,
+          "completion_tokens": 57,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-cedar-inventory-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.6768,
+      "input_sha256": "3f4b03f90ca22b2aaccf009c7fc0093b44fcd4642328800194e3392bd47d873e",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1759.9394,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1758.5721,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1760.2489,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "3f4b03f90ca22b2aaccf009c7fc0093b44fcd4642328800194e3392bd47d873e",
+          "cached": false,
+          "elapsed_ms": 1758.8267,
+          "charged_nusd": 111750,
+          "attempt_id": 22,
+          "prompt_tokens": 549,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "c4a5db7e3ac5896e8e977e7613ad0623ca2c0dfc9c718d6bab0d9eec2e1c9188",
+          "cached": false,
+          "elapsed_ms": 1757.7182,
+          "charged_nusd": 116100,
+          "attempt_id": 26,
+          "prompt_tokens": 578,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-cedar-inventory-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.5947,
+      "input_sha256": "a5a06c8ad37ee53f0efeb7761bfc0e7ea8a23a296001e31beb9d70b9a4e5b267",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.5947,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-1",
+      "rule": "NEW",
+      "rule_ms": 2.7113,
+      "input_sha256": "32e61512683b070c8edb8b0b8a6dde14600571e749725c9b249423d274f10f96",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1575.185,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1495.8571,
+      "hybrid": "NEW",
+      "hybrid_ms": 1498.5684,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "32e61512683b070c8edb8b0b8a6dde14600571e749725c9b249423d274f10f96",
+          "cached": false,
+          "elapsed_ms": 1571.3641,
+          "charged_nusd": 93000,
+          "attempt_id": 23,
+          "prompt_tokens": 492,
+          "completion_tokens": 32,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "b247700c70cf1b3cf70ed2fe43de38a105f8b4864616816508bc044adbb9edc7",
+          "cached": false,
+          "elapsed_ms": 1494.9464,
+          "charged_nusd": 96600,
+          "attempt_id": 27,
+          "prompt_tokens": 516,
+          "completion_tokens": 32,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.9058,
+      "input_sha256": "ecd29384c760e65f87a5a211f71ee4f2c8daac8e1942940d1d891e867042c4ae",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1554.6104,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1516.907,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1517.8128,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ecd29384c760e65f87a5a211f71ee4f2c8daac8e1942940d1d891e867042c4ae",
+          "cached": false,
+          "elapsed_ms": 1553.9267,
+          "charged_nusd": 108750,
+          "attempt_id": 28,
+          "prompt_tokens": 545,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "c7c43dce7c6d160bc233b4b2878d0a2472a56ce9973f345ce6c7157e4b3269dd",
+          "cached": false,
+          "elapsed_ms": 1515.9787,
+          "charged_nusd": 113100,
+          "attempt_id": 32,
+          "prompt_tokens": 574,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-3",
+      "rule": "REVISION",
+      "rule_ms": 2.4378,
+      "input_sha256": "03be83bd63d8dbaabf0183f276e11ec11a3b197ec39988fdb78739927aca85ff",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1728.7631,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1842.5813,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1845.0191,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "03be83bd63d8dbaabf0183f276e11ec11a3b197ec39988fdb78739927aca85ff",
+          "cached": false,
+          "elapsed_ms": 1728.0832,
+          "charged_nusd": 118200,
+          "attempt_id": 29,
+          "prompt_tokens": 564,
+          "completion_tokens": 56,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "ecc6d217ef6c3cb85f7fbde4c988f133d67198c8c547e73679c10d12d65fd268",
+          "cached": false,
+          "elapsed_ms": 1841.7784,
+          "charged_nusd": 122550,
+          "attempt_id": 33,
+          "prompt_tokens": 593,
+          "completion_tokens": 56,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-4",
+      "rule": "CONFLICT",
+      "rule_ms": 8.3723,
+      "input_sha256": "1e6ab7795251ef8ee4fbf9cd4a6ed31b2bfcfff1c92409d5d101327f29bf6e05",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1702.0341,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1802.6095,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1810.9818,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "1e6ab7795251ef8ee4fbf9cd4a6ed31b2bfcfff1c92409d5d101327f29bf6e05",
+          "cached": false,
+          "elapsed_ms": 1701.1831,
+          "charged_nusd": 110250,
+          "attempt_id": 30,
+          "prompt_tokens": 547,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "db569035372b8219d1db7e127042e2e1baddc4a85ceae7447375909c39e0d714",
+          "cached": false,
+          "elapsed_ms": 1801.6378,
+          "charged_nusd": 114600,
+          "attempt_id": 35,
+          "prompt_tokens": 576,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.0025,
+      "input_sha256": "d3f9ee101e6b10d430ec9cb8bcaa25000349a365ee2636a4bddcbd2896d37d9e",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1543.4361,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 1636.3766,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 1637.3791,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "d3f9ee101e6b10d430ec9cb8bcaa25000349a365ee2636a4bddcbd2896d37d9e",
+          "cached": false,
+          "elapsed_ms": 1542.4679,
+          "charged_nusd": 111150,
+          "attempt_id": 31,
+          "prompt_tokens": 549,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "532672d9cd59fd5877239432db8c08859b871d0ee9d07bf9d4598a47974f1850",
+          "cached": false,
+          "elapsed_ms": 1635.5342,
+          "charged_nusd": 115200,
+          "attempt_id": 34,
+          "prompt_tokens": 576,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-dove-indexing-1",
+      "rule": "NEW",
+      "rule_ms": 1.6744,
+      "input_sha256": "0ef190d18cb53baccf323624fbc21bd3f7e43a7d4cc81900339f369e0d4b3934",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1691.1836,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1460.6137,
+      "hybrid": "NEW",
+      "hybrid_ms": 1462.2881,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "0ef190d18cb53baccf323624fbc21bd3f7e43a7d4cc81900339f369e0d4b3934",
+          "cached": false,
+          "elapsed_ms": 1690.4521,
+          "charged_nusd": 86550,
+          "attempt_id": 36,
+          "prompt_tokens": 469,
+          "completion_tokens": 27,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "8c8634223798987ea3144b1268df36dacef8e203cccecaf84820f2516c160026",
+          "cached": false,
+          "elapsed_ms": 1459.4266,
+          "charged_nusd": 90150,
+          "attempt_id": 40,
+          "prompt_tokens": 493,
+          "completion_tokens": 27,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.7307,
+      "input_sha256": "334ca8fa360a4ec8cf1edb6aeae745fd6ef3a7e90d7cdb26b3f981ec82dcae70",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1202.8275,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1487.5881,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1488.3188,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "334ca8fa360a4ec8cf1edb6aeae745fd6ef3a7e90d7cdb26b3f981ec82dcae70",
+          "cached": false,
+          "elapsed_ms": 1201.9572,
+          "charged_nusd": 91650,
+          "attempt_id": 37,
+          "prompt_tokens": 515,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "c884826e715906b7fc5bc889090233fd1dc763984af601dd5328351ce7e2fb1a",
+          "cached": false,
+          "elapsed_ms": 1486.6918,
+          "charged_nusd": 95700,
+          "attempt_id": 41,
+          "prompt_tokens": 542,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-3",
+      "rule": "REVISION",
+      "rule_ms": 2.0351,
+      "input_sha256": "4239c4c6c01f5bed25902858ce50d4a7f2b678b74da887018b3abce5b52b88fd",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1729.7676,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1543.9226,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1545.9577,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "4239c4c6c01f5bed25902858ce50d4a7f2b678b74da887018b3abce5b52b88fd",
+          "cached": false,
+          "elapsed_ms": 1728.9989,
+          "charged_nusd": 104850,
+          "attempt_id": 38,
+          "prompt_tokens": 523,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "9af81769f824489c548bdfa4aeb379ea3373aecfef84bb6fb25fa24f28e85354",
+          "cached": false,
+          "elapsed_ms": 1542.9327,
+          "charged_nusd": 109200,
+          "attempt_id": 42,
+          "prompt_tokens": 552,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-4",
+      "rule": "CONFLICT",
+      "rule_ms": 4.0167,
+      "input_sha256": "3a095094769a70463ca2cfd15f22ebf03ef04eedcef3600af4dbb2e6c203bf1f",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1627.7142,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1710.7044,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1714.7211,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "3a095094769a70463ca2cfd15f22ebf03ef04eedcef3600af4dbb2e6c203bf1f",
+          "cached": false,
+          "elapsed_ms": 1626.6038,
+          "charged_nusd": 100950,
+          "attempt_id": 39,
+          "prompt_tokens": 513,
+          "completion_tokens": 40,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "c0ff0076f790e23be9f39b643b67306e4c58ae4efb75c6b5344b3948c49a00ad",
+          "cached": false,
+          "elapsed_ms": 1709.7717,
+          "charged_nusd": 105300,
+          "attempt_id": 43,
+          "prompt_tokens": 542,
+          "completion_tokens": 40,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.4479,
+      "input_sha256": "2312e6a5b4aaf7490a686977f8dc33d31bc7764d7c17fd626c142e6177123d34",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.4479,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-1",
+      "rule": "NEW",
+      "rule_ms": 1.3313,
+      "input_sha256": "77f14ac89414c8de003e30ff0f38b27442358deeb83af202b1b585eee610627b",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1460.0238,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1580.5725,
+      "hybrid": "NEW",
+      "hybrid_ms": 1581.9038,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "77f14ac89414c8de003e30ff0f38b27442358deeb83af202b1b585eee610627b",
+          "cached": false,
+          "elapsed_ms": 1459.2186,
+          "charged_nusd": 86550,
+          "attempt_id": 44,
+          "prompt_tokens": 469,
+          "completion_tokens": 27,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "d005058533cb220f4dfd94fbc6347165f7a087e6d78c7d733a34e69c333735f7",
+          "cached": false,
+          "elapsed_ms": 1579.7699,
+          "charged_nusd": 90150,
+          "attempt_id": 47,
+          "prompt_tokens": 493,
+          "completion_tokens": 27,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.3769,
+      "input_sha256": "66c0a94ba28d97f2f2c785d28f4d8c8130a9fe7fae4404e559feeeba721b4b74",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1662.7258,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1253.7759,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1254.1528,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "66c0a94ba28d97f2f2c785d28f4d8c8130a9fe7fae4404e559feeeba721b4b74",
+          "cached": false,
+          "elapsed_ms": 1662.0535,
+          "charged_nusd": 101100,
+          "attempt_id": 45,
+          "prompt_tokens": 514,
+          "completion_tokens": 40,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "dae7f4bdbdb8fecea49bcdea42f878cb0fcd31da793642c80009cd156bdd4cbd",
+          "cached": false,
+          "elapsed_ms": 1252.8438,
+          "charged_nusd": 95550,
+          "attempt_id": 49,
+          "prompt_tokens": 541,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-3",
+      "rule": "REVISION",
+      "rule_ms": 1.5078,
+      "input_sha256": "ccff6694873014b2db13c6692dec3a643600ec31e8fe1668200bc5b5066d3859",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1478.0445,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1639.9197,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1641.4275,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ccff6694873014b2db13c6692dec3a643600ec31e8fe1668200bc5b5066d3859",
+          "cached": false,
+          "elapsed_ms": 1477.3633,
+          "charged_nusd": 105000,
+          "attempt_id": 46,
+          "prompt_tokens": 520,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "f6ff11695fd64e7ec80271ae068260063b0ee702c31a09fc53983b2bda7574e5",
+          "cached": false,
+          "elapsed_ms": 1639.062,
+          "charged_nusd": 109350,
+          "attempt_id": 50,
+          "prompt_tokens": 549,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-4",
+      "rule": "CONFLICT",
+      "rule_ms": 1.9947,
+      "input_sha256": "39ae0c9fe3934dc72cdb9de0fabd5d0be9ed03df43c25680df9692a2f1836821",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1553.6307,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1484.7784,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1486.7731,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "39ae0c9fe3934dc72cdb9de0fabd5d0be9ed03df43c25680df9692a2f1836821",
+          "cached": false,
+          "elapsed_ms": 1552.904,
+          "charged_nusd": 100650,
+          "attempt_id": 48,
+          "prompt_tokens": 511,
+          "completion_tokens": 40,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "199ef040c501000c8adeba9ceb684768e296ad7f37be94af96bd5d693316b78e",
+          "cached": false,
+          "elapsed_ms": 1483.7705,
+          "charged_nusd": 105000,
+          "attempt_id": 51,
+          "prompt_tokens": 540,
+          "completion_tokens": 40,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.4427,
+      "input_sha256": "666d3216af1493cd17301d3a69930fdd0081a03ecba993da45acd200e5b1ec23",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1618.5038,
+      "advice": "UNCLEAR",
+      "advice_citations": 2,
+      "advice_ms": 1446.0757,
+      "hybrid": "UNCLEAR",
+      "hybrid_ms": 1446.5184,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "666d3216af1493cd17301d3a69930fdd0081a03ecba993da45acd200e5b1ec23",
+          "cached": false,
+          "elapsed_ms": 1617.601,
+          "charged_nusd": 107550,
+          "attempt_id": 52,
+          "prompt_tokens": 525,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "2aa8d4bc912a75bfbe151e656a0fe4b5e0e0055225910f71575446648173984e",
+          "cached": false,
+          "elapsed_ms": 1444.9771,
+          "charged_nusd": 111600,
+          "attempt_id": 56,
+          "prompt_tokens": 552,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-gale-archive-1",
+      "rule": "NEW",
+      "rule_ms": 1.4423,
+      "input_sha256": "90eb6b5e343167b4c169463d7a40ec8c5b39da4617c1add6660ecc625e82b907",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1495.5966,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1434.9746,
+      "hybrid": "NEW",
+      "hybrid_ms": 1436.4169,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "90eb6b5e343167b4c169463d7a40ec8c5b39da4617c1add6660ecc625e82b907",
+          "cached": false,
+          "elapsed_ms": 1494.8144,
+          "charged_nusd": 87750,
+          "attempt_id": 53,
+          "prompt_tokens": 473,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "8e32f079414650c7d9283dc9a4a8f66792fcc32da30ecbdd5aab4f2433abf3ca",
+          "cached": false,
+          "elapsed_ms": 1426.4237,
+          "charged_nusd": 91350,
+          "attempt_id": 57,
+          "prompt_tokens": 497,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.4636,
+      "input_sha256": "1b21be77bfcf29188b8b8e695135c41972b1f4674e1bf582c3f3efd5e2e6d67b",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1503.6586,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1604.7984,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1605.262,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "1b21be77bfcf29188b8b8e695135c41972b1f4674e1bf582c3f3efd5e2e6d67b",
+          "cached": false,
+          "elapsed_ms": 1502.9869,
+          "charged_nusd": 103650,
+          "attempt_id": 54,
+          "prompt_tokens": 519,
+          "completion_tokens": 43,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "042e7bd77e7385a73217557d7151f8b409476899980b8b025636c33324ac5a89",
+          "cached": false,
+          "elapsed_ms": 1603.9528,
+          "charged_nusd": 107850,
+          "attempt_id": 58,
+          "prompt_tokens": 547,
+          "completion_tokens": 43,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-3",
+      "rule": "REVISION",
+      "rule_ms": 2.771,
+      "input_sha256": "ff3208710ea9dfde52fc4677e512b07f90a36be5fba099f8a416cdb421749c6e",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1798.4768,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1628.0617,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1630.8327,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ff3208710ea9dfde52fc4677e512b07f90a36be5fba099f8a416cdb421749c6e",
+          "cached": false,
+          "elapsed_ms": 1797.4197,
+          "charged_nusd": 106050,
+          "attempt_id": 55,
+          "prompt_tokens": 523,
+          "completion_tokens": 46,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "cdb50f78047c81f04248f243900cf461dee1ef40781e99df04441f6e7f9915d6",
+          "cached": false,
+          "elapsed_ms": 1626.9693,
+          "charged_nusd": 110400,
+          "attempt_id": 61,
+          "prompt_tokens": 552,
+          "completion_tokens": 46,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-4",
+      "rule": "CONFLICT",
+      "rule_ms": 3.7698,
+      "input_sha256": "6371e57fdedd2944baada37a9ac5adff3ba041e1f034b7c77bc062e93d5d4543",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1559.6939,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1622.6462,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1626.416,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "6371e57fdedd2944baada37a9ac5adff3ba041e1f034b7c77bc062e93d5d4543",
+          "cached": false,
+          "elapsed_ms": 1558.8939,
+          "charged_nusd": 104250,
+          "attempt_id": 59,
+          "prompt_tokens": 519,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "17c6a553aa74ea0e4eea70181ce41f9c1a15a19354180a9a49a7e572a5e3a4df",
+          "cached": false,
+          "elapsed_ms": 1621.5529,
+          "charged_nusd": 108750,
+          "attempt_id": 64,
+          "prompt_tokens": 549,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.5609,
+      "input_sha256": "4d7b3ef6485cbed465ed01679e1900c37d84444a8fec51da7540b43aef54fe7d",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.5609,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-1",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.4556,
+      "input_sha256": "26899d82f19404f779db41e9107974c05d225bb22fdf45054c70e579fc3e7e33",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1414.2932,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1576.5639,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1577.0195,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "26899d82f19404f779db41e9107974c05d225bb22fdf45054c70e579fc3e7e33",
+          "cached": false,
+          "elapsed_ms": 1413.5872,
+          "charged_nusd": 86850,
+          "attempt_id": 60,
+          "prompt_tokens": 471,
+          "completion_tokens": 27,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "7a739679fef4e04f29226786e0cdba46f49547e8a6bb37475f74af86e4878d1d",
+          "cached": false,
+          "elapsed_ms": 1575.449,
+          "charged_nusd": 91050,
+          "attempt_id": 63,
+          "prompt_tokens": 499,
+          "completion_tokens": 27,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-2",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.0597,
+      "input_sha256": "a32c778d58e44bb64cac8e8fbbcb52bbe5b5e6b8d2a61497034fca567bcbe966",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1741.0888,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 2019.5603,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 2020.62,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "a32c778d58e44bb64cac8e8fbbcb52bbe5b5e6b8d2a61497034fca567bcbe966",
+          "cached": false,
+          "elapsed_ms": 1740.1291,
+          "charged_nusd": 92250,
+          "attempt_id": 62,
+          "prompt_tokens": 519,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "b73993f91d51ffadccb025bbccbc630e76b47ad4cb702d7b2bb1f85bfe3ee579",
+          "cached": false,
+          "elapsed_ms": 2018.3446,
+          "charged_nusd": 107850,
+          "attempt_id": 66,
+          "prompt_tokens": 547,
+          "completion_tokens": 43,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-3",
+      "rule": "REVISION",
+      "rule_ms": 2.3121,
+      "input_sha256": "fc55e99ce40369e03742c8f4a185af7cd24423f879cefdd8f07c186fa3eb4e58",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1678.5251,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 2089.4097,
+      "hybrid": "REVISION",
+      "hybrid_ms": 2091.7218,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "fc55e99ce40369e03742c8f4a185af7cd24423f879cefdd8f07c186fa3eb4e58",
+          "cached": false,
+          "elapsed_ms": 1669.3325,
+          "charged_nusd": 103950,
+          "attempt_id": 65,
+          "prompt_tokens": 517,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "743bf6bfe21dc06fcd3d65279bf494716a1394060f5bf1050b6536b01fa88eb4",
+          "cached": false,
+          "elapsed_ms": 2088.0205,
+          "charged_nusd": 108300,
+          "attempt_id": 69,
+          "prompt_tokens": 546,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-4",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.9884,
+      "input_sha256": "477078c4edc534756fab66206bae789288bdbdd5bc2225f6262e5a02b373d734",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2329.0605,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1695.6745,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1696.6629,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "477078c4edc534756fab66206bae789288bdbdd5bc2225f6262e5a02b373d734",
+          "cached": false,
+          "elapsed_ms": 2327.8852,
+          "charged_nusd": 102300,
+          "attempt_id": 67,
+          "prompt_tokens": 514,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "9b805222c93f8f673cf298feb46c151f796a4d6956d221cb4dee5d04e4781e44",
+          "cached": false,
+          "elapsed_ms": 1694.8509,
+          "charged_nusd": 106500,
+          "attempt_id": 72,
+          "prompt_tokens": 542,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.8798,
+      "input_sha256": "8d3d1adc39b06baf5a7be387de85ad2c872bb4c76d8f94aed73b97d54c690aeb",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 2031.4898,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1813.3017,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1814.1815,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "8d3d1adc39b06baf5a7be387de85ad2c872bb4c76d8f94aed73b97d54c690aeb",
+          "cached": false,
+          "elapsed_ms": 2020.9845,
+          "charged_nusd": 107400,
+          "attempt_id": 68,
+          "prompt_tokens": 524,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "48ef398f40ac07a686eca00ed5a1b0f7921f05bd64d705a70ade2ec6443bef07",
+          "cached": false,
+          "elapsed_ms": 1811.9862,
+          "charged_nusd": 111600,
+          "attempt_id": 71,
+          "prompt_tokens": 552,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-iris-packaging-1",
+      "rule": "NEW",
+      "rule_ms": 1.4634,
+      "input_sha256": "0774cc5649229d328f32862c1e1d7a26e6cd316a73c5d6bd0469d7af473515d4",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1499.7353,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1557.7419,
+      "hybrid": "NEW",
+      "hybrid_ms": 1559.2053,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "0774cc5649229d328f32862c1e1d7a26e6cd316a73c5d6bd0469d7af473515d4",
+          "cached": false,
+          "elapsed_ms": 1499.0854,
+          "charged_nusd": 87750,
+          "attempt_id": 70,
+          "prompt_tokens": 473,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "b211e172df6663d9ea0bbed10306ec339a184085e530d2a3d511ae81a87f83ff",
+          "cached": false,
+          "elapsed_ms": 1556.872,
+          "charged_nusd": 91350,
+          "attempt_id": 74,
+          "prompt_tokens": 497,
+          "completion_tokens": 28,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-2",
+      "rule": "SAME",
+      "rule_ms": 1.7274,
+      "input_sha256": "8606a372d93538e2323af975092d5e18b877df3c14513d0b2614f7f51d392e2c",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "ABSTAIN",
+      "llm_failure": "ValueError",
+      "llm_ms": 1298.8241,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1371.1764,
+      "hybrid": "SAME",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1372.9038,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "8606a372d93538e2323af975092d5e18b877df3c14513d0b2614f7f51d392e2c",
+          "cached": false,
+          "elapsed_ms": 1298.0933,
+          "charged_nusd": 91950,
+          "attempt_id": 73,
+          "prompt_tokens": 517,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "0b732311203ee1c948ba94976b208ad50189d01ef571e8fa1d3ed73591929adc",
+          "cached": false,
+          "elapsed_ms": 1370.2832,
+          "charged_nusd": 95850,
+          "attempt_id": 75,
+          "prompt_tokens": 543,
+          "completion_tokens": 24,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-3",
+      "rule": "REVISION",
+      "rule_ms": 2.6573,
+      "input_sha256": "f9b8c3f7b7345b7796365c1ddbdb5a7534cf6b90a24b1c8ec4e988228b991fdc",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1828.9859,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 1545.8606,
+      "hybrid": "REVISION",
+      "hybrid_ms": 1548.5179,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "f9b8c3f7b7345b7796365c1ddbdb5a7534cf6b90a24b1c8ec4e988228b991fdc",
+          "cached": false,
+          "elapsed_ms": 1828.1584,
+          "charged_nusd": 107550,
+          "attempt_id": 76,
+          "prompt_tokens": 529,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "d1b75b2ee0d809da3d0c7208e50eb0b43ad874df1b9365b85f8af36adedb7c8d",
+          "cached": false,
+          "elapsed_ms": 1544.6899,
+          "charged_nusd": 111900,
+          "attempt_id": 81,
+          "prompt_tokens": 558,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-4",
+      "rule": "CONFLICT",
+      "rule_ms": 3.5692,
+      "input_sha256": "ae60c81fe7ef041b902f822bb168d59bd56c56d4621ee1141f19fc8aac4afc06",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1579.4901,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 1477.1394,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 1480.7086,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "ae60c81fe7ef041b902f822bb168d59bd56c56d4621ee1141f19fc8aac4afc06",
+          "cached": false,
+          "elapsed_ms": 1578.4565,
+          "charged_nusd": 102900,
+          "attempt_id": 77,
+          "prompt_tokens": 518,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "5ad6b3d6323a37ba48811e6d0eb638a8f8f98ac8d2286f3237286411d3cf9257",
+          "cached": false,
+          "elapsed_ms": 1476.1622,
+          "charged_nusd": 107550,
+          "attempt_id": 80,
+          "prompt_tokens": 549,
+          "completion_tokens": 42,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 0.6462,
+      "input_sha256": "3fbaee4b09686482c289f09ee83b556f127433d6f988932dc3fb728bca7a5c58",
+      "supported": false,
+      "identity_verified": false,
+      "hybrid": "UNCLEAR",
+      "llm": "ABSTAIN",
+      "advice": "ABSTAIN",
+      "fallback": "unresolved_identity",
+      "hybrid_ms": 0.6462,
+      "llm_ms": null,
+      "gold": "UNCLEAR",
+      "calls": [],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-1",
+      "rule": "NEW",
+      "rule_ms": 1.8988,
+      "input_sha256": "00b813a799621f410963e01e19e10edc2e8bb70a0697cbb790cbc83c5da790fa",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "NEW",
+      "llm_citations": 1,
+      "llm_ms": 1389.9114,
+      "advice": "NEW",
+      "advice_citations": 1,
+      "advice_ms": 1497.7651,
+      "hybrid": "NEW",
+      "hybrid_ms": 1499.6639,
+      "gold": "NEW",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "00b813a799621f410963e01e19e10edc2e8bb70a0697cbb790cbc83c5da790fa",
+          "cached": false,
+          "elapsed_ms": 1389.2341,
+          "charged_nusd": 93300,
+          "attempt_id": 78,
+          "prompt_tokens": 490,
+          "completion_tokens": 33,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "62b9906995a08a0f796638c8e3b923392a296c7dd532fbb3eedc369842125891",
+          "cached": false,
+          "elapsed_ms": 1496.3821,
+          "charged_nusd": 96900,
+          "attempt_id": 82,
+          "prompt_tokens": 514,
+          "completion_tokens": 33,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-2",
+      "rule": "SAME",
+      "rule_ms": 2.1553,
+      "input_sha256": "5b1fa3f9a72bab7a392f086722dd8c220f70ae5197e1e6fb21e542abf391dd39",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "SAME",
+      "llm_citations": 2,
+      "llm_ms": 1557.5975,
+      "advice": "SAME",
+      "advice_citations": 2,
+      "advice_ms": 1618.0097,
+      "hybrid": "SAME",
+      "hybrid_ms": 1620.165,
+      "gold": "SAME",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "5b1fa3f9a72bab7a392f086722dd8c220f70ae5197e1e6fb21e542abf391dd39",
+          "cached": false,
+          "elapsed_ms": 1556.5296,
+          "charged_nusd": 108150,
+          "attempt_id": 79,
+          "prompt_tokens": 541,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "ed3918f22160dd585943ef8798b772c3595989661c5d90cc67b16d5a71d4bfff",
+          "cached": false,
+          "elapsed_ms": 1616.8285,
+          "charged_nusd": 112050,
+          "attempt_id": 83,
+          "prompt_tokens": 567,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-3",
+      "rule": "REVISION",
+      "rule_ms": 2.8304,
+      "input_sha256": "53c730407c617da548efb289490d04bdf5b95a3b3314ed0b0e98e0957e1c32a5",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "REVISION",
+      "llm_citations": 2,
+      "llm_ms": 1484.2624,
+      "advice": "REVISION",
+      "advice_citations": 2,
+      "advice_ms": 2186.5245,
+      "hybrid": "REVISION",
+      "hybrid_ms": 2189.3549,
+      "gold": "REVISION",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "53c730407c617da548efb289490d04bdf5b95a3b3314ed0b0e98e0957e1c32a5",
+          "cached": false,
+          "elapsed_ms": 1483.275,
+          "charged_nusd": 114900,
+          "attempt_id": 84,
+          "prompt_tokens": 554,
+          "completion_tokens": 53,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "0633a04e6419ed5c89582019df5a9b1e9cce5e9048183fdf41b80882ffc82f83",
+          "cached": false,
+          "elapsed_ms": 2185.3415,
+          "charged_nusd": 119250,
+          "attempt_id": 88,
+          "prompt_tokens": 583,
+          "completion_tokens": 53,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-4",
+      "rule": "CONFLICT",
+      "rule_ms": 2.7775,
+      "input_sha256": "7110e7ffaf6f96896acd61cb3aa6dfe1b4aae3f7e6f1818f83ae63302b82ecf0",
+      "supported": true,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1423.4795,
+      "advice": "CONFLICT",
+      "advice_citations": 2,
+      "advice_ms": 2246.2006,
+      "hybrid": "CONFLICT",
+      "hybrid_ms": 2248.9781,
+      "gold": "CONFLICT",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "7110e7ffaf6f96896acd61cb3aa6dfe1b4aae3f7e6f1818f83ae63302b82ecf0",
+          "cached": false,
+          "elapsed_ms": 1422.4479,
+          "charged_nusd": 106200,
+          "attempt_id": 85,
+          "prompt_tokens": 532,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "aa3a22c6ee18d1c8cae9b49631d2217f3c6c485c657608e3a989bae674025416",
+          "cached": false,
+          "elapsed_ms": 2245.189,
+          "charged_nusd": 110850,
+          "attempt_id": 89,
+          "prompt_tokens": 563,
+          "completion_tokens": 44,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-5",
+      "rule": "UNCLEAR",
+      "rule_ms": 1.4178,
+      "input_sha256": "9f905fdc31f11706dd122b8feb1671623e74843e8dc0c698c59bcfbfdc9901a7",
+      "supported": false,
+      "identity_verified": true,
+      "llm": "CONFLICT",
+      "llm_citations": 2,
+      "llm_ms": 1828.6396,
+      "advice": "ABSTAIN",
+      "advice_failure": "ValueError",
+      "advice_ms": 1590.0167,
+      "hybrid": "UNCLEAR",
+      "fallback": "invalid_or_unavailable",
+      "hybrid_ms": 1591.4345,
+      "gold": "UNCLEAR",
+      "calls": [
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "model_only",
+          "input_sha256": "9f905fdc31f11706dd122b8feb1671623e74843e8dc0c698c59bcfbfdc9901a7",
+          "cached": false,
+          "elapsed_ms": 1827.5927,
+          "charged_nusd": 106800,
+          "attempt_id": 86,
+          "prompt_tokens": 532,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        },
+        {
+          "contract": "FactComparisonAdvice",
+          "arm": "hybrid",
+          "input_sha256": "5af1de9d5198dd382db8f8ede4af3403ecfba6b7aab5eccb9a7b04d7e718818b",
+          "cached": false,
+          "elapsed_ms": 1577.821,
+          "charged_nusd": 111300,
+          "attempt_id": 90,
+          "prompt_tokens": 562,
+          "completion_tokens": 45,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    }
+  ],
+  "extraction": [
+    {
+      "id": "dev-meeting-01",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Atlas UAT meeting",
+          "occurrence": null,
+          "value": "10 December 2026",
+          "evidence": "The Atlas UAT meeting is on 10 December 2026.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 45,
+        "analyzed_characters": 45,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 45
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2761.2599,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "fca5063dc999d3ec9a22ce336a466092de168d174b29d7062c0217a0a6b37819",
+          "cached": true,
+          "elapsed_ms": 2716.5525,
+          "charged_nusd": 443850,
+          "attempt_id": 3,
+          "prompt_tokens": 2451,
+          "completion_tokens": 127,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-02",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Atlas UAT meeting",
+          "occurrence": null,
+          "value": "remain on 10 December 2026",
+          "evidence": "The Atlas UAT meeting remains on 10 December 2026.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 50,
+        "analyzed_characters": 50,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 50
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2380.3334,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "00e7be4fb0a57df37f3ad1d64ad909a5903b7c8bb9c05fc4072cc60ec3bec263",
+          "cached": false,
+          "elapsed_ms": 2364.7571,
+          "charged_nusd": 448050,
+          "attempt_id": 87,
+          "prompt_tokens": 2451,
+          "completion_tokens": 134,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-03",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "Atlas UAT meeting",
+          "occurrence": null,
+          "value": "2026-12-12T00:00:00Z",
+          "evidence": "The Atlas UAT meeting has moved from 10 to 12 December 2026.",
+          "type_match": true,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 60,
+        "analyzed_characters": 60,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 60
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2480.9035,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e8c649a7f011c4103eb535a30d136e875b3ba631fccaf44ea66933c87495f821",
+          "cached": false,
+          "elapsed_ms": 2443.3233,
+          "charged_nusd": 465450,
+          "attempt_id": 92,
+          "prompt_tokens": 2455,
+          "completion_tokens": 162,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-04",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Atlas UAT meeting",
+          "occurrence": null,
+          "value": "14 December 2026",
+          "evidence": "The Atlas UAT meeting is on 14 December 2026.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 45,
+        "analyzed_characters": 45,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 45
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2225.255,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "9c157d93039e94716102b3c2e0bd3a0eba92747e1d54cd9ac7e0b492db19b34b",
+          "cached": false,
+          "elapsed_ms": 2205.4472,
+          "charged_nusd": 443850,
+          "attempt_id": 91,
+          "prompt_tokens": 2451,
+          "completion_tokens": 127,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-meeting-05",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "MEETING_TIME",
+          "subject": "review meeting",
+          "occurrence": null,
+          "value": "2026-12-15",
+          "evidence": "A review meeting is on 15 December 2026.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 64,
+        "analyzed_characters": 64,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 64
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2161.7101,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "d04a48604c847c975dd1108fc78ba983efa0b9d14150dc3e0d18255bca28078b",
+          "cached": false,
+          "elapsed_ms": 2129.7253,
+          "charged_nusd": 444900,
+          "attempt_id": 93,
+          "prompt_tokens": 2454,
+          "completion_tokens": 128,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "scheduled for 13 January 2027",
+          "evidence": "The Field brief (Round 2) meeting is scheduled for 13 January 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "scheduled for 13 January 2027",
+          "evidence": "Event: Field brief (Round 2)\nDescription: The Field brief (Round 2) meeting is scheduled for 13 January 2027.\nLocation: Workshop\nStarts: 2027-01-13\nEnds: 2027-01-14",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 164,
+        "analyzed_characters": 164,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 164
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3652.3419,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "7091daaf339c5f2d75c39ed77d075e4e9a2ec2c1d06ef6dadcd5162d7bd4a660",
+          "cached": false,
+          "elapsed_ms": 3618.5871,
+          "charged_nusd": 583650,
+          "attempt_id": 94,
+          "prompt_tokens": 2479,
+          "completion_tokens": 353,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "2027-01-13",
+          "evidence": "Field brief (Round 2) is still on 13 January 2027, as agreed.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 90,
+        "analyzed_characters": 90,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 90
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2463.9503,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "742991c4b36e9d11c9c1e18ec2ca4dc332b0bbe5340e6dc219330d2db2e27eb7",
+          "cached": false,
+          "elapsed_ms": 2442.9905,
+          "charged_nusd": 475200,
+          "attempt_id": 95,
+          "prompt_tokens": 2464,
+          "completion_tokens": 176,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Field brief (Round 2) meeting",
+          "occurrence": null,
+          "value": "move to 19 January 2027",
+          "evidence": "It was scheduled for 13 January 2027 and has been moved to 19 January 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Field brief (Round 2) meeting",
+          "occurrence": null,
+          "value": "scheduled for 13 January 2027",
+          "evidence": "It was scheduled for 13 January 2027 and has been moved to 19 January 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 144,
+        "analyzed_characters": 144,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 144
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3356.3877,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "2fec8d2ef6364b6baaefca5372d9d1379adc55d04ca2976d7659943bea6ba5f1",
+          "cached": false,
+          "elapsed_ms": 3335.2428,
+          "charged_nusd": 542700,
+          "attempt_id": 96,
+          "prompt_tokens": 2494,
+          "completion_tokens": 281,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "take place on 21 January 2027",
+          "evidence": "Field brief (Round 2) will take place on 21 January 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Field brief (Round 2)",
+          "occurrence": null,
+          "value": "take place on 21 January 2027",
+          "evidence": "Event: Field brief (Round 2)\nDescription: Field brief (Round 2) will take place on 21 January 2027.\nLocation: Workshop\nStarts: 2027-01-21\nEnds: 2027-01-22",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 154,
+        "analyzed_characters": 154,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 154
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3787.1322,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "04ada1ac2f3f89ea74eebe03b97f65875f680eb13fccba5086276862cf1b9086",
+          "cached": false,
+          "elapsed_ms": 3769.3826,
+          "charged_nusd": 558300,
+          "attempt_id": 97,
+          "prompt_tokens": 2478,
+          "completion_tokens": 311,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-birch-field-brief-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "team meeting",
+          "occurrence": null,
+          "value": "22 January 2027",
+          "evidence": "Event: team meeting\nDescription: A team meeting will take place on 22 January 2027.\nLocation: Workshop\nStarts: 2027-01-22\nEnds: 2027-01-23",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 138,
+        "analyzed_characters": 138,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 138
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2638.6716,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "ce4a8b157b6e1b2ad97b20cc8890082f7f8317bd526e06b45d58abbbb79f7221",
+          "cached": false,
+          "elapsed_ms": 2623.8468,
+          "charged_nusd": 482550,
+          "attempt_id": 98,
+          "prompt_tokens": 2465,
+          "completion_tokens": 188,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": "MEETING_TIME"
+    },
+    {
+      "id": "dev-cedar-inventory-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Inventory audit",
+          "occurrence": null,
+          "value": "2027-02-03",
+          "evidence": "The Inventory audit is due on 3 February 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 75,
+        "analyzed_characters": 75,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 75
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2515.2138,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "bf6c7feadbf914d0223980ac74303a118275f8bc78598b86a042e2e5d53db287",
+          "cached": false,
+          "elapsed_ms": 2500.232,
+          "charged_nusd": 465300,
+          "attempt_id": 99,
+          "prompt_tokens": 2474,
+          "completion_tokens": 157,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-cedar-inventory-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Inventory audit",
+          "occurrence": null,
+          "value": "2027-02-03",
+          "evidence": "Working log | Cedar\nOur notes confirm 3 February 2027 as the Inventory audit deadline.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 86,
+        "analyzed_characters": 86,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 86
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2358.5476,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "1a598acf8e8f62641ae528f72a9d42a41572a771fac7b897c66f80f92173b59e",
+          "cached": false,
+          "elapsed_ms": 2345.5146,
+          "charged_nusd": 464850,
+          "attempt_id": 100,
+          "prompt_tokens": 2475,
+          "completion_tokens": 156,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-cedar-inventory-3",
+      "kind": "comparison",
+      "source_kind": "file",
+      "fact_type": "DEADLINE",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "TRANSPORT_UNAVAILABLE",
+      "requests": 1,
+      "elapsed_ms": null,
+      "failure_code": "transport_uncertain",
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "6c2122ed6cbca4fc8b7980a7115af7f782c7472206afa7ef2f1d4e21d5289d37",
+          "failure": "transport_uncertain",
+          "http_status": null,
+          "elapsed_ms": 8810412.9836
+        }
+      ],
+      "src_transport": {
+        "attempt_id": 101,
+        "state": "uncertain",
+        "reserved_nusd": 20100000,
+        "settled_nusd": 0,
+        "missing_usage": true
+      }
+    },
+    {
+      "id": "dev-cedar-inventory-4",
+      "kind": "comparison",
+      "source_kind": "source",
+      "fact_type": "DEADLINE",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "TRANSPORT_UNAVAILABLE",
+      "requests": 1,
+      "elapsed_ms": null,
+      "failure_code": "transport_uncertain",
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "c4ca176be8bf3cb4790bc293086808a88c75d7af95cdfae3882b69543e8736d0",
+          "failure": "transport_uncertain",
+          "http_status": null,
+          "elapsed_ms": 8809822.0143
+        }
+      ],
+      "src_transport": {
+        "attempt_id": 102,
+        "state": "uncertain",
+        "reserved_nusd": 20100000,
+        "settled_nusd": 0,
+        "missing_usage": true
+      }
+    },
+    {
+      "id": "dev-cedar-inventory-5",
+      "kind": "comparison",
+      "source_kind": "source",
+      "fact_type": "DEADLINE",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "TRANSPORT_UNAVAILABLE",
+      "requests": 1,
+      "elapsed_ms": null,
+      "failure_code": "transport_uncertain",
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "a54c4b947d0fa71e188f779fe3330c15675a6b02477151eab2df7a750c0f1b1e",
+          "failure": "transport_uncertain",
+          "http_status": null,
+          "elapsed_ms": 8809416.1612
+        }
+      ],
+      "src_transport": {
+        "attempt_id": 103,
+        "state": "uncertain",
+        "reserved_nusd": 20100000,
+        "settled_nusd": 0,
+        "missing_usage": true
+      }
+    },
+    {
+      "id": "dev-coral-caption-1",
+      "kind": "comparison",
+      "source_kind": "file",
+      "fact_type": "DEADLINE",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "TRANSPORT_UNAVAILABLE",
+      "requests": 1,
+      "elapsed_ms": null,
+      "failure_code": "connect_failed",
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "28ab4c680df613a942bd3079bb3afbe6ddc48cde4e6f97da46ee119f1a082a84",
+          "failure": "connect_failed",
+          "http_status": null,
+          "elapsed_ms": 906.8095
+        }
+      ],
+      "src_transport": {
+        "attempt_id": 104,
+        "state": "connect_failed",
+        "reserved_nusd": 0,
+        "settled_nusd": 0,
+        "missing_usage": true
+      }
+    },
+    {
+      "id": "dev-coral-caption-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Caption delivery",
+          "occurrence": null,
+          "value": "2027-03-09",
+          "evidence": "9 March 2027 remains the deadline for Caption delivery.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 78,
+        "analyzed_characters": 78,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 78
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3940.9228,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "542e57a75987675e5c76919f30222b2c25aaafc23a77a8fbe23c6f70f8fa7e24",
+          "cached": false,
+          "elapsed_ms": 3901.0797,
+          "charged_nusd": 454050,
+          "attempt_id": 249,
+          "prompt_tokens": 2455,
+          "completion_tokens": 143,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Caption delivery",
+          "occurrence": null,
+          "value": "2027-03-11",
+          "evidence": "We extended the Caption delivery deadline from 9 March 2027 to 11 March 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 102,
+        "analyzed_characters": 102,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 102
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 4332.2246,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e254739d6893b247d8082f611b9544be37d20e81b6dd537fa0ba61968bb1c1ec",
+          "cached": false,
+          "elapsed_ms": 4283.5,
+          "charged_nusd": 476550,
+          "attempt_id": 251,
+          "prompt_tokens": 2481,
+          "completion_tokens": 174,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Caption delivery",
+          "occurrence": null,
+          "value": "2027-03-12",
+          "evidence": "From the meeting minutes | Coral\nCaption delivery is due on 12 March 2027.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 74,
+        "analyzed_characters": 74,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 74
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 4124.2688,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "64bd1c2f368c133caae6b3e8d4600fbf6488dd3fd89d2f39873ae121f664a77e",
+          "cached": false,
+          "elapsed_ms": 4085.29,
+          "charged_nusd": 461550,
+          "attempt_id": 250,
+          "prompt_tokens": 2457,
+          "completion_tokens": 155,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-coral-caption-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DEADLINE",
+          "subject": "Caption delivery",
+          "occurrence": null,
+          "value": "2027-03-16",
+          "evidence": "Could we move Caption delivery to 16 March 2027?",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "INVALID_AI_OUTPUT",
+      "coverage": {
+        "total_characters": 77,
+        "analyzed_characters": 77,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 77
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 4147.7107,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "409c4e671ca73101cc5ae1bcac1ec0372ddfc6078b5c43160f3209810f89836c",
+          "cached": false,
+          "elapsed_ms": 4118.9569,
+          "charged_nusd": 461100,
+          "attempt_id": 252,
+          "prompt_tokens": 2474,
+          "completion_tokens": 150,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-dove-indexing-1",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 51,
+        "analyzed_characters": 51,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 51
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2346.809,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "398e820f6d6f0d76e1b65282e5366abc5e6004585cbe2e6d1345edcf277a5931",
+          "cached": false,
+          "elapsed_ms": 2307.0703,
+          "charged_nusd": 396150,
+          "attempt_id": 253,
+          "prompt_tokens": 2449,
+          "completion_tokens": 48,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Dove",
+          "occurrence": null,
+          "value": "IN_PROGRESS",
+          "evidence": "Index rebuild status: in progress.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 58,
+        "analyzed_characters": 58,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 58
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3179.3048,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "32e055d125a8c8876e96ac4eeea2621ce250895957c3902ee44b3953eefaa974",
+          "cached": false,
+          "elapsed_ms": 3114.5626,
+          "charged_nusd": 432450,
+          "attempt_id": 254,
+          "prompt_tokens": 2467,
+          "completion_tokens": 104,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Dove",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "From the meeting minutes | Dove\nIndex rebuild changed from in progress to completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 84,
+        "analyzed_characters": 84,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 84
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2827.7759,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "55881842d5b5364f82fba7687d20d1ae413b979356b73179a31e3a5b01b7a44f",
+          "cached": false,
+          "elapsed_ms": 2801.7293,
+          "charged_nusd": 442800,
+          "attempt_id": 255,
+          "prompt_tokens": 2456,
+          "completion_tokens": 124,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Dove",
+          "occurrence": null,
+          "value": "BLOCKED",
+          "evidence": "Index rebuild is blocked.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 53,
+        "analyzed_characters": 53,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 53
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2370.5938,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "9c3b7bd8255a59179e6482dd2dbc812b088bc7e46d2e720d1d9d4bfdbd16c434",
+          "cached": false,
+          "elapsed_ms": 2335.7017,
+          "charged_nusd": 421650,
+          "attempt_id": 256,
+          "prompt_tokens": 2451,
+          "completion_tokens": 90,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-dove-indexing-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Dove",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "The rebuild is completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 25,
+        "analyzed_characters": 25,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 25
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2603.5447,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "8c689125d899bcb25ed5d56927cabc8e01a917bfcd4d15f93a6827730ce35d10",
+          "cached": false,
+          "elapsed_ms": 2561.0009,
+          "charged_nusd": 419250,
+          "attempt_id": 257,
+          "prompt_tokens": 2443,
+          "completion_tokens": 88,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Colour review",
+          "occurrence": null,
+          "value": "NOT_STARTED",
+          "evidence": "Colour review has not started.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 54,
+        "analyzed_characters": 54,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 54
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2446.5808,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "b018c010c5747f14794866faac01bba70995155e5a1c4a5f9dab9d0bfcddd9b1",
+          "cached": false,
+          "elapsed_ms": 2418.3231,
+          "charged_nusd": 425100,
+          "attempt_id": 258,
+          "prompt_tokens": 2450,
+          "completion_tokens": 96,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-2",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Colour review",
+          "occurrence": null,
+          "value": "NOT_STARTED",
+          "evidence": "From the meeting minutes | Fern\nColour review status: not started.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 66,
+        "analyzed_characters": 66,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 66
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2506.6001,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "171dbfb68959fbc8e19fb3d64b6302c7f02962dca04b7a410b768194b9db2a7c",
+          "cached": false,
+          "elapsed_ms": 2476.944,
+          "charged_nusd": 431250,
+          "attempt_id": 259,
+          "prompt_tokens": 2451,
+          "completion_tokens": 106,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Fern",
+          "occurrence": null,
+          "value": "IN_PROGRESS",
+          "evidence": "Colour review moved from not started to in progress.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 80,
+        "analyzed_characters": 80,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 80
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2691.5052,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "bd744f6d32aa2926b61f088f2c6f65cef8a5fc2da062eba54548d0b6d28c13a8",
+          "cached": false,
+          "elapsed_ms": 2644.5831,
+          "charged_nusd": 435300,
+          "attempt_id": 260,
+          "prompt_tokens": 2470,
+          "completion_tokens": 108,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "PROJECT_STATUS",
+          "subject": "Fern",
+          "occurrence": null,
+          "value": "COMPLETED",
+          "evidence": "Colour review is completed.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 46,
+        "analyzed_characters": 46,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 46
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2791.2465,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "721fadf2e3e7288a44bc487180c9bc76dae8683eeaed62e1a13d5535e493d4e9",
+          "cached": false,
+          "elapsed_ms": 2764.9291,
+          "charged_nusd": 420150,
+          "attempt_id": 261,
+          "prompt_tokens": 2449,
+          "completion_tokens": 88,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-fern-colour-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 82,
+        "analyzed_characters": 82,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 82
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3061.1282,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "f7956f804801b60df53dd9dbe888a29d67512daf118935a0ede7a13952d7daa5",
+          "cached": false,
+          "elapsed_ms": 3029.6209,
+          "charged_nusd": 407400,
+          "attempt_id": 262,
+          "prompt_tokens": 2472,
+          "completion_tokens": 61,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-gale-archive-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Archive format",
+          "occurrence": null,
+          "value": "ZIP",
+          "evidence": "From the meeting minutes | Gale\nDecision for Archive format: ZIP.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 65,
+        "analyzed_characters": 65,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 65
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2730.594,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "6f12bab674a38eb1fa3f88c9776600b3e3ac8c2ded38533c02ad17f161d20e1c",
+          "cached": false,
+          "elapsed_ms": 2698.5448,
+          "charged_nusd": 436950,
+          "attempt_id": 263,
+          "prompt_tokens": 2469,
+          "completion_tokens": 111,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-2",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 76,
+        "analyzed_characters": 76,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 76
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2265.0729,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "770261652781327ce11ab83a7296a702539d8d6bc2337eefcf5474d89d5e3890",
+          "cached": false,
+          "elapsed_ms": 2224.7052,
+          "charged_nusd": 401100,
+          "attempt_id": 264,
+          "prompt_tokens": 2454,
+          "completion_tokens": 55,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-3",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 70,
+        "analyzed_characters": 70,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 70
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1946.2004,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "e59655c3b6e6bfaf27c52d9e9942aa758370b92a151bbfb8e5cf5ab339afc3e8",
+          "cached": false,
+          "elapsed_ms": 1916.4986,
+          "charged_nusd": 402000,
+          "attempt_id": 265,
+          "prompt_tokens": 2456,
+          "completion_tokens": 56,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Archive format",
+          "occurrence": null,
+          "value": "7Z",
+          "evidence": "Decision for Archive format: 7Z.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 54,
+        "analyzed_characters": 54,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 54
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2454.9597,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "19d0ba2149e5e7f7625bf245db264cc5c2671c0316f6844a8ec0146a31ed4daf",
+          "cached": false,
+          "elapsed_ms": 2426.7533,
+          "charged_nusd": 429900,
+          "attempt_id": 266,
+          "prompt_tokens": 2454,
+          "completion_tokens": 103,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-gale-archive-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 27,
+        "analyzed_characters": 27,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 27
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1815.7278,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "ae36655a2db9a7be51e4fd6bcd6303f77910820b52c4fd0e9ccbf7c4519ba0e1",
+          "cached": false,
+          "elapsed_ms": 1775.4993,
+          "charged_nusd": 395100,
+          "attempt_id": 267,
+          "prompt_tokens": 2462,
+          "completion_tokens": 43,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-1",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 60,
+        "analyzed_characters": 60,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 60
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1671.9222,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "f38e647b4ab9e5d07215472dcba0caa502ace53f447007e1c0296f1c4b9c8179",
+          "cached": false,
+          "elapsed_ms": 1645.4294,
+          "charged_nusd": 390600,
+          "attempt_id": 268,
+          "prompt_tokens": 2452,
+          "completion_tokens": 38,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-2",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 71,
+        "analyzed_characters": 71,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 71
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2032.5172,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "61eabe200a70f267521129836f04c05db4ba7384bbe4751db41c9a10e63934fd",
+          "cached": false,
+          "elapsed_ms": 1994.583,
+          "charged_nusd": 403500,
+          "attempt_id": 269,
+          "prompt_tokens": 2470,
+          "completion_tokens": 55,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-3",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 74,
+        "analyzed_characters": 74,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 74
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2045.1775,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "f38363417e41605a3ae288daf96f87bee2721ddacc5fc1376c322b016659721c",
+          "cached": false,
+          "elapsed_ms": 2013.8349,
+          "charged_nusd": 397200,
+          "attempt_id": 270,
+          "prompt_tokens": 2452,
+          "completion_tokens": 49,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-4",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 66,
+        "analyzed_characters": 66,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 66
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1770.1419,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "0e8636022d8c439b02de465fcec34a13764988a2fd079e2112ca499d9ff173be",
+          "cached": false,
+          "elapsed_ms": 1730.2341,
+          "charged_nusd": 402450,
+          "attempt_id": 271,
+          "prompt_tokens": 2467,
+          "completion_tokens": 54,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-heath-badge-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 92,
+        "analyzed_characters": 92,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 92
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1969.9014,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "fc04b7a60ee60a272c8b576c8802ae9f331f787458bc872faa7b3a8d018b1048",
+          "cached": false,
+          "elapsed_ms": 1942.9662,
+          "charged_nusd": 399000,
+          "attempt_id": 272,
+          "prompt_tokens": 2456,
+          "completion_tokens": 51,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DECISION"
+    },
+    {
+      "id": "dev-iris-packaging-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Packaging",
+          "occurrence": null,
+          "value": [
+            "Maya Loh"
+          ],
+          "evidence": "Owner for Packaging: Maya Loh.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 49,
+        "analyzed_characters": 49,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 49
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2584.0341,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "c762e391c756d166eb3fcea576acd6637d164c1774862eecfe2efee7a18ce227",
+          "cached": false,
+          "elapsed_ms": 2553.6039,
+          "charged_nusd": 433050,
+          "attempt_id": 273,
+          "prompt_tokens": 2467,
+          "completion_tokens": 105,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-2",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 56,
+        "analyzed_characters": 56,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 56
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1867.5575,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "d6cde7cc3bc1a52e07621728793937f5f1f0856fd1b5ff7e0604bc8c8fa51ff9",
+          "cached": false,
+          "elapsed_ms": 1839.0271,
+          "charged_nusd": 395700,
+          "attempt_id": 274,
+          "prompt_tokens": 2450,
+          "completion_tokens": 47,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-3",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Packaging",
+          "occurrence": null,
+          "value": [
+            "Jon Teo"
+          ],
+          "evidence": "For Packaging, Jon Teo replaces Maya Loh as owner.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 74,
+        "analyzed_characters": 74,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 74
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2744.1236,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "bc8ca482afc44ae1ddc97ba9838de8f88792bb6605c9c0a8c39f59164319f318",
+          "cached": false,
+          "elapsed_ms": 2723.1815,
+          "charged_nusd": 442350,
+          "attempt_id": 275,
+          "prompt_tokens": 2457,
+          "completion_tokens": 123,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Packaging",
+          "occurrence": null,
+          "value": [
+            "Uma Ng"
+          ],
+          "evidence": "Owner for Packaging: Uma Ng.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 60,
+        "analyzed_characters": 60,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 60
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2213.7716,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "60b2df432318dd7f25f9c0295e209a071016062a8a6d1a9e019bf7bd3bab2f44",
+          "cached": false,
+          "elapsed_ms": 2185.0398,
+          "charged_nusd": 426000,
+          "attempt_id": 276,
+          "prompt_tokens": 2452,
+          "completion_tokens": 97,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-iris-packaging-5",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "work",
+          "occurrence": null,
+          "value": [
+            "Teja Lim"
+          ],
+          "evidence": "Teja Lim owns the work.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 23,
+        "analyzed_characters": 23,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 23
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2318.2942,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "afa0c093d2c2476eb1622a72c90615cdbf67331899b37d3f8c5e37ba265c8b32",
+          "cached": false,
+          "elapsed_ms": 2280.4872,
+          "charged_nusd": 426300,
+          "attempt_id": 277,
+          "prompt_tokens": 2462,
+          "completion_tokens": 95,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-1",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Receipt checks",
+          "occurrence": null,
+          "value": [
+            "Ben Cho",
+            "Anu Park"
+          ],
+          "evidence": "Owners for Receipt checks: Ben Cho and Anu Park.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 70,
+        "analyzed_characters": 70,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 70
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2859.4103,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "08834cfd18724907f1de6ba5eb2b6ee82cfb47eec3a5494f0eec66bc56116e9b",
+          "cached": false,
+          "elapsed_ms": 2827.8397,
+          "charged_nusd": 442800,
+          "attempt_id": 278,
+          "prompt_tokens": 2456,
+          "completion_tokens": 124,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-2",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 75,
+        "analyzed_characters": 75,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 75
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 1996.9413,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "30845d08ec5f4672da328c0380b47b32ae36dc1927f0da986997685d490609b9",
+          "cached": false,
+          "elapsed_ms": 1973.3468,
+          "charged_nusd": 407700,
+          "attempt_id": 279,
+          "prompt_tokens": 2458,
+          "completion_tokens": 65,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-3",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 114,
+        "analyzed_characters": 114,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 114
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2371.3606,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "9f61ac88d7200840690f03e0cf7a3ea9bcbdb8e9ffada6209216de3aa6329a4a",
+          "cached": false,
+          "elapsed_ms": 2340.37,
+          "charged_nusd": 420150,
+          "attempt_id": 280,
+          "prompt_tokens": 2481,
+          "completion_tokens": 80,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-4",
+      "kind": "comparison",
+      "claims": [
+        {
+          "fact_type": "RESPONSIBLE_PERSON",
+          "subject": "Receipt checks",
+          "occurrence": null,
+          "value": [
+            "Mira Lam"
+          ],
+          "evidence": "Mira Lam is responsible for Receipt checks.",
+          "type_match": true,
+          "value_match": true,
+          "identity_match": true,
+          "verbatim": true,
+          "supported": true
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 71,
+        "analyzed_characters": 71,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 71
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2620.1496,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "c757d7eabc1127b94d826be10da5a7d8f89d7b78f5a4854fb3e9ada7a2554f64",
+          "cached": false,
+          "elapsed_ms": 2603.8563,
+          "charged_nusd": 438600,
+          "attempt_id": 281,
+          "prompt_tokens": 2456,
+          "completion_tokens": 117,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-jute-receipts-5",
+      "kind": "comparison",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 72,
+        "analyzed_characters": 72,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 72
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2270.0802,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "c861ef73e8b11e1487a1be14fef8fb354731ad418ea8b79a0ac92bff95c685c9",
+          "cached": false,
+          "elapsed_ms": 2231.9209,
+          "charged_nusd": 407250,
+          "attempt_id": 282,
+          "prompt_tokens": 2471,
+          "completion_tokens": 61,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "RESPONSIBLE_PERSON"
+    },
+    {
+      "id": "dev-mulch-stock-check",
+      "kind": "no_fact",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 79,
+        "analyzed_characters": 79,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 79
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2180.597,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "ff10296ccc5fa3b2c7f984324cf20dddbdf53828817cd3d12cf2a73972eb9948",
+          "cached": false,
+          "elapsed_ms": 2152.1228,
+          "charged_nusd": 405000,
+          "attempt_id": 283,
+          "prompt_tokens": 2456,
+          "completion_tokens": 61,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "file",
+      "fact_type": null
+    },
+    {
+      "id": "dev-orbit-cutoff",
+      "kind": "invalid",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Orchid",
+          "occurrence": null,
+          "value": "30 February 2027",
+          "evidence": "The Orchid cutoff is 30 February 2027.",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 38,
+        "analyzed_characters": 38,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 38
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 3664.2539,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "ab3e5e8751cd5becc7c6d9214ad334c2a0050788a9fc687e0fc5f1fc3358548a",
+          "cached": false,
+          "elapsed_ms": 3630.449,
+          "charged_nusd": 436350,
+          "attempt_id": 284,
+          "prompt_tokens": 2465,
+          "completion_tokens": 111,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "email",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-welkin-label",
+      "kind": "invalid",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 75,
+        "analyzed_characters": 75,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 75
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 2846.0181,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "7e0a28a60571203f7c7b216327e505115b128a4fa24a926efda5a1435c86349e",
+          "cached": false,
+          "elapsed_ms": 2817.6958,
+          "charged_nusd": 407700,
+          "attempt_id": 285,
+          "prompt_tokens": 2458,
+          "completion_tokens": 65,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "source",
+      "fact_type": "DEADLINE"
+    },
+    {
+      "id": "dev-brook-dock",
+      "kind": "failure",
+      "claims": [],
+      "published": 0,
+      "published_supported": 0,
+      "status": "failure_fixture_excluded",
+      "elapsed_ms": null,
+      "calls": [],
+      "source_kind": "file",
+      "fact_type": "PROJECT_STATUS"
+    },
+    {
+      "id": "dev-juniper-rail",
+      "kind": "no_fact",
+      "claims": [
+        {
+          "fact_type": "DECISION",
+          "subject": "Draft schedule ideas",
+          "occurrence": null,
+          "value": "Draft schedule ideas",
+          "evidence": "Event: Draft schedule ideas\nDescription: A social agenda with icebreakers only. No project update is recorded.\nLocation: Cafe\nStarts: 2027-01-08\nEnds: 2027-01-09",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        },
+        {
+          "fact_type": "DECISION",
+          "subject": "Draft schedule ideas",
+          "occurrence": null,
+          "value": "Draft schedule ideas",
+          "evidence": "Event: Draft schedule ideas\nDescription: A social agenda with icebreakers only. No project update is recorded.\nLocation: Cafe\nStarts: 2027-01-08\nEnds: 2027-01-09",
+          "type_match": false,
+          "value_match": false,
+          "identity_match": false,
+          "verbatim": true,
+          "supported": false
+        }
+      ],
+      "published": 0,
+      "published_supported": 0,
+      "status": "SUCCEEDED",
+      "coverage": {
+        "total_characters": 161,
+        "analyzed_characters": 161,
+        "ranges": [
+          {
+            "start": 0,
+            "end": 161
+          }
+        ],
+        "partial": false
+      },
+      "elapsed_ms": 5902.4815,
+      "requests": 1,
+      "calls": [
+        {
+          "contract": "FactBundleOutput",
+          "arm": "segment0",
+          "input_sha256": "9b7a427d963d7c0edce9ce7ec5943d9fd07eb5f9fec1bb6d234df41db7cc2304",
+          "cached": false,
+          "elapsed_ms": 5867.7806,
+          "charged_nusd": 537600,
+          "attempt_id": 286,
+          "prompt_tokens": 2468,
+          "completion_tokens": 279,
+          "returned_model": "gpt-4o-mini-2024-07-18",
+          "finish": "stop"
+        }
+      ],
+      "source_kind": "calendar",
+      "fact_type": null
+    }
+  ],
+  "contracts": {
+    "FactComparisonAdvice": {
+      "prompt_sha256": "ca262ffa992182ed3b0f362d766923ba486176a7700deb423cd81e979c98427b",
+      "schema_sha256": "4b1e8483f142df40ba33b1074e6e6b23ce8711b7a4449f24c59d4d8c16c896e9"
+    },
+    "FactBundleOutput": {
+      "prompt_sha256": "dd329181414503b525a094c62755605cf12c5cc82e0e2660f8bf81ab5d80bc51",
+      "schema_sha256": "7e5157e21e008c825611d0c82703c3c85c5d8e8b63579de495753956fb762b8a"
+    }
+  },
+  "stops": [],
+  "rule": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 8,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 2,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 3,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 7,
+        "ABSTAIN": 0
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 8,
+        "CONFLICT": 0,
+        "UNCLEAR": 2,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 6,
+        "UNCLEAR": 4,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 10,
+        "ABSTAIN": 0
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888889
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.461538
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888889
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 25,
+        "tp": 10,
+        "fp": 15,
+        "fn": 0,
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.571429
+      }
+    },
+    "macro_f1": 0.712149,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 0,
+    "predicted_unclear": 25,
+    "gold_unclear": 10,
+    "prediction_coverage": 1.0,
+    "decisive_coverage": 0.5,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 6
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 2
+    },
+    "timing_ms": {
+      "sample_count": 50,
+      "p50": 1.8988,
+      "p95": 8.3723,
+      "p95_target": 100,
+      "p95_pass": true
+    },
+    "correct": 35
+  },
+  "hybrid": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 8,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 2,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 3,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 7,
+        "ABSTAIN": 0
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 8,
+        "CONFLICT": 0,
+        "UNCLEAR": 2,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 7,
+        "UNCLEAR": 3,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 10,
+        "ABSTAIN": 0
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888889
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.3,
+        "f1": 0.461538
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888889
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.823529
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 24,
+        "tp": 10,
+        "fp": 14,
+        "fn": 0,
+        "precision": 0.416667,
+        "recall": 1.0,
+        "f1": 0.588235
+      }
+    },
+    "macro_f1": 0.730216,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 0,
+    "predicted_unclear": 24,
+    "gold_unclear": 10,
+    "prediction_coverage": 1.0,
+    "decisive_coverage": 0.52,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 5
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 2
+    },
+    "timing_ms": {
+      "sample_count": 50,
+      "p50": 1605.262,
+      "p95": 2248.9781
+    },
+    "correct": 36
+  },
+  "llm": {
+    "case_count": 50,
+    "confusion_gold_rows_prediction_columns": {
+      "NEW": {
+        "NEW": 10,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 0,
+        "ABSTAIN": 0
+      },
+      "SAME": {
+        "NEW": 0,
+        "SAME": 7,
+        "REVISION": 0,
+        "CONFLICT": 0,
+        "UNCLEAR": 0,
+        "ABSTAIN": 3
+      },
+      "REVISION": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 6,
+        "CONFLICT": 4,
+        "UNCLEAR": 0,
+        "ABSTAIN": 0
+      },
+      "CONFLICT": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 10,
+        "UNCLEAR": 0,
+        "ABSTAIN": 0
+      },
+      "UNCLEAR": {
+        "NEW": 0,
+        "SAME": 0,
+        "REVISION": 0,
+        "CONFLICT": 4,
+        "UNCLEAR": 0,
+        "ABSTAIN": 6
+      }
+    },
+    "per_class": {
+      "NEW": {
+        "support": 10,
+        "predicted": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "SAME": {
+        "support": 10,
+        "predicted": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.7,
+        "f1": 0.823529
+      },
+      "REVISION": {
+        "support": 10,
+        "predicted": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "CONFLICT": {
+        "support": 10,
+        "predicted": 18,
+        "tp": 10,
+        "fp": 8,
+        "fn": 0,
+        "precision": 0.555556,
+        "recall": 1.0,
+        "f1": 0.714286
+      },
+      "UNCLEAR": {
+        "support": 10,
+        "predicted": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0.0
+      }
+    },
+    "macro_f1": 0.657563,
+    "target_macro_f1": 0.8,
+    "macro_f1_pass": false,
+    "abstained": 9,
+    "predicted_unclear": 0,
+    "gold_unclear": 10,
+    "prediction_coverage": 0.82,
+    "decisive_coverage": 0.82,
+    "reported_changed_existing_fact": {
+      "classes": [
+        "CONFLICT",
+        "REVISION"
+      ],
+      "false_changes": 4,
+      "missed_changes": 0
+    },
+    "asserted_replacement": {
+      "classes": [
+        "REVISION"
+      ],
+      "false_changes": 0,
+      "missed_changes": 4
+    },
+    "timing_ms": {
+      "sample_count": 44,
+      "p50": 1678.5251,
+      "p95": 2277.4984
+    },
+    "correct": 33
+  },
+  "comparison_cases": 50,
+  "extraction_cases": 55,
+  "fallbacks": {
+    "invalid_or_unavailable": 15,
+    "unresolved_identity": 6
+  },
+  "extraction_status": {
+    "SUCCEEDED": 42,
+    "INVALID_AI_OUTPUT": 8,
+    "TRANSPORT_UNAVAILABLE": 4,
+    "failure_fixture_excluded": 1
+  },
+  "extraction_counts": {
+    "gold_claims": 50,
+    "emitted_claims": 38,
+    "verbatim_claims": 38,
+    "supported_claims": 17,
+    "gold_rows_with_type_match": 24,
+    "gold_rows_with_value_match": 23,
+    "gold_rows_with_identity_match": 17,
+    "gold_rows_with_supported": 17
+  },
+  "published_proposals": 0,
+  "supported_proposals": 0,
+  "gold_rows_with_supported_proposal": 0,
+  "controls": [],
+  "ledger_totals_at_checkpoint": {
+    "attempts": 286,
+    "settled_nusd": 65142900,
+    "reserved_nusd": 60300000,
+    "prompt_tokens": 352842,
+    "completion_tokens": 20361,
+    "cached_prompt_tokens": 230400,
+    "completed_calls": 282,
+    "rejected_calls": 0,
+    "uncertain_calls": 3,
+    "cap_nusd": 1000000000
+  },
+  "extraction_timing_ms": {
+    "sample_count": 50,
+    "p50": 2480.9035,
+    "p95": 4147.7107
+  },
+  "recorded_calls": {
+    "successful_http_observations": 138,
+    "replayed": 3,
+    "missing_usage": 0,
+    "prompt_tokens": 170598,
+    "completion_tokens": 9677,
+    "associated_nusd": 31395900,
+    "returned_models": {
+      "gpt-4o-mini-2024-07-18": 138
+    }
+  },
+  "wall_ms": 8905654.0508,
+  "recovery": {
+    "partial_sha256": "e15ce1a3e8f05302c8f0f5045ede63ad1d3e5dc33cf8131db8236b9cec1649a7",
+    "original_wall_ms": 8862435.4221,
+    "sessions": [
+      {
+        "start_utc": "2026-12-09T17:44:22.767626+00:00",
+        "workers": 3,
+        "queued": 39,
+        "completed_rows": 39,
+        "elapsed_ms": 43218.6287
+      }
+    ],
+    "method": "Retain source failure as a scored miss. Submit only never-attempted source rows.",
+    "failed_source_ids": [
+      "dev-cedar-inventory-3",
+      "dev-cedar-inventory-4",
+      "dev-cedar-inventory-5",
+      "dev-coral-caption-1"
+    ],
+    "missing_usage_calls": 4,
+    "retained_nusd": 60300000
+  }
+}

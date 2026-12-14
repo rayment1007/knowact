@@ -228,7 +228,10 @@ def test_send_draft_with_draft_id_posts_drafts_send() -> None:
         assert request.url.path.endswith("/drafts/send")
         import json
 
-        assert json.loads(request.content) == {"id": "draft-5"}
+        payload = json.loads(request.content)
+        assert payload["id"] == "draft-5"
+        mime = _decode_raw(payload["message"]["raw"])
+        assert (mime["To"], mime["Subject"], mime.get_payload(decode=True)) == ("a@example.com", "S", b"B")
         return httpx.Response(200, json={"id": "sent-1"})
 
     client = _client(handler)
