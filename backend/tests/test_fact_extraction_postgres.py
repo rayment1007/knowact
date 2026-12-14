@@ -186,9 +186,10 @@ def _source_workspace(pg):
 
 
 def _configure_extraction(monkeypatch, provider):
+    from app.config import Settings
     from app.core.services import fact_extraction_service as service
-    monkeypatch.setattr(service, "get_settings", lambda: SimpleNamespace(
-        mode="DEVELOPMENT", fact_memory_enabled=True, ai_provider="mock", llm_model="mock", llm_api_key=""))
+    settings = Settings(_env_file=None, mode="DEVELOPMENT", fact_memory_enabled=True, ai_provider="mock")
+    monkeypatch.setattr(service, "get_settings", lambda: settings)
     monkeypatch.setattr(service, "get_ai_provider", lambda settings: provider)
     return service
 
